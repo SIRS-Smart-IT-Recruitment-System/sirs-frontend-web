@@ -83,10 +83,20 @@ export const gitAnalysisService = {
         return response.data;
     },
 
-    analyzeGit: async (candidateId: string, selectedRepoIds: string[]) => {
+    getRepositories: async (candidateId: string) => {
+        const response = await api.get<GithubRepository[]>(`/api/v1/git/repos/${candidateId}`);
+        return response.data;
+    },
+
+    analyzeGit: async (candidateId: string, selectedRepoIds?: string[]) => {
         const response = await api.post<GitVerificationReport>(`/api/v1/git/analyze/${candidateId}`, {
             selectedRepoIds,
         });
+        return response.data;
+    },
+
+    getLatestReport: async (candidateId: string) => {
+        const response = await api.get<GitVerificationReport>(`/api/v1/git/report/${candidateId}`);
         return response.data;
     },
 };
