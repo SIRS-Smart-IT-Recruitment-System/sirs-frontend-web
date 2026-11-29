@@ -168,7 +168,7 @@ function CompanyJobsPage() {
                             Quản lý & Đăng tin tuyển dụng
                         </h1>
                         <p>
-                            Đăng tin tuyển dụng mới và tự động kết nối với mạng lưới nhân tài đã thẩm định năng lực qua SIRS Git Engine.
+                            Đăng tin tuyển dụng mới và tự động kết nối với các ứng viên phù hợp đã thẩm định năng lực qua SIRS Git Engine.
                         </p>
                     </div>
 

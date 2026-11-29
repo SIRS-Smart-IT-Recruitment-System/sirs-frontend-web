@@ -167,7 +167,7 @@ export default function CandidatesPage() {
 
                 <div className={s.tabs}>
                     {[
-                        { label: `Nhân tài phù hợp (${matchedList.length})`, value: "matched" },
+                        { label: `Ứng viên phù hợp (${matchedList.length})`, value: "matched" },
                         { label: `Khớp cao >= 75% (${highMatchList.length})`, value: "high_match" },
                         { label: `Đã thẩm định Git (${verifiedList.length})`, value: "verified" },
                         { label: `Tất cả hồ sơ (${applications.length})`, value: "all" },
@@ -354,7 +354,7 @@ export default function CandidatesPage() {
                     <Empty
                         title={
                             applications.length
-                                ? "Không tìm thấy nhân tài phù hợp với tiêu chí lọc"
+                                ? "Không tìm thấy ứng viên phù hợp với tiêu chí lọc"
                                 : "Chưa có nhân tài trên mạng lưới"
                         }
                         filtered={!!applications.length}

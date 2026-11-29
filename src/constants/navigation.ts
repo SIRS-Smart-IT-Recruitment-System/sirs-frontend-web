@@ -70,7 +70,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: CalendarDays,
         },
         {
-            label: "Mạng lưới nhân tài",
+            label: "Ứng viên phù hợp",
             path: "/company/candidates",
             icon: Users,
         },

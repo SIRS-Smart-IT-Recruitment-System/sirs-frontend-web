@@ -177,7 +177,7 @@ function JobFormModal({
                 }}>
                     <Sparkles size={16} color="#16a34a" />
                     <span>
-                        Tin tuyển dụng sẽ được hệ thống SIRS tự động đối soát kỹ năng qua GitHub để gợi ý nhân tài phù hợp nhất.
+                        Tin tuyển dụng sẽ được hệ thống SIRS tự động đối soát kỹ năng qua GitHub để gợi ý ứng viên phù hợp nhất.
                     </span>
                 </div>
 
