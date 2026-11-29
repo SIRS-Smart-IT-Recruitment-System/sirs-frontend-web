@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { CircleAlert, FlaskConical } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { Button, Spinner } from "../../components/common";
 import MainLayout from "../../layouts/templates/main-layout/MainLayout";
 import { ROUTES } from "../../routers/routePaths";
@@ -60,12 +60,6 @@ export default function RecruiterWorkspace() {
     return (
         <MainLayout role="company" userName={company} sectionTitle={title}>
             <div className={styles.page}>
-                <aside className={styles.notice}>
-                    <FlaskConical size={16} />
-                    <span>
-                        <strong>Dữ liệu mẫu</strong> · Thay đổi chỉ lưu trong phiên của tab này.
-                    </span>
-                </aside>
                 {!sample && (
                     <div className={styles.heading}>
                         <h1>{title}</h1>

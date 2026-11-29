@@ -10,7 +10,7 @@ interface SampleFile extends Omit<RecruitmentData, "applications" | "interviews"
 export async function loadRecruiterSample(token: string, signal: AbortSignal) {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const key =
-        "sirs.recruiter.mock.v2." +
+        "sirs.recruiter.mock.v3." +
         Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
     const stored = sessionStorage.getItem(key);
     if (stored) return { key, data: JSON.parse(stored) as RecruitmentData };
