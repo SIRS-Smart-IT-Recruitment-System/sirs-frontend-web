@@ -23,6 +23,7 @@ import {
     ChevronRight,
     SlidersHorizontal,
     BookOpen,
+    Unlink,
 } from "lucide-react";
 import Spinner from "../../components/common/spinner/Spinner";
 import Badge from "../../components/common/badge/Badge";
@@ -213,6 +214,26 @@ export default function GitVerificationPage() {
             setSuccessMessage("Đã đồng bộ danh sách repository mới nhất từ GitHub.");
         } catch (err: unknown) {
             setError(errorMessage(err, "Đồng bộ thất bại. Vui lòng thử lại."));
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
+    const handleDisconnect = async () => {
+        if (!window.confirm("Bạn có chắc muốn huỷ kết nối GitHub? Toàn bộ dữ liệu phân tích Git sẽ bị xoá và không thể khôi phục.")) return;
+        setIsSyncing(true);
+        setError(null);
+        setSuccessMessage(null);
+        try {
+            await gitAnalysisService.disconnectGithub();
+            setAccount(null);
+            setRepos([]);
+            setSelectedRepoIds([]);
+            setReport(null);
+            setCurrentStep("connect");
+            setSuccessMessage("Đã huỷ kết nối GitHub. Bạn có thể kết nối lại bất cứ lúc nào.");
+        } catch (err: unknown) {
+            setError(errorMessage(err, "Huỷ kết nối thất bại. Vui lòng thử lại."));
         } finally {
             setIsSyncing(false);
         }
@@ -479,6 +500,16 @@ export default function GitVerificationPage() {
                                         disabled={isSyncing}
                                     >
                                         Kết nối lại GitHub
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className={styles.disconnectPillBtn}
+                                        onClick={handleDisconnect}
+                                        disabled={isSyncing}
+                                    >
+                                        <Unlink size={15} />
+                                        <span>Huỷ kết nối</span>
                                     </button>
                                 </div>
 
@@ -810,10 +841,21 @@ export default function GitVerificationPage() {
                         ref={focusSection}
                     >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-                            <Button variant="outline" onClick={() => setCurrentStep("select")}>
-                                <ArrowLeft size={16} style={{ marginRight: 6 }} />
-                                Đổi Repositories & Chấm lại
-                            </Button>
+                            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                                <Button variant="outline" onClick={() => setCurrentStep("select")}>
+                                    <ArrowLeft size={16} style={{ marginRight: 6 }} />
+                                    Đổi Repositories & Chấm lại
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={handleDisconnect}
+                                    style={{ color: "#EF4444", borderColor: "#FECACA" }}
+                                    disabled={isSyncing}
+                                >
+                                    <Unlink size={15} style={{ marginRight: 6 }} />
+                                    Huỷ kết nối Git
+                                </Button>
+                            </div>
 
                             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                                 <span style={{ fontSize: 13, color: "#64748B" }}>

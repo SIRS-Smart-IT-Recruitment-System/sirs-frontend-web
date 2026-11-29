@@ -115,4 +115,9 @@ export const gitAnalysisService = {
         const response = await api.get<VerifiedCandidate[]>("/api/v1/git/candidates");
         return response.data;
     },
+
+    disconnectGithub: async () => {
+        const response = await api.delete<{ message: string }>("/api/v1/git/disconnect");
+        return response.data;
+    },
 };
