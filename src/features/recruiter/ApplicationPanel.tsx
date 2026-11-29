@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarPlus, Code2, FileText } from "lucide-react";
+import { CalendarPlus, Code2, FileText, ShieldCheck } from "lucide-react";
 import { Avatar, Badge, Button } from "../../components/common";
 import { ROUTES } from "../../routers/routePaths";
 import { applicationStage, displayDate } from "./model";
 import type { Application } from "./model";
 import { useRecruitment } from "./useRecruitment";
 import { Status, Surface } from "./RecruitmentUI";
+import GitReportModal from "./GitReportModal";
 import s from "./Recruitment.module.css";
 
 export default function ApplicationPanel({ item, onClose }: { item: Application; onClose: () => void }) {
     const { data, save } = useRecruitment();
     const [confirmReject, setConfirmReject] = useState(false);
+    const [showGitModal, setShowGitModal] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const stage = applicationStage(item, data);
@@ -116,24 +118,39 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 <dd>{displayDate(item.submitted)}</dd>
             </dl>
             <section className={s.inset}>
-                <h3>
-                    <Code2 size={18} /> Báo cáo năng lực Git
-                </h3>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+                        <Code2 size={18} /> Báo cáo năng lực Git
+                    </h3>
+                    {item.gitReport.state === "available" && (
+                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#16a34a", background: "#dcfce7", padding: "2px 8px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                            <ShieldCheck size={12} /> Đã xác thực
+                        </span>
+                    )}
+                </div>
                 {item.gitReport.state === "available" ? (
                     <>
-                        <p>
-                            <b className={s.score}>{item.gitReport.score}</b> / 100
-                        </p>
-                        <progress max={100} value={item.gitReport.score} aria-label="Điểm Git mẫu" />
+                        <div style={{ display: "flex", alignItems: "baseline", gap: "6px" }}>
+                            <b className={s.score}>{item.gitReport.score}</b>
+                            <span style={{ color: "var(--muted)", fontSize: "14px", fontWeight: 600 }}>/ 100 điểm</span>
+                        </div>
+                        <progress max={100} value={item.gitReport.score} aria-label="Điểm Git thẩm định" />
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setShowGitModal(true)}
+                            style={{ marginTop: "6px", width: "100%", justifyContent: "center", display: "flex", alignItems: "center", gap: "8px" }}
+                        >
+                            <ShieldCheck size={16} /> Xem chi tiết báo cáo Git
+                        </Button>
                     </>
                 ) : (
                     <p>
                         {item.gitReport.state === "processing"
-                            ? "Báo cáo mẫu đang chờ kết quả phân tích."
-                            : "Chưa có báo cáo Git."}
+                            ? "Báo cáo đang chờ kết quả phân tích từ GitHub."
+                            : "Ứng viên chưa liên kết tài khoản GitHub."}
                     </p>
                 )}
-                <small>Điểm minh họa. Chưa kết nối báo cáo Git dành cho nhà tuyển dụng.</small>
             </section>
             <section>
                 <h3>Kỹ năng</h3>
@@ -168,6 +185,14 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     <p>Chưa có CV đính kèm.</p>
                 )}
             </section>
+
+            {showGitModal && (
+                <GitReportModal
+                    isOpen={showGitModal}
+                    onClose={() => setShowGitModal(false)}
+                    application={item}
+                />
+            )}
         </Surface>
     );
 }

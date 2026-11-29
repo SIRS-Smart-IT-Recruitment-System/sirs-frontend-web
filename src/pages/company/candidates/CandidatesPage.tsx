@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, CalendarDays, Inbox, ListChecks, UserRoundPlus } from "lucide-react";
+import { ArrowRight, CalendarDays, Inbox, ListChecks, UserRoundPlus, ShieldCheck } from "lucide-react";
 import { Avatar, Pagination } from "../../../components/common";
 import { useRecruitment } from "../../../features/recruiter/useRecruitment";
 import {
@@ -148,6 +148,7 @@ export default function CandidatesPage() {
                                         {[
                                             "Ứng viên",
                                             "Vị trí ứng tuyển",
+                                            "Điểm Git thẩm định",
                                             "Trạng thái",
                                             "Ngày nộp",
                                             "Thao tác",
@@ -169,6 +170,18 @@ export default function CandidatesPage() {
                                                 </div>
                                             </td>
                                             <td>{a.job}</td>
+                                            <td>
+                                                {a.gitReport.state === "available" ? (
+                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 9px", borderRadius: "999px", background: "#f0fdf4", color: "#166534", fontSize: "12px", fontWeight: 700, border: "1px solid #bbf7d0" }}>
+                                                        <ShieldCheck size={14} color="#16a34a" />
+                                                        {a.gitReport.score} / 100
+                                                    </span>
+                                                ) : (
+                                                    <span style={{ color: "var(--muted)", fontSize: "12px" }}>
+                                                        Chưa đánh giá
+                                                    </span>
+                                                )}
+                                            </td>
                                             <td>
                                                 <Status value={applicationStage(a, data)} />
                                             </td>

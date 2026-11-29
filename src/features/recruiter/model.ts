@@ -4,6 +4,7 @@ export type SampleStage = typeof sampleStages[number];
 
 export interface Application {
     id: string;
+    candidateId?: string;
     name: string;
     email: string;
     job: string;
