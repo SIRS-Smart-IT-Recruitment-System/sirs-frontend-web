@@ -1,17 +1,15 @@
 import {
-    Network,
     PanelsTopLeft,
     BriefcaseBusiness,
     CalendarDays,
     UsersRound,
     Building2,
-    Layers,
-    BrainCircuit,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { ROUTES } from "../../../routers/routePaths";
 import { navigation } from "../../../constants/navigation";
 import type { SidebarRole } from "../../../constants/navigation";
+import logoSrc from "../../../assets/logo.png";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
@@ -40,22 +38,19 @@ function Sidebar({ role, progress = 80, workspace }: SidebarProps) {
             {/* Logo */}
             {workspace ? (
                 <div className={styles.sidebarLogo}>
-                    <Network size={30} />
-                    <span>SIRS</span>
+                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
                 </div>
             ) : candidate ? (
                 <Link
                     className={styles.sidebarLogo}
                     to={ROUTES.CANDIDATE.DASHBOARD}
-                    aria-label="SIRS AI OS, trang chủ"
+                    aria-label="SIRS, trang chủ"
                 >
-                    <BrainCircuit size={34} className={styles.brandIcon} />
-                    <span>SIRS AI OS</span>
+                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
                 </Link>
             ) : (
                 <div className={styles.sidebarLogo} aria-label="SIRS">
-                    <Layers size={34} className={styles.brandIcon} />
-                    <span>SIRS</span>
+                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
                 </div>
             )}
 

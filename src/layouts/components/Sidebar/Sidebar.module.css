@@ -125,6 +125,13 @@
     color: white;
 }
 
+.sidebarLogoImg {
+    height: 42px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
 .sidebarLogo span {
     color: var(--color-text-primary);
     font-size: 25px;
