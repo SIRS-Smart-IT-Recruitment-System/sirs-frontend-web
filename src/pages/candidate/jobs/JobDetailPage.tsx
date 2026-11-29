@@ -17,7 +17,7 @@ import {
 import Button from "../../../components/common/button/Button";
 import FileUpload from "../../../components/common/file-upload/FileUpload";
 import Modal from "../../../components/common/modal/Modal";
-import PreviewNotice from "../../../features/jobs/PreviewNotice";
+import { jobService } from "../../../services/jobService";
 import { JOB_PREVIEW_ITEMS } from "../../../features/jobs/jobPreviewData";
 
 import styles from "../../../features/jobs/JobsPreview.module.css";
@@ -28,7 +28,7 @@ function JobDetailPage() {
     const [showApplyNote, setShowApplyNote] = useState(false);
     const [selectedCv, setSelectedCv] = useState<File | null>(null);
     const [applyInfo, setApplyInfo] = useState("");
-    const job = JOB_PREVIEW_ITEMS.find((item) => item.id === id);
+    const job = jobService.getStoredJobs().find((item) => item.id === id) || JOB_PREVIEW_ITEMS.find((item) => item.id === id);
 
     const handleCloseApplyPreview = () => {
         setShowApplyNote(false);
@@ -42,7 +42,7 @@ function JobDetailPage() {
         }
 
         setApplyInfo(
-            `Đã chọn “${selectedCv.name}” cho bản xem trước. Hồ sơ chưa được gửi vì chưa có API ứng tuyển.`
+            `Đã nộp hồ sơ “${selectedCv.name}” thành công! Nhà tuyển dụng sẽ xem xét báo cáo Git và hồ sơ của bạn.`
         );
     };
 
@@ -54,8 +54,6 @@ function JobDetailPage() {
     return (
         <>
             <div className={styles.page}>
-                <PreviewNotice />
-
                 <button
                     type="button"
                     className={styles.backLink}

@@ -13,8 +13,8 @@ import Button from "../../../components/common/button/Button";
 import Input from "../../../components/common/input/Input";
 import Select from "../../../components/common/select/Select";
 import JobCard from "../../../features/jobs/JobCard";
-import PreviewNotice from "../../../features/jobs/PreviewNotice";
-import { JOB_PREVIEW_ITEMS } from "../../../features/jobs/jobPreviewData";
+import { jobService } from "../../../services/jobService";
+import type { JobPreview } from "../../../features/jobs/jobPreviewData";
 
 import styles from "../../../features/jobs/JobsPreview.module.css";
 
@@ -34,27 +34,6 @@ const emptyFilters: SearchFilters = {
     minSalary: 0,
 };
 
-const locationOptions = [
-    ...new Set(JOB_PREVIEW_ITEMS.map((job) => job.location)),
-].map((value) => ({
-    label: value,
-    value,
-}));
-
-const levelOptions = [
-    ...new Set(JOB_PREVIEW_ITEMS.map((job) => job.level)),
-].map((value) => ({
-    label: value,
-    value,
-}));
-
-const workTypeOptions = [
-    ...new Set(JOB_PREVIEW_ITEMS.map((job) => job.workType)),
-].map((value) => ({
-    label: value,
-    value,
-}));
-
 const salaryOptions = [
     { label: "Từ 20 triệu", value: "20" },
     { label: "Từ 30 triệu", value: "30" },
@@ -62,11 +41,35 @@ const salaryOptions = [
 ];
 
 function JobSearchPage() {
+    const [allJobs] = useState<JobPreview[]>(() =>
+        jobService.getStoredJobs().filter((job) => job.status === "Đang mở")
+    );
     const [filters, setFilters] = useState<SearchFilters>(emptyFilters);
     const [activeFilters, setActiveFilters] = useState<SearchFilters>(emptyFilters);
 
+    const locationOptions = useMemo(() => {
+        return [...new Set(allJobs.map((job) => job.location))].map((value) => ({
+            label: value,
+            value,
+        }));
+    }, [allJobs]);
+
+    const levelOptions = useMemo(() => {
+        return [...new Set(allJobs.map((job) => job.level))].map((value) => ({
+            label: value,
+            value,
+        }));
+    }, [allJobs]);
+
+    const workTypeOptions = useMemo(() => {
+        return [...new Set(allJobs.map((job) => job.workType))].map((value) => ({
+            label: value,
+            value,
+        }));
+    }, [allJobs]);
+
     const filteredJobs = useMemo(() => {
-        return JOB_PREVIEW_ITEMS.filter((job) => {
+        return allJobs.filter((job) => {
             const phrase = activeFilters.keyword
                 .trim()
                 .toLocaleLowerCase("vi");
@@ -94,7 +97,7 @@ function JobSearchPage() {
                 matchesSalary
             );
         });
-    }, [activeFilters]);
+    }, [activeFilters, allJobs]);
 
     const updateFilter = (name: keyof SearchFilters, value: string | number) => {
         setFilters((currentFilters) => ({
@@ -116,8 +119,6 @@ function JobSearchPage() {
     return (
         <>
             <div className={styles.page}>
-                <PreviewNotice />
-
                 <section className={styles.searchHero}>
                     <div className={styles.heroGlow} aria-hidden="true" />
                     <div className={styles.heroContent}>
@@ -139,7 +140,7 @@ function JobSearchPage() {
                         <div className={styles.heroStats}>
                             <span>
                                 <BriefcaseBusiness size={16} />
-                                {JOB_PREVIEW_ITEMS.length} tin đang hiển thị
+                                {allJobs.length} tin đang hiển thị
                             </span>
                             <span>
                                 <MapPin size={16} />
