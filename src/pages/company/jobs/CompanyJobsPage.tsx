@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -24,6 +24,7 @@ import type { JobDraft } from "../../../features/jobs/JobFormModal";
 import PreviewNotice from "../../../features/jobs/PreviewNotice";
 import { COMPANY_JOB_PREVIEW_ITEMS } from "../../../features/jobs/jobPreviewData";
 import type { JobPreview } from "../../../features/jobs/jobPreviewData";
+import { extractSkillsFromJob } from "../../../services/jobService";
 
 import styles from "../../../features/jobs/JobsPreview.module.css";
 
@@ -40,7 +41,34 @@ function CompanyJobsPage() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [jobs, setJobs] = useState(COMPANY_JOB_PREVIEW_ITEMS);
+    const [jobs, setJobs] = useState<JobPreview[]>(() => {
+        const saved = sessionStorage.getItem("sirs.company.jobs.raw.v1");
+        if (saved) {
+            try {
+                return JSON.parse(saved);
+            } catch {
+                // ignore
+            }
+        }
+        return COMPANY_JOB_PREVIEW_ITEMS;
+    });
+
+    useEffect(() => {
+        sessionStorage.setItem("sirs.company.jobs.raw.v1", JSON.stringify(jobs));
+        const activeItems = jobs
+            .filter((j) => j.status === "Đang mở")
+            .map((j) => ({
+                id: j.id,
+                title: j.title,
+                category: j.category,
+                requiredSkills: extractSkillsFromJob(j),
+                location: j.location,
+                level: j.level,
+                status: "OPEN",
+            }));
+        sessionStorage.setItem("sirs.company.jobs.v1", JSON.stringify(activeItems));
+        sessionStorage.removeItem("sirs.recruiter.live.candidates.v2");
+    }, [jobs]);
     const [activeTab, setActiveTab] = useState<JobTab>("Tất cả tin");
     const [search, setSearch] = useState("");
     const [editingJob, setEditingJob] = useState<JobPreview | null>(null);

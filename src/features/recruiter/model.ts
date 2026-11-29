@@ -8,6 +8,11 @@ export interface Application {
     name: string;
     email: string;
     job: string;
+    matchedJobTitle: string;
+    matchScore: number; // 0 - 100
+    matchedSkills: string[];
+    missingSkills: string[];
+    isRelevant: boolean;
     city: string;
     skills: string[];
     cvSummary: string | null;
