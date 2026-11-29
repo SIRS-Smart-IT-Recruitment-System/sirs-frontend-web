@@ -98,7 +98,7 @@ export default function CandidatesPage() {
         <>
             <div className={s.heading}>
                 <div>
-                    <h1>Mạng lưới nhân tài phù hợp (Talent Matching)</h1>
+                    <h1>Ứng viên phù hợp</h1>
                     <p>
                         Hệ thống tự động đối soát kỹ năng lập trình viên (xác thực qua GitHub) với các vị trí tuyển dụng đang mở của công ty.
                     </p>
