@@ -59,6 +59,17 @@ export interface GitAnalysisStatus {
     report: GitVerificationReport | null;
 }
 
+export interface VerifiedCandidate {
+    candidateId: string;
+    githubUsername: string;
+    profileUrl: string;
+    avatarUrl?: string;
+    skills: string[];
+    overallScore?: number;
+    status: string;
+    analyzedAt?: string;
+}
+
 export const gitAnalysisService = {
     getStatus: async (candidateId: string) => {
         const response = await api.get<GitAnalysisStatus>(`/api/v1/git/status/${candidateId}`);
@@ -97,6 +108,11 @@ export const gitAnalysisService = {
 
     getLatestReport: async (candidateId: string) => {
         const response = await api.get<GitVerificationReport>(`/api/v1/git/report/${candidateId}`);
+        return response.data;
+    },
+
+    getVerifiedCandidates: async () => {
+        const response = await api.get<VerifiedCandidate[]>("/api/v1/git/candidates");
         return response.data;
     },
 };

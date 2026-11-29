@@ -1,30 +1,64 @@
+import { gitAnalysisService } from "./gitAnalysisService";
+import type { Application, RecruitmentData } from "../features/recruiter/model";
 import { dayKey } from "../features/recruiter/model";
-import type { Application, Interview, RecruitmentData } from "../features/recruiter/model";
 
-interface SampleFile extends Omit<RecruitmentData, "applications" | "interviews"> {
-    applications: (Omit<Application, "submitted"> & { day: number })[];
-    interviews: (Omit<Interview, "date"> & { day: number })[];
-}
+// Load real candidates evaluated from backend API
+export async function loadRecruiterSample(_token: string, _signal?: AbortSignal): Promise<{ key: string; data: RecruitmentData }> {
+    const key = "sirs.recruiter.live.candidates.v1";
+    const cached = sessionStorage.getItem(key);
+    if (cached) {
+        try {
+            return { key, data: JSON.parse(cached) as RecruitmentData };
+        } catch {
+            sessionStorage.removeItem(key);
+        }
+    }
 
-// Isolate local edits by login session without copying the access token into a storage key.
-export async function loadRecruiterSample(token: string, signal: AbortSignal) {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-    const key =
-        "sirs.recruiter.mock.v3." +
-        Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    const stored = sessionStorage.getItem(key);
-    if (stored) return { key, data: JSON.parse(stored) as RecruitmentData };
+    try {
+        const verifiedCandidates = await gitAnalysisService.getVerifiedCandidates();
 
-    const response = await fetch(import.meta.env.BASE_URL + "mocks/recruitment.json", { signal });
-    if (!response.ok) throw new Error("Không tải được dữ liệu mẫu.");
-    const sample: SampleFile = await response.json();
-    const data: RecruitmentData = {
-        openJobs: sample.openJobs,
-        interviewers: sample.interviewers,
-        applications: sample.applications.map(({ day, ...item }) => ({ ...item, submitted: dayKey(day) })),
-        interviews: sample.interviews.map(({ day, ...item }) => ({ ...item, date: dayKey(day) })),
-    };
-    return { key, data };
+        const applications: Application[] = verifiedCandidates.map((c) => {
+            const hasScore = c.overallScore != null;
+            return {
+                id: c.candidateId,
+                candidateId: c.candidateId,
+                name: c.githubUsername,
+                email: `${c.githubUsername.toLowerCase()}@github.com`,
+                job: c.skills?.[0] ? `${c.skills[0]} Developer` : "Software Engineer",
+                city: "Việt Nam",
+                skills: c.skills && c.skills.length > 0 ? c.skills : ["Git", "GitHub"],
+                cvSummary: `Ứng viên đã liên kết tài khoản GitHub: ${c.profileUrl}`,
+                stage: "Chờ duyệt" as const,
+                submitted: c.analyzedAt ? c.analyzedAt.slice(0, 10) : dayKey(0),
+                gitReport: hasScore
+                    ? { state: "available" as const, score: Math.round(c.overallScore!) }
+                    : { state: "processing" as const },
+            };
+        });
+
+        const openJobs = [...new Set(applications.map((a) => a.job).filter(Boolean))];
+
+        const data: RecruitmentData = {
+            openJobs: openJobs.length ? openJobs : ["Backend Engineer", "Frontend Engineer"],
+            interviewers: ["Ban Kỹ Thuật", "Bộ Phận Tuyển Dụng"],
+            applications,
+            interviews: [],
+        };
+
+        sessionStorage.setItem(key, JSON.stringify(data));
+        return { key, data };
+    } catch (error) {
+        console.error("Lỗi khi tải danh sách ứng viên thật từ Git Service:", error);
+        return {
+            key,
+            data: {
+                openJobs: [],
+                interviewers: [],
+                applications: [],
+                interviews: [],
+            },
+        };
+    }
 }
 
 export function saveRecruiterSample(key: string, data: RecruitmentData) {
