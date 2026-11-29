@@ -15,6 +15,8 @@ export const ROUTES = {
     RECRUITER: {
         DASHBOARD: "/company/dashboard",
         PROFILE: "/company/profile",
+        CANDIDATES: "/company/candidates",
+        INTERVIEWS: "/company/interviews",
         JOBS: "/company/jobs",
         JOB_CREATE: "/company/jobs/create",
     },
