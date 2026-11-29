@@ -11,7 +11,7 @@ import type { WorkspaceContext } from "./useRecruitment";
 import styles from "./Recruitment.module.css";
 
 const titles = {
-    [ROUTES.RECRUITER.CANDIDATES]: "Quản lý ứng viên",
+    [ROUTES.RECRUITER.CANDIDATES]: "Mạng lưới nhân tài",
     [ROUTES.RECRUITER.INTERVIEWS]: "Lịch phỏng vấn",
     [ROUTES.RECRUITER.DASHBOARD]: "Tổng quan tuyển dụng",
 };
