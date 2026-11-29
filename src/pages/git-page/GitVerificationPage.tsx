@@ -24,7 +24,6 @@ import {
     SlidersHorizontal,
     BookOpen,
 } from "lucide-react";
-import MainLayout from "../../layouts/templates/main-layout/MainLayout";
 import Spinner from "../../components/common/spinner/Spinner";
 import Badge from "../../components/common/badge/Badge";
 import Button from "../../components/common/button/Button";
@@ -286,28 +285,16 @@ export default function GitVerificationPage() {
 
     if (isLoading || isAnalyzing) {
         return (
-            <MainLayout role="candidate">
-                <div className={styles.loadingScreen}>
-                    {isAnalyzing ? (
-                        <section className={styles.analysisLoadingCard} aria-labelledby="git-analysis-loading-title">
-                            <div aria-hidden="true">
-                                <Spinner size="lg" />
-                            </div>
-                            <h1 id="git-analysis-loading-title" tabIndex={-1} ref={focusSection}>
-                                Đang phân tích và chấm điểm Git
-                            </h1>
-                            <p>Đang xử lý {selectedRepoIds.length} repository bạn đã chọn.</p>
-                        </section>
-                    ) : (
-                        <Spinner size="lg" />
-                    )}
+            <>
+                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "65vh" }}>
+                    <Spinner size="lg" />
                 </div>
-            </MainLayout>
+            </>
         );
     }
 
     return (
-        <MainLayout role="candidate">
+        <>
             <div className={styles.page}>
                 {/* 1. TOP VIBRANT HERO BANNER */}
                 <div className={styles.heroBanner}>
@@ -1111,6 +1098,6 @@ export default function GitVerificationPage() {
                     </section>
                 )}
             </div>
-        </MainLayout>
+        </>
     );
 }
