@@ -12,7 +12,7 @@ import type {
     CompanyProfileResponse,
     RecruiterProfileResponse,
 } from "../../../../types/authTypes";
-import panel from "../CompanyPanel.module.css";
+import CompanyPanel, { CompanyPanelRow } from "../company-panel/CompanyPanel";
 
 interface CompanyTeamProps {
     company: CompanyProfileResponse | null;
@@ -67,70 +67,94 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
     }, [companyId, attempt]);
 
     return (
-        <section id="company-team" tabIndex={-1}>
-            <div className={panel.heading}>
-                <h2><Users size={20} /> Doanh nghiệp & đội ngũ</h2>
-            </div>
+        <CompanyPanel
+            id="company-team"
+            tabIndex={-1}
+            title="Doanh nghiệp & đội ngũ"
+            icon={<Users size={20} />}
+        >
             {company && (
-                <div className={panel.row}>
-                    <Building2 size={22} aria-hidden="true" />
+                <CompanyPanelRow as="div">
+                    <Building2
+                        size={22}
+                        aria-hidden="true"
+                    />
                     <div>
                         <strong>{company.companyName}</strong>
                         <small>{company.headquartersAddress}</small>
                         <small>Đại diện pháp luật · {company.legalRepresentative}</small>
                     </div>
-                </div>
+                </CompanyPanelRow>
             )}
-            <h3 className={panel.subheading}>
+            <h3>
                 Đội ngũ tuyển dụng
                 {!loading && !error && ` · ${members.length} thành viên`}
             </h3>
             {loading ? (
-                <Spinner size="sm" label="Đang tải đội ngũ…" />
+                <Spinner
+                    size="sm"
+                    label="Đang tải đội ngũ…"
+                />
             ) : error ? (
                 <div role="alert">
-                    <p className={panel.description}>{error}</p>
-                    <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
+                    <p>{error}</p>
+                    <Button
+                        variant="outline"
+                        onClick={() => setAttempt(attempt + 1)}
+                    >
                         Thử lại
                     </Button>
                 </div>
             ) : members.length > 0 ? (
-                <ul className={panel.list}>
+                <ul>
                     {members.map((member) => {
                         const current = member.recruiterId === self?.recruiterId;
                         const shortId = member.recruiterId.slice(0, 8);
 
                         return (
-                            <li className={panel.row} key={member.recruiterId}>
-                                <ContactRound size={21} aria-hidden="true" />
+                            <CompanyPanelRow key={member.recruiterId}>
+                                <ContactRound
+                                    size={21}
+                                    aria-hidden="true"
+                                />
                                 <div>
                                     <strong>
-                                        {current ? email || "Tài khoản của bạn" : `Nhà tuyển dụng · ${shortId}`}
+                                        {current
+                                            ? email || "Tài khoản của bạn"
+                                            : `Nhà tuyển dụng · ${shortId}`}
                                     </strong>
                                     <small>
                                         {current ? "Bạn" : "Thành viên"}
                                         {member.createdAt && (
-                                            <> · Tham gia {new Date(member.createdAt).toLocaleDateString("vi-VN")}</>
+                                            <>
+                                                {" "}
+                                                · Tham gia{" "}
+                                                {new Date(
+                                                    member.createdAt
+                                                ).toLocaleDateString("vi-VN")}
+                                            </>
                                         )}
                                     </small>
                                 </div>
-                            </li>
+                            </CompanyPanelRow>
                         );
                     })}
                 </ul>
             ) : (
-                <p className={panel.description}>Chưa có thành viên trong đội ngũ.</p>
+                <p>Chưa có thành viên trong đội ngũ.</p>
             )}
             {!loading && !error && identityUnavailable && (
-                <p className={panel.description}>
-                    Chưa xác định được tài khoản của bạn trong danh sách.
-                    {" "}
-                    <button type="button" onClick={() => setAttempt(attempt + 1)}>
+                <p>
+                    Chưa xác định được tài khoản của bạn trong danh sách.{" "}
+                    <button
+                        type="button"
+                        onClick={() => setAttempt(attempt + 1)}
+                    >
                         Thử lại
                     </button>
                 </p>
             )}
-        </section>
+        </CompanyPanel>
     );
 }
 

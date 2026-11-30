@@ -14,7 +14,7 @@ import {
 import { Avatar, Button, Spinner } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
 import type { CandidateProfileResponse } from "../../../../types/authTypes";
-import { profilePreview } from "../profilePreview";
+import { profilePreview } from "../../../../constants/candidateProfilePreview";
 
 import styles from "./CandidateProfileSummary.module.css";
 
@@ -70,7 +70,10 @@ function CandidateProfileSummary({
 
     return (
         <header className={styles.hero}>
-            <div className={styles.cover} aria-hidden="true" />
+            <div
+                className={styles.cover}
+                aria-hidden="true"
+            />
             <div className={styles.identity}>
                 <Avatar
                     key={profile?.avatarUrl}
@@ -81,13 +84,17 @@ function CandidateProfileSummary({
                 />
                 <div className={styles.coverName}>
                     {loading ? (
-                        <Spinner size="sm" label="Đang tải hồ sơ…" />
+                        <Spinner
+                            size="sm"
+                            label="Đang tải hồ sơ…"
+                        />
                     ) : (
                         <>
                             <h1>{name}</h1>
                             {profile && (
                                 <span className={styles.jobStatus}>
-                                    <i aria-hidden="true" /> {status?.label ?? "Chưa cập nhật trạng thái"}
+                                    <i aria-hidden="true" />{" "}
+                                    {status?.label ?? "Chưa cập nhật trạng thái"}
                                 </span>
                             )}
                         </>
@@ -119,7 +126,10 @@ function CandidateProfileSummary({
                     </div>
                 </div>
                 {canEdit && (
-                    <div className={styles.profileActions} id="cv">
+                    <div
+                        className={styles.profileActions}
+                        id="cv"
+                    >
                         <Button onClick={onEdit}>
                             <Pencil size={16} />
                             {profile ? "Chỉnh sửa hồ sơ" : "Tạo hồ sơ"}
@@ -135,7 +145,10 @@ function CandidateProfileSummary({
                             </a>
                         )}
                         {profile && (
-                            <Button variant="outline" onClick={onShare}>
+                            <Button
+                                variant="outline"
+                                onClick={onShare}
+                            >
                                 <Share2 size={16} /> Chia sẻ
                             </Button>
                         )}
@@ -143,13 +156,27 @@ function CandidateProfileSummary({
                 )}
             </div>
             {profile && (
-                <section className={styles.indicators} aria-labelledby="candidate-indicators">
+                <section
+                    className={styles.indicators}
+                    aria-labelledby="candidate-indicators"
+                >
                     <h2 id="candidate-indicators">Chỉ số tham khảo</h2>
                     <dl className={styles.metrics}>
-                        {indicators.map(({ label, value, icon: Icon, tone }) => (
-                            <div key={label} data-tone={tone}>
+                        {indicators.map(({
+                            label,
+                            value,
+                            icon: Icon,
+                            tone,
+                        }) => (
+                            <div
+                                key={label}
+                                data-tone={tone}
+                            >
                                 <dt>
-                                    <Icon size={18} aria-hidden="true" />
+                                    <Icon
+                                        size={18}
+                                        aria-hidden="true"
+                                    />
                                     {label}
                                 </dt>
                                 <dd>{value}</dd>

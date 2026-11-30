@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { generatePath, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthLayout from "../../layouts/templates/auth-layout/AuthLayout";
 import LoginForm from "../../features/auth/login-form/LoginForm";
@@ -23,6 +23,7 @@ import type {
 
 import { ROLE } from "../../constants/role";
 import { ROUTES } from "../../routers/routePaths";
+import { JOB_PREVIEW_ITEMS } from "../../constants/jobPreviewData";
 
 type Page =
     | "login"
@@ -70,9 +71,12 @@ function AuthPage() {
     // Xử lý sau khi đăng nhập thành công: chuyển hướng theo vai trò
     const handleLoginSuccess = (loginResult: AuthResponse) => {
         const userRole = loginResult.role.toUpperCase();
+        const job = JOB_PREVIEW_ITEMS.find(({ id }) => id === location.state?.jobId);
 
         if (userRole === ROLE.RECRUITER) {
             navigate(ROUTES.RECRUITER.PROFILE);
+        } else if (userRole === ROLE.CANDIDATE && job) {
+            navigate(generatePath(ROUTES.CANDIDATE.JOB_DETAIL, { id: job.id }), { replace: true });
         } else {
             navigate(ROUTES.CANDIDATE.DASHBOARD);
         }

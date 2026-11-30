@@ -9,12 +9,7 @@ interface ResetPasswordModalProps {
     onBack: () => void;
 }
 
-const ResetPasswordModal = ({
-                                isOpen,
-                                onClose,
-                                onBack
-                            }: ResetPasswordModalProps) => {
-
+const ResetPasswordModal = ({ isOpen, onClose, onBack }: ResetPasswordModalProps) => {
     return (
         <Modal
             isOpen={isOpen}
@@ -22,11 +17,19 @@ const ResetPasswordModal = ({
             title="ĐẶT LẠI MẬT KHẨU"
             footer={
                 <>
-                    <button type="button" className={styles.backButton} onClick={onBack}>
+                    <button
+                        type="button"
+                        className={styles.backButton}
+                        onClick={onBack}
+                    >
                         Quay lại
                     </button>
 
-                    <Button type="button" variant="primary" disabled>
+                    <Button
+                        type="button"
+                        variant="primary"
+                        disabled
+                    >
                         Xác nhận
                     </Button>
                 </>

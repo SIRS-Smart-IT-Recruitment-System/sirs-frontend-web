@@ -15,28 +15,52 @@ function Sidebar({ role }: SidebarProps) {
     const candidate = role === "candidate";
 
     return (
-        <aside className={styles.sidebar} data-candidate={candidate || undefined}>
+        <aside
+            className={styles.sidebar}
+            data-candidate={candidate || undefined}
+        >
             {candidate ? (
                 <Link
                     className={styles.sidebarLogo}
                     to={ROUTES.CANDIDATE.DASHBOARD}
                     aria-label="SIRS AI OS, trang chủ"
                 >
-                    <BrainCircuit size={34} className={styles.brandIcon} />
+                    <BrainCircuit
+                        size={34}
+                        className={styles.brandIcon}
+                    />
                     <span>SIRS AI OS</span>
                 </Link>
             ) : (
-                <div className={styles.sidebarLogo} aria-label="SIRS">
-                    <Layers size={34} className={styles.brandIcon} />
+                <div
+                    className={styles.sidebarLogo}
+                    aria-label="SIRS"
+                >
+                    <Layers
+                        size={34}
+                        className={styles.brandIcon}
+                    />
                     <span>SIRS</span>
                 </div>
             )}
 
-            <nav className={styles.sidebarNav} aria-label="Điều hướng chính">
-                {navigation[role].map(({ label, path, icon: Icon, badge }) => {
+            <nav
+                className={styles.sidebarNav}
+                aria-label="Điều hướng chính"
+            >
+                {navigation[role].map(({
+                    label,
+                    path,
+                    icon: Icon,
+                    badge,
+                    unavailable,
+                }) => {
                     const content = (
                         <>
-                            <span className={styles.sidebarIcon} aria-hidden="true">
+                            <span
+                                className={styles.sidebarIcon}
+                                aria-hidden="true"
+                            >
                                 <Icon size={18} />
                             </span>
                             <span>{label}</span>
@@ -44,11 +68,12 @@ function Sidebar({ role }: SidebarProps) {
                         </>
                     );
 
-                    if (!path) {
+                    if (!path || unavailable) {
                         return (
                             <span
                                 key={label}
                                 className={styles.sidebarLink}
+                                aria-disabled="true"
                                 aria-label={label + " · Chưa có giao diện"}
                                 title={label + " · Chưa có giao diện"}
                             >

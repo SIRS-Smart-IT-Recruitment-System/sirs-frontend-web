@@ -1,0 +1,49 @@
+.details {
+    display: grid;
+    gap: 10px;
+}
+
+.details h3 {
+    font-size: 1.07rem;
+}
+
+.details dl {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+
+.details dl div {
+    display: grid;
+    grid-template-columns: minmax(88px, .4fr) minmax(0, 1fr);
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #f4f6fc;
+}
+
+.details dt {
+    color: #4d617d;
+}
+
+.details dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.details a {
+    color: #1a52cc;
+    font-weight: 700;
+}
+
+.meetingNotice {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: #485f80;
+}
+
+.meetingNotice svg {
+    flex: none;
+    margin-top: 3px;
+}

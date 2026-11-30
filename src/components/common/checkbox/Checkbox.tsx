@@ -6,7 +6,13 @@ interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "typ
     label?: string;
 }
 
-function Checkbox({ label, disabled = false, className = "", id, ...props }: CheckboxProps) {
+function Checkbox({
+    label,
+    disabled = false,
+    className = "",
+    id,
+    ...props
+}: CheckboxProps) {
     const generatedId = useId();
     const checkboxId = id ?? generatedId;
 

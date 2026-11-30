@@ -12,10 +12,10 @@ import RecruitmentTools from "../../../features/profile/company/recruitment-tool
 import InterviewSchedule from "../../../features/profile/company/interview-schedule/InterviewSchedule";
 import CompanyRecords from "../../../features/profile/company/company-records/CompanyRecords";
 import EditCompanyModal from "../../../features/profile/company/edit-company-modal/EditCompanyModal";
-import { COMPANY_JOB_PREVIEW_ITEMS } from "../../../features/jobs/jobPreviewData";
+import { COMPANY_JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
 import { getCompanyProfile } from "../../../services/companyProfileService";
 import type { CompanyProfileResponse } from "../../../types/authTypes";
-import feedback from "../../../features/profile/ProfileFeedback.module.css";
+import ProfileFeedback from "../../../features/profile/profile-feedback/ProfileFeedback";
 import styles from "./CompanyProfile.module.css";
 
 const openJobs = COMPANY_JOB_PREVIEW_ITEMS.filter((job) => job.status === "Đang mở");
@@ -76,17 +76,17 @@ function CompanyProfile() {
                     }}
                 />
                 {error && (
-                    <div className={feedback.alertError} role="alert">
+                    <ProfileFeedback variant="error">
                         {error}
                         <Button variant="outline" onClick={retryCompany}>
                             Thử lại
                         </Button>
-                    </div>
+                    </ProfileFeedback>
                 )}
                 {saved && (
-                    <p className={feedback.alertSuccess} role="status">
+                    <ProfileFeedback variant="success">
                         Đã cập nhật hồ sơ doanh nghiệp.
-                    </p>
+                    </ProfileFeedback>
                 )}
                 <CompanyStatistics openJobs={openJobs.length} />
                 <div className={styles.columns}>

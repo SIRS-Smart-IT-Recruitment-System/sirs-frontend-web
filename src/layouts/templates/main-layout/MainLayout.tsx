@@ -5,7 +5,7 @@ import Header from "../../components/Header/Header.tsx";
 
 import type { SidebarRole } from "../../../constants/navigation.ts";
 
-import { useCandidateAccount } from "../../../features/profile/candidate/useCandidateAccount";
+import { useCandidateAccount } from "./useCandidateAccount";
 import styles from "./MainLayout.module.css";
 
 interface MainLayoutProps {

@@ -4,7 +4,7 @@ import { isAxiosError } from "axios";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../../../routers/routePaths";
 import { ArrowUpRight, ChartNoAxesCombined, Sparkles } from "lucide-react";
-import { profilePreview } from "../profilePreview";
+import { profilePreview } from "../../../../constants/candidateProfilePreview";
 
 import {
     gitAnalysisService,
@@ -13,17 +13,49 @@ import {
 import styles from "./ProfileStatistics.module.css";
 
 const scoreDetails = [
-    { field: "contributionScore", label: "Đóng góp", max: 35 },
-    { field: "bestPracticeScore", label: "Thực hành kỹ thuật", max: 30 },
-    { field: "consistencyScore", label: "Tính nhất quán", max: 20 },
-    { field: "complexityScore", label: "Độ phức tạp", max: 15 },
+    {
+        field: "contributionScore",
+        label: "Đóng góp",
+        max: 35,
+    },
+    {
+        field: "bestPracticeScore",
+        label: "Thực hành kỹ thuật",
+        max: 30,
+    },
+    {
+        field: "consistencyScore",
+        label: "Tính nhất quán",
+        max: 20,
+    },
+    {
+        field: "complexityScore",
+        label: "Độ phức tạp",
+        max: 15,
+    },
 ] as const;
 
 const previewScores = [
-    { label: "Chuyên môn backend", value: 98, max: 100 },
-    { label: "Kiến trúc hệ thống", value: 96, max: 100 },
-    { label: "Tối ưu dữ liệu", value: 94, max: 100 },
-    { label: "Giao tiếp kỹ thuật", value: 92, max: 100 },
+    {
+        label: "Chuyên môn backend",
+        value: 98,
+        max: 100,
+    },
+    {
+        label: "Kiến trúc hệ thống",
+        value: 96,
+        max: 100,
+    },
+    {
+        label: "Tối ưu dữ liệu",
+        value: 94,
+        max: 100,
+    },
+    {
+        label: "Giao tiếp kỹ thuật",
+        value: 92,
+        max: 100,
+    },
 ];
 
 function getRecommendation(summaryJson: string) {
@@ -54,7 +86,7 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
 
         async function loadReport() {
             try {
-                const data = await gitAnalysisService.getLatestReport(candidateId);
+                const { report: data } = await gitAnalysisService.getStatus(candidateId);
                 if (!active) return;
 
                 if (data?.status === "COMPLETED") {
@@ -71,9 +103,10 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
                 if (!active) return;
                 const missing = isAxiosError(cause) && cause.response?.status === 404;
                 setMissing(missing);
-                setMessage(missing
-                    ? "Chưa có báo cáo đánh giá Git."
-                    : "Không tải được báo cáo đánh giá Git."
+                setMessage(
+                    missing
+                        ? "Chưa có báo cáo đánh giá Git."
+                        : "Không tải được báo cáo đánh giá Git."
                 );
             }
         }
@@ -93,19 +126,29 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
     const scores = preview
         ? previewScores
         : scoreDetails.map(({ field, label, max }) => ({
-            label,
-            max,
-            value: report?.[field],
-        }));
+              label,
+              max,
+              value: report?.[field],
+          }));
 
     return (
-        <section className={styles.report} aria-labelledby="profile-report-heading">
+        <section
+            className={styles.report}
+            aria-labelledby="profile-report-heading"
+        >
             <header className={styles.heading}>
                 <h2 id="profile-report-heading">
-                    <Sparkles size={21} aria-hidden="true" />
+                    <Sparkles
+                        size={21}
+                        aria-hidden="true"
+                    />
                     Báo cáo đánh giá năng lực
                 </h2>
-                <div className={styles.views} role="group" aria-label="Chọn báo cáo">
+                <div
+                    className={styles.views}
+                    role="group"
+                    aria-label="Chọn báo cáo"
+                >
                     <button
                         type="button"
                         aria-pressed={!preview}
@@ -139,7 +182,9 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
                         <h3>{preview ? "Mức độ phù hợp" : "Điểm Git tổng hợp"}</h3>
                         <div
                             className={styles.scoreRing}
-                            style={{ "--score": (hasScore ? score : 0) + "%" } as CSSProperties}
+                            style={
+                                { "--score": (hasScore ? score : 0) + "%" } as CSSProperties
+                            }
                         >
                             <strong>{hasScore ? score : "—"}</strong>
                             <small>/ 100 điểm</small>
@@ -151,12 +196,19 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
                             {scores.map(({ label, value, max }) => (
                                 <div key={label}>
                                     <dt>{label}</dt>
-                                    <dd>{value ?? "—"} / {max}</dd>
-                                    {typeof value === "number" && Number.isFinite(value) && (
-                                        <dd className={styles.track}>
-                                            <progress aria-label={label} value={value} max={max} />
-                                        </dd>
-                                    )}
+                                    <dd>
+                                        {value ?? "—"} / {max}
+                                    </dd>
+                                    {typeof value === "number" &&
+                                        Number.isFinite(value) && (
+                                            <dd className={styles.track}>
+                                                <progress
+                                                    aria-label={label}
+                                                    value={value}
+                                                    max={max}
+                                                />
+                                            </dd>
+                                        )}
                                 </div>
                             ))}
                         </dl>

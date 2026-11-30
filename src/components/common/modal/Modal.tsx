@@ -12,7 +12,13 @@ interface ModalProps {
     footer?: ReactNode;
 }
 
-function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
+function Modal({
+    isOpen,
+    onClose,
+    title,
+    children,
+    footer,
+}: ModalProps) {
     const titleId = useId();
     const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -51,12 +57,15 @@ function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
             }
 
             const dialog = dialogRef.current;
-            const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
-                'a[href], button, input, select, textarea, [tabindex]'
-            )).filter((element) =>
-                element.tabIndex >= 0 &&
-                !element.matches(":disabled") &&
-                element.getClientRects().length > 0
+            const focusable = Array.from(
+                dialog.querySelectorAll<HTMLElement>(
+                    "a[href], button, input, select, textarea, [tabindex]"
+                )
+            ).filter(
+                (element) =>
+                    element.tabIndex >= 0 &&
+                    !element.matches(":disabled") &&
+                    element.getClientRects().length > 0
             );
             const first = focusable[0];
             const last = focusable.at(-1);
@@ -85,7 +94,10 @@ function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
     }
 
     return createPortal(
-        <div className="modal-overlay" onClick={onClose}>
+        <div
+            className="modal-overlay"
+            onClick={onClose}
+        >
             <div
                 ref={dialogRef}
                 className="modal-container"
@@ -96,7 +108,10 @@ function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="modal-header">
-                    <h2 id={titleId} className="modal-title">
+                    <h2
+                        id={titleId}
+                        className="modal-title"
+                    >
                         {title}
                     </h2>
 
@@ -106,19 +121,16 @@ function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
                         onClick={onClose}
                         aria-label="Đóng hộp thoại"
                     >
-                        <X size={20} aria-hidden="true" />
+                        <X
+                            size={20}
+                            aria-hidden="true"
+                        />
                     </button>
                 </div>
 
-                <div className="modal-body">
-                    {children}
-                </div>
+                <div className="modal-body">{children}</div>
 
-                {footer && (
-                    <div className="modal-footer">
-                        {footer}
-                    </div>
-                )}
+                {footer && <div className="modal-footer">{footer}</div>}
             </div>
         </div>,
         document.body

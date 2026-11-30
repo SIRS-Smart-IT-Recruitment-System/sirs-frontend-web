@@ -10,10 +10,18 @@ interface SpinnerProps {
     className?: string;
 }
 
-function Spinner({ size = "md", color = "primary", label, className = "" }: SpinnerProps) {
+function Spinner({
+    size = "md",
+    color = "primary",
+    label,
+    className = "",
+}: SpinnerProps) {
     if (label) {
         return (
-            <div className={`spinner-wrapper ${className}`} role="status">
+            <div
+                className={`spinner-wrapper ${className}`}
+                role="status"
+            >
                 <span className={`spinner spinner-${size} spinner-${color}`} />
                 <span className="spinner-label">{label}</span>
             </div>

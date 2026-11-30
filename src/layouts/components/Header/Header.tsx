@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
-
 import {
-    Bell,
-    UserRound,
-    LogOut,
-} from "lucide-react";
+    Link,
+    matchPath,
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
+
+import { Bell, UserRound, LogOut } from "lucide-react";
 
 import { ROUTES } from "../../../routers/routePaths.ts";
 import { navigation } from "../../../constants/navigation";
@@ -27,15 +28,17 @@ interface HeaderProps {
 }
 
 const detailPages = [
-    { path: ROUTES.CANDIDATE.JOB_DETAIL, label: "Chi tiết tuyển dụng" },
-    { path: ROUTES.RECRUITER.JOB_CREATE, label: "Tạo tin tuyển dụng" },
+    {
+        path: ROUTES.CANDIDATE.JOB_DETAIL,
+        label: "Chi tiết tuyển dụng",
+    },
+    {
+        path: ROUTES.RECRUITER.JOB_CREATE,
+        label: "Tạo tin tuyển dụng",
+    },
 ];
 
-function Header({
-    role,
-    profile,
-    loadingName,
-}: HeaderProps) {
+function Header({ role, profile, loadingName }: HeaderProps) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const [showNotifications, setShowNotifications] = useState(false);
@@ -46,7 +49,10 @@ function Header({
     useEffect(() => {
         if (!showAccount) return;
         function closeOutside(event: PointerEvent) {
-            if (event.target instanceof Node && !accountArea.current?.contains(event.target)) {
+            if (
+                event.target instanceof Node &&
+                !accountArea.current?.contains(event.target)
+            ) {
                 setShowAccount(false);
             }
         }
@@ -57,20 +63,14 @@ function Header({
     const config = HEADER_CONFIG[role];
 
     const accountEmail = localStorage.getItem("accountEmail");
-    const displayName =
-        profile?.name?.trim() ||
-        accountEmail ||
-        config.defaultUserName;
-    const profilePath = role === "candidate"
-        ? ROUTES.CANDIDATE.PROFILE
-        : ROUTES.RECRUITER.PROFILE;
+    const displayName = profile?.name?.trim() || accountEmail || config.defaultUserName;
+    const profilePath =
+        role === "candidate" ? ROUTES.CANDIDATE.PROFILE : ROUTES.RECRUITER.PROFILE;
 
     const currentPage = [...navigation[role], ...detailPages].find(
         (item) => item.path && matchPath(item.path, pathname)
     );
-    const pageTitle = matchPath(profilePath, pathname)
-        ? "Hồ sơ cá nhân"
-        : currentPage?.label;
+    const pageTitle = currentPage?.label;
 
     // Xử lý mở Modal đăng xuất
     const handleOpenLogoutModal = () => {
@@ -101,17 +101,28 @@ function Header({
 
     return (
         <header className={styles.header}>
-            <nav className={styles.breadcrumb} aria-label="Đường dẫn điều hướng">
+            <nav
+                className={styles.breadcrumb}
+                aria-label="Đường dẫn điều hướng"
+            >
                 <span>{config.userRole}</span>
                 {pageTitle && (
                     <>
                         <span aria-hidden="true">/</span>
-                        <strong aria-current="page" title={pageTitle}>{pageTitle}</strong>
+                        <strong
+                            aria-current="page"
+                            title={pageTitle}
+                        >
+                            {pageTitle}
+                        </strong>
                     </>
                 )}
             </nav>
             <div className={styles.headerRight}>
-                <div className={styles.languageToggle} aria-label="Ngôn ngữ hiện tại: Tiếng Việt">
+                <div
+                    className={styles.languageToggle}
+                    aria-label="Ngôn ngữ hiện tại: Tiếng Việt"
+                >
                     <span className={styles.languageActive}>VI</span>
                     <span>EN</span>
                 </div>
@@ -127,7 +138,10 @@ function Header({
                     <Bell size={20} />
                 </button>
 
-                <div className={styles.accountArea} ref={accountArea}>
+                <div
+                    className={styles.accountArea}
+                    ref={accountArea}
+                >
                     <button
                         type="button"
                         className={styles.avatarButton}
@@ -149,7 +163,10 @@ function Header({
                         <div className={styles.accountDropdown}>
                             <div className={styles.accountSummary}>
                                 {loadingName ? (
-                                    <Spinner size="xs" label="Đang tải tên…" />
+                                    <Spinner
+                                        size="xs"
+                                        label="Đang tải tên…"
+                                    />
                                 ) : (
                                     <strong>{displayName}</strong>
                                 )}

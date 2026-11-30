@@ -9,7 +9,7 @@ import type {
     CompanyProfileResponse,
 } from "../../../../types/authTypes";
 import styles from "./EditCompanyModal.module.css";
-import feedback from "../../ProfileFeedback.module.css";
+import ProfileFeedback from "../../profile-feedback/ProfileFeedback";
 
 interface EditCompanyModalProps {
     company: CompanyProfileResponse;
@@ -53,8 +53,10 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
     const validate = (): boolean => {
         const errors: Partial<Record<keyof CompanyProfileRequest, string>> = {};
         if (!formData.companyName.trim()) errors.companyName = "Vui lòng nhập tên công ty.";
-        if (!formData.headquartersAddress.trim()) errors.headquartersAddress = "Vui lòng nhập địa chỉ trụ sở.";
-        if (!formData.legalRepresentative.trim()) errors.legalRepresentative = "Vui lòng nhập người đại diện.";
+        if (!formData.headquartersAddress.trim())
+            errors.headquartersAddress = "Vui lòng nhập địa chỉ trụ sở.";
+        if (!formData.legalRepresentative.trim())
+            errors.legalRepresentative = "Vui lòng nhập người đại diện.";
         const taxErr = validateTaxCode(formData.businessRegistrationNumber);
         if (taxErr) errors.businessRegistrationNumber = taxErr;
         setFormError(errors);
@@ -110,10 +112,12 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
                 </div>
             }
         >
-            {error && (
-                <div className={feedback.alertError} role="alert">{error}</div>
-            )}
-            <form id="edit-company-form" onSubmit={handleSubmit} noValidate>
+            {error && <ProfileFeedback variant="error">{error}</ProfileFeedback>}
+            <form
+                id="edit-company-form"
+                onSubmit={handleSubmit}
+                noValidate
+            >
                 <div className={styles.formGrid}>
                     <div className={styles.fullWidth}>
                         <Input

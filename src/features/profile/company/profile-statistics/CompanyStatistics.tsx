@@ -1,4 +1,9 @@
-import { BriefcaseBusiness, Gauge, Star, UserRoundCheck } from "lucide-react";
+import {
+    BriefcaseBusiness,
+    Gauge,
+    Star,
+    UserRoundCheck,
+} from "lucide-react";
 import styles from "./CompanyStatistics.module.css";
 
 interface CompanyStatisticsProps {
@@ -42,12 +47,31 @@ function CompanyStatistics({ openJobs }: CompanyStatisticsProps) {
     ];
 
     return (
-        <dl className={styles.grid} aria-label="Hiệu quả tuyển dụng">
-            {metrics.map(({ label, value, unit, detail, icon: Icon, color }) => (
-                <div key={label} className={styles.card} data-color={color}>
+        <dl
+            className={styles.grid}
+            aria-label="Hiệu quả tuyển dụng"
+        >
+            {metrics.map(({
+                label,
+                value,
+                unit,
+                detail,
+                icon: Icon,
+                color,
+            }) => (
+                <div
+                    key={label}
+                    className={styles.card}
+                    data-color={color}
+                >
                     <dt>
                         {label}
-                        <span><Icon size={18} aria-hidden="true" /></span>
+                        <span>
+                            <Icon
+                                size={18}
+                                aria-hidden="true"
+                            />
+                        </span>
                     </dt>
                     <dd>
                         <strong>{value}</strong> {unit}

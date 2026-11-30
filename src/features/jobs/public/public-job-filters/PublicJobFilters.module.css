@@ -1,0 +1,146 @@
+.techFilters button {
+    border: 0;
+    border-radius: 7px;
+    padding: 5px 9px;
+    color: #445570;
+    background: #eff1fd;
+    font: inherit;
+    cursor: pointer;
+}
+
+.techFilters button:hover {
+    background: #e1e8ff;
+    color: var(--color-primary-hover);
+}
+
+.techFilters button[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: white;
+}
+
+.filters,
+.cvCallout {
+    border: 1px solid #edeef6;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px #22305a07;
+}
+
+.side {
+    display: grid;
+    gap: 17px;
+    min-width: 0;
+}
+
+.filters,
+.cvCallout {
+    display: grid;
+    gap: 17px;
+    padding: 20px;
+}
+
+.filterHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filterHeading h2,
+.cvCallout h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.04rem;
+}
+
+.filterHeading svg,
+.cvCallout svg {
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.filterHeading button {
+    border: 0;
+    padding: 4px 0;
+    color: #144cc6;
+    background: transparent;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.filters fieldset {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.filters legend {
+    margin-bottom: 8px;
+    color: #526683;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 23px;
+    color: #39485f;
+    font-size: .9rem;
+}
+
+.check input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+}
+
+.check small {
+    margin-left: auto;
+    border-radius: 10px;
+    padding: 0 8px;
+    background: #eef0fb;
+    color: #41536a;
+}
+
+.techFilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: .81rem;
+}
+
+.cvCallout {
+    gap: 8px;
+    background: linear-gradient(135deg, #e2e8ff, #f0efff);
+}
+
+.cvCallout p {
+    color: #445570;
+    font-size: .88rem;
+}
+
+.cvCallout a {
+    color: #164ecb;
+    font-weight: 700;
+    font-size: .87rem;
+}
+
+@media (max-width: 850px) {
+    .filters,
+    .cvCallout {
+        padding: 14px;
+    }
+}

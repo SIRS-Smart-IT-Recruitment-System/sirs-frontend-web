@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import panel from "../CompanyPanel.module.css";
+import CompanyPanel, { CompanyPanelTags } from "../company-panel/CompanyPanel";
 
 const specialties = [
     "Backend Java / Go",
@@ -12,21 +12,17 @@ const specialties = [
 
 function RecruitmentExpertise() {
     return (
-        <section>
-            <div className={panel.heading}>
-                <h2><ShieldCheck size={20} /> Chuyên môn tuyển dụng</h2>
-            </div>
-            <p className={panel.description}>
+        <CompanyPanel
+            title="Chuyên môn tuyển dụng"
+            icon={<ShieldCheck size={20} />}
+        >
+            <p>
                 Tìm kiếm nhân sự kỹ thuật cấp cao cho đội ngũ sản phẩm và hạ tầng.
                 Phối hợp với quản lý kỹ thuật để xây dựng tiêu chí đánh giá,
                 phỏng vấn chuyên môn và theo sát ứng viên đến ngày nhận việc.
             </p>
-            <div className={panel.tags}>
-                {specialties.map((item) => (
-                    <span key={item} className={panel.tag}>{item}</span>
-                ))}
-            </div>
-        </section>
+            <CompanyPanelTags items={specialties} />
+        </CompanyPanel>
     );
 }
 

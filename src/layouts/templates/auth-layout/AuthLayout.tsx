@@ -13,16 +13,19 @@ interface AuthLayoutProps {
 const AuthLayout = ({ children, onBack }: AuthLayoutProps) => {
     return (
         <div className={styles.authContainer}>
-
             {/* ===== LEFT HERO PANEL ===== */}
-            <section className={styles.leftPanel} aria-label="Giới thiệu SIRS">
-
+            <section
+                className={styles.leftPanel}
+                aria-label="Giới thiệu SIRS"
+            >
                 <AuthHero />
             </section>
 
             {/* ===== RIGHT FORM PANEL ===== */}
-            <section className={styles.rightPanel} aria-label="Xác thực tài khoản">
-
+            <section
+                className={styles.rightPanel}
+                aria-label="Xác thực tài khoản"
+            >
                 {onBack && (
                     <div className={styles.panelHeader}>
                         <Button
@@ -31,7 +34,10 @@ const AuthLayout = ({ children, onBack }: AuthLayoutProps) => {
                             className={styles.backBtn}
                             onClick={onBack}
                         >
-                            <ArrowLeft size={16} aria-hidden="true" />
+                            <ArrowLeft
+                                size={16}
+                                aria-hidden="true"
+                            />
                             <span>Quay lại</span>
                         </Button>
                     </div>
@@ -40,17 +46,17 @@ const AuthLayout = ({ children, onBack }: AuthLayoutProps) => {
                 <div className={styles.centerArea}>
                     {/* Brand logo */}
                     <div className={styles.logoWrapper}>
-                        <img src={logoSrc} alt="SIRS Logo" className={styles.logoImg} />
+                        <img
+                            src={logoSrc}
+                            alt="SIRS Logo"
+                            className={styles.logoImg}
+                        />
                     </div>
 
                     {/* Page content (LoginForm / RegisterForm, etc.) */}
-                    <div className={styles.formContainer}>
-                        {children}
-                    </div>
+                    <div className={styles.formContainer}>{children}</div>
                 </div>
-
             </section>
-
         </div>
     );
 };

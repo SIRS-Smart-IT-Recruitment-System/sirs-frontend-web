@@ -8,14 +8,25 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
     hint?: string;
 }
 
-function Textarea({ label, error, hint, disabled = false, className = "", id, ...props }: TextareaProps) {
+function Textarea({
+    label,
+    error,
+    hint,
+    disabled = false,
+    className = "",
+    id,
+    ...props
+}: TextareaProps) {
     const generatedId = useId();
     const textareaId = id ?? generatedId;
 
     return (
         <div className="textarea-group">
             {label && (
-                <label htmlFor={textareaId} className="textarea-label">
+                <label
+                    htmlFor={textareaId}
+                    className="textarea-label"
+                >
                     {label}
                 </label>
             )}
@@ -24,14 +35,26 @@ function Textarea({ label, error, hint, disabled = false, className = "", id, ..
                 className={`textarea-field ${error ? "has-error" : ""} ${className}`}
                 disabled={disabled}
                 aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${textareaId}-error` : hint ? `${textareaId}-hint` : undefined}
+                aria-describedby={
+                    error ? `${textareaId}-error` : hint ? `${textareaId}-hint` : undefined
+                }
                 {...props}
             />
             {hint && !error && (
-                <span id={`${textareaId}-hint`} className="textarea-hint">{hint}</span>
+                <span
+                    id={`${textareaId}-hint`}
+                    className="textarea-hint"
+                >
+                    {hint}
+                </span>
             )}
             {error && (
-                <span id={`${textareaId}-error`} className="textarea-error">{error}</span>
+                <span
+                    id={`${textareaId}-error`}
+                    className="textarea-error"
+                >
+                    {error}
+                </span>
             )}
         </div>
     );

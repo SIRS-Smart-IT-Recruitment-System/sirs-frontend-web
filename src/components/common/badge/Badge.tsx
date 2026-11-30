@@ -11,7 +11,12 @@ interface BadgeProps {
     className?: string;
 }
 
-function Badge({ children, variant = "default", size = "md", className = "" }: BadgeProps) {
+function Badge({
+    children,
+    variant = "default",
+    size = "md",
+    className = "",
+}: BadgeProps) {
     return (
         <span className={`badge badge-${variant} badge-${size} ${className}`}>
             {children}

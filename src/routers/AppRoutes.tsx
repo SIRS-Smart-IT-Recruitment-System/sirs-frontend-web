@@ -1,14 +1,19 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ROUTES } from "./routePaths";
+import { ROLE } from "../constants/role";
 import AuthPage from "../pages/auth-page/AuthPage.tsx";
 import CompanyProfile from "../pages/profile-pages/company-profile/CompanyProfile.tsx";
 import CandidateProfile from "../pages/profile-pages/candidate-profile/CandidateProfile.tsx";
 import GitVerificationPage from "../pages/git-page/GitVerificationPage.tsx";
 import MainLayout from "../layouts/templates/main-layout/MainLayout";
+import PublicLayout from "../layouts/templates/public-layout/PublicLayout";
+import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
+import CandidateDashboardPage from "../pages/candidate/dashboard/CandidateDashboardPage";
+import CandidateInterviewsPage from "../pages/candidate/interviews/CandidateInterviewsPage";
 import ProtectedRoute from "./ProtectedRoute.tsx";
-import JobSearchPage from "../pages/candidate/jobs/JobSearchPage.tsx";
-import JobDetailPage from "../pages/candidate/jobs/JobDetailPage.tsx";
-import CompanyJobsPage from "../pages/company/jobs/CompanyJobsPage.tsx";
+import JobSearchPage from "../pages/jobs-page/candidate/job-search/JobSearchPage.tsx";
+import JobDetailPage from "../pages/jobs-page/candidate/job-detail/JobDetailPage.tsx";
+import CompanyJobsPage from "../pages/jobs-page/company/CompanyJobsPage.tsx";
 
 function NotFoundPage() {
     return (
@@ -19,13 +24,21 @@ function NotFoundPage() {
     );
 }
 
+function HomePage() {
+    const role = localStorage.getItem("accessToken") && localStorage.getItem("role")?.toUpperCase();
+    if (role === ROLE.CANDIDATE) return <Navigate to={ROUTES.CANDIDATE.DASHBOARD} replace />;
+    if (role === ROLE.RECRUITER) return <Navigate to={ROUTES.RECRUITER.PROFILE} replace />;
+    return <PublicJobsPage />;
+}
+
 function AppRoutes() {
     return (
         <Routes>
-            <Route
-                path={ROUTES.HOME}
-                element={<Navigate to={ROUTES.LOGIN} replace />}
-            />
+            <Route element={<PublicLayout />}>
+                <Route path={ROUTES.HOME} element={<HomePage />} />
+                <Route path={ROUTES.PUBLIC_JOBS} element={<PublicJobsPage />} />
+                <Route path={ROUTES.PUBLIC_JOB_DETAIL} element={<JobDetailPage key="public" publicView />} />
+            </Route>
 
             <Route
                 path={ROUTES.LOGIN}
@@ -46,7 +59,11 @@ function AppRoutes() {
             >
                 <Route
                     path={ROUTES.CANDIDATE.DASHBOARD}
-                    element={<></>}
+                    element={<CandidateDashboardPage />}
+                />
+                <Route
+                    path={ROUTES.CANDIDATE.INTERVIEWS}
+                    element={<CandidateInterviewsPage />}
                 />
                 <Route
                     path={ROUTES.CANDIDATE.PROFILE}

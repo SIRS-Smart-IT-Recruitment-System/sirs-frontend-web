@@ -1,0 +1,162 @@
+.calendar {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e8ebf5;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px;
+}
+
+.header h2 {
+    font-size: 1.13rem;
+    text-transform: capitalize;
+}
+
+.header > div {
+    display: flex;
+    gap: 5px;
+}
+
+.header button {
+    display: grid;
+    place-items: center;
+    min-height: 34px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: #eff2fc;
+    color: #2154bd;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.header button:hover {
+    background: #dce6ff;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #eceefa;
+}
+
+.weekday {
+    padding: 7px 3px;
+    background: #f3f5fd;
+    color: #536686;
+    text-align: center;
+    font-size: .79rem;
+    font-weight: 700;
+}
+
+.weekday abbr {
+    display: none;
+    text-decoration: none;
+}
+
+.day {
+    min-height: 75px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px;
+    border-top: 1px solid #eceefa;
+    border-right: 1px solid #eceefa;
+}
+
+.day:nth-child(7n) {
+    border-right: 0;
+}
+
+.day[data-outside="true"] {
+    background: #fafbff;
+    color: #677993;
+}
+
+.day time {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-size: .81rem;
+}
+
+.day time[aria-current="date"] {
+    border-radius: 50%;
+    color: #fff;
+    background: #235ce8;
+    font-weight: 700;
+}
+
+.day button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-height: 26px;
+    margin-top: 4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 5px;
+    color: #1b4cae;
+    background: #e7efff;
+    cursor: pointer;
+}
+
+.day button strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .78rem;
+}
+
+.day button span {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.day button[data-status="completed"], .day button[data-status="offer"] {
+    background: #e6f9f0;
+    color: #096d51;
+}
+
+.day button[data-status="rescheduled"] {
+    background: #fff1d7;
+    color: #8d4d08;
+}
+
+@media (max-width: 610px) {
+    .weekday > span {
+        display: none;
+    }
+
+    .weekday abbr {
+        display: inline;
+    }
+
+    .day {
+        min-height: 53px;
+    }
+
+    .day button strong {
+        display: none;
+    }
+
+    .day button {
+        justify-content: center;
+    }
+}

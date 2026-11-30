@@ -4,7 +4,6 @@ import {
     CalendarDays,
     GitBranch,
     LayoutDashboard,
-    House,
     UserRound,
     Users,
 } from "lucide-react";
@@ -19,64 +18,65 @@ export interface NavigationItem {
     path?: string;
     icon: LucideIcon;
     badge?: string;
+    unavailable?: boolean;
 }
 
 export const navigation: Record<SidebarRole, NavigationItem[]> = {
     candidate: [
         {
-            label: "Trang chủ",
+            label: "Tổng quan",
             path: ROUTES.CANDIDATE.DASHBOARD,
-            icon: House,
+            icon: LayoutDashboard,
         },
         {
-            label: "Vị trí tuyển dụng",
+            label: "Tìm việc & đề xuất",
             path: ROUTES.CANDIDATE.JOBS,
             icon: BriefcaseBusiness,
         },
         {
             label: "Lịch phỏng vấn",
+            path: ROUTES.CANDIDATE.INTERVIEWS,
             icon: CalendarDays,
         },
         {
-            label: "Hồ sơ cá nhân",
+            label: "Hồ sơ của tôi",
             path: ROUTES.CANDIDATE.PROFILE,
             icon: UserRound,
         },
         {
-            label: "Đánh giá Git",
+            label: "Đánh giá năng lực Git",
             path: ROUTES.CANDIDATE.GIT_VERIFICATION,
             icon: GitBranch,
-        },
-        {
-            label: "Cài đặt",
-            icon: LayoutDashboard,
         },
     ],
 
     company: [
         {
             label: "Tổng quan",
-            path: "/company/dashboard",
+            path: ROUTES.RECRUITER.DASHBOARD,
+            unavailable: true,
             icon: LayoutDashboard,
         },
         {
-            label: "Quản lý tuyển dụng",
-            path: "/company/jobs",
+            label: "Quản lý tin tuyển dụng",
+            path: ROUTES.RECRUITER.JOBS,
             icon: BriefcaseBusiness,
         },
         {
             label: "Lịch phỏng vấn",
-            path: "/company/interviews",
+            path: ROUTES.RECRUITER.INTERVIEWS,
+            unavailable: true,
             icon: CalendarDays,
         },
         {
-            label: "Quản lý ứng viên",
-            path: "/company/candidates",
+            label: "Quản lý hồ sơ ứng tuyển",
+            path: ROUTES.RECRUITER.CANDIDATES,
+            unavailable: true,
             icon: Users,
         },
         {
-            label: "Hồ sơ nhà tuyển dụng",
-            path: "/company/profile",
+            label: "Hồ sơ doanh nghiệp",
+            path: ROUTES.RECRUITER.PROFILE,
             icon: Building2,
         },
     ],

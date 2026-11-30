@@ -47,24 +47,21 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
 
         setErrors(newErrors);
 
-        if (
-            !newErrors.email &&
-            !newErrors.password &&
-            !newErrors.confirmPassword
-        ) {
+        if (!newErrors.email && !newErrors.password && !newErrors.confirmPassword) {
             onContinue(email, password);
         }
     };
     return (
         <div className={styles.registerForm}>
-
             <div className={styles.heading}>
                 <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
-                <p>Đăng ký tài khoản ngay hôm nay để bắt đầu trải nghiệm các tính năng của nền tảng</p>
+                <p>
+                    Đăng ký tài khoản ngay hôm nay để bắt đầu trải nghiệm các tính năng của
+                    nền tảng
+                </p>
             </div>
 
             <form>
-
                 <div className={styles.formGroup}>
                     <Input
                         type="email"
@@ -121,18 +118,20 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                 >
                     Tiếp tục
                 </Button>
-
             </form>
 
             <div className={styles.loginLink}>
                 Đã có tài khoản?
-                <button type="button" className={styles.loginLinkBtn} onClick={onLogin}>
+                <button
+                    type="button"
+                    className={styles.loginLinkBtn}
+                    onClick={onLogin}
+                >
                     Đăng nhập
                 </button>
             </div>
 
             <SocialLogin />
-
         </div>
     );
 };

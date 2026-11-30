@@ -1,0 +1,103 @@
+import { ArrowLeft, Printer } from "lucide-react";
+import Button from "../../../components/common/button/Button";
+import type { GitVerificationReport } from "../../../services/gitAnalysisService";
+import ReportInsights from "./report-insights/ReportInsights";
+import type { ReportSummary } from "./report-insights/ReportInsights";
+import ReportMetrics from "./report-metrics/ReportMetrics";
+import ReportRepositories from "./report-repositories/ReportRepositories";
+import ReportScorecard from "./report-scorecard/ReportScorecard";
+import styles from "./VerificationReport.module.css";
+
+interface VerificationReportProps {
+    report: GitVerificationReport;
+    onBack: () => void;
+}
+
+function parseSummary(json: string): ReportSummary {
+    try {
+        return JSON.parse(json) ?? {};
+    } catch {
+        return {};
+    }
+}
+
+function focusReport(element: HTMLElement | null) {
+    element?.focus();
+}
+
+function VerificationReport({
+    report,
+    onBack,
+}: VerificationReportProps) {
+    const summary = parseSummary(report.summaryJson);
+    const isLegacyReport = summary.scoringVersion !== 2;
+    const evaluatedRepoCount =
+        summary.evaluatedReposCount ?? report.evaluatedRepositories?.length ?? 0;
+
+    return (
+        <section
+            className={styles.reportDashboard}
+            aria-label="Kết quả chấm điểm Git"
+            tabIndex={-1}
+            ref={focusReport}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 12,
+                }}
+            >
+                <Button
+                    variant="outline"
+                    onClick={onBack}
+                >
+                    <ArrowLeft size={16} style={{ marginRight: 6 }} />
+                    Đổi Repositories & Chấm lại
+                </Button>
+
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                    }}
+                >
+                    <span style={{ fontSize: 13, color: "#64748B" }}>
+                        Cập nhật lúc:{" "}
+                        {new Date(report.analyzedAt).toLocaleString("vi-VN")}
+                    </span>
+                    <Button variant="outline" onClick={() => window.print()}>
+                        <Printer size={15} style={{ marginRight: 6 }} />
+                        In Báo cáo
+                    </Button>
+                </div>
+            </div>
+
+            <ReportScorecard
+                report={report}
+                isLegacyReport={isLegacyReport}
+                evaluatedRepoCount={evaluatedRepoCount}
+            />
+            {isLegacyReport ? (
+                <p>
+                    Hãy phân tích lại để cập nhật điểm từng tiêu chí và lưu chi tiết các
+                    repository được chấm.
+                </p>
+            ) : (
+                <>
+                    <ReportMetrics report={report} />
+                    <ReportInsights summary={summary} />
+                    <ReportRepositories
+                        report={report}
+                        evaluatedRepoCount={evaluatedRepoCount}
+                    />
+                </>
+            )}
+        </section>
+    );
+}
+
+export default VerificationReport;

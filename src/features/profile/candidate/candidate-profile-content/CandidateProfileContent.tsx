@@ -7,9 +7,9 @@ import {
     TrendingUp,
 } from "lucide-react";
 
-import { profilePreview } from "../profilePreview";
+import { profilePreview } from "../../../../constants/candidateProfilePreview";
+import CandidatePanel, { CandidatePanelHeading } from "../candidate-panel/CandidatePanel";
 import CandidatePortfolio from "../candidate-portfolio/CandidatePortfolio";
-import panel from "../CandidatePanel.module.css";
 import styles from "./CandidateProfileContent.module.css";
 
 const sampleExperiences = [
@@ -43,22 +43,47 @@ const sampleExperiences = [
 ];
 
 const tabs = [
-    { id: "experience", label: "Kinh nghiệm & thành tựu", icon: BriefcaseBusiness },
-    { id: "skills", label: "Kỹ năng & chứng chỉ", icon: GraduationCap },
-    { id: "projects", label: "Dự án thực chiến", icon: Code2 },
+    {
+        id: "experience",
+        label: "Kinh nghiệm & thành tựu",
+        icon: BriefcaseBusiness,
+    },
+    {
+        id: "skills",
+        label: "Kỹ năng & chứng chỉ",
+        icon: GraduationCap,
+    },
+    {
+        id: "projects",
+        label: "Dự án thực chiến",
+        icon: Code2,
+    },
 ] as const;
 
 const sampleSkills = [
-    { label: "Phát triển ứng dụng", level: "Nổi bật", score: 88 },
-    { label: "Thiết kế hệ thống", level: "Tốt", score: 76 },
-    { label: "Làm việc nhóm", level: "Tốt", score: 82 },
-    { label: "Giao tiếp", level: "Khá", score: 68 },
+    {
+        label: "Phát triển ứng dụng",
+        level: "Nổi bật",
+        score: 88,
+    },
+    {
+        label: "Thiết kế hệ thống",
+        level: "Tốt",
+        score: 76,
+    },
+    {
+        label: "Làm việc nhóm",
+        level: "Tốt",
+        score: 82,
+    },
+    {
+        label: "Giao tiếp",
+        level: "Khá",
+        score: 68,
+    },
 ];
 
-const sampleQualifications = [
-    ...profilePreview.certificates,
-    "Kỹ thuật phần mềm",
-];
+const sampleQualifications = [...profilePreview.certificates, "Kỹ thuật phần mềm"];
 
 interface CandidateProfileContentProps {
     candidateId: string;
@@ -70,7 +95,10 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
 
     return (
         <div className={styles.mainColumn}>
-            <nav className={styles.sectionTabs} aria-label="Các phần hồ sơ">
+            <nav
+                className={styles.sectionTabs}
+                aria-label="Các phần hồ sơ"
+            >
                 {tabs.map(({ id, label, icon: Icon }) => (
                     <Link
                         key={id}
@@ -78,25 +106,28 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                         className={id === active.id ? styles.activeTab : undefined}
                         aria-current={id === active.id ? "location" : false}
                     >
-                        <Icon size={17} aria-hidden="true" />
+                        <Icon
+                            size={17}
+                            aria-hidden="true"
+                        />
                         {label}
                     </Link>
                 ))}
             </nav>
 
-            <section
-                className={panel.card}
+            <CandidatePanel
                 id={active.id}
                 aria-label={active.label}
             >
                 {active.id === "experience" ? (
                     <>
-                        <header className={panel.heading}>
-                            <h2>Lộ trình sự nghiệp & cột mốc</h2>
-                        </header>
+                        <CandidatePanelHeading title="Lộ trình sự nghiệp & cột mốc" />
                         <ol className={styles.timeline}>
                             {sampleExperiences.map((experience) => (
-                                <li key={experience.company} className={styles.experience}>
+                                <li
+                                    key={experience.company}
+                                    className={styles.experience}
+                                >
                                     <div className={styles.experienceTop}>
                                         <div>
                                             <h3>{experience.company}</h3>
@@ -111,7 +142,10 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                                         <ul className={styles.outcomes}>
                                             {experience.outcomes.map((outcome) => (
                                                 <li key={outcome}>
-                                                    <TrendingUp size={15} aria-hidden="true" />
+                                                    <TrendingUp
+                                                        size={15}
+                                                        aria-hidden="true"
+                                                    />
                                                     {outcome}
                                                 </li>
                                             ))}
@@ -134,9 +168,7 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                         />
                         {active.id === "skills" && (
                             <div className={styles.qualifications}>
-                                <header className={panel.heading}>
-                                    <h2>Kỹ năng, chứng chỉ & học vấn</h2>
-                                </header>
+                                <CandidatePanelHeading title="Kỹ năng, chứng chỉ & học vấn" />
                                 <ul className={styles.skillList}>
                                     {sampleSkills.map(({ label, level, score }) => (
                                         <li key={label}>
@@ -153,7 +185,10 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                                 <ul className={styles.certificates}>
                                     {sampleQualifications.map((title) => (
                                         <li key={title}>
-                                            <Award size={20} aria-hidden="true" />
+                                            <Award
+                                                size={20}
+                                                aria-hidden="true"
+                                            />
                                             {title}
                                         </li>
                                     ))}
@@ -162,7 +197,7 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                         )}
                     </>
                 )}
-            </section>
+            </CandidatePanel>
         </div>
     );
 }
