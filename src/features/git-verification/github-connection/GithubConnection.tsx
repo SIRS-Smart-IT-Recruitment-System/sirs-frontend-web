@@ -9,6 +9,7 @@ import {
     ShieldCheck,
     Star,
     TrendingUp,
+    Unlink,
 } from "lucide-react";
 import type {
     GithubAccount,
@@ -24,6 +25,7 @@ interface GithubConnectionProps {
     canConnect: boolean;
     onConnect: () => void;
     onSync: () => void;
+    onDisconnect: () => void;
     onSelectRepositories: () => void;
 }
 
@@ -35,6 +37,7 @@ function GithubConnection({
     canConnect,
     onConnect,
     onSync,
+    onDisconnect,
     onSelectRepositories,
 }: GithubConnectionProps) {
     const totalStars = useMemo(() => {
@@ -125,6 +128,16 @@ function GithubConnection({
                             disabled={isSyncing}
                         >
                             Kết nối lại GitHub
+                        </button>
+
+                        <button
+                            type="button"
+                            className={styles.disconnectPillBtn}
+                            onClick={onDisconnect}
+                            disabled={isSyncing}
+                        >
+                            <Unlink size={15} />
+                            Huỷ kết nối
                         </button>
                     </div>
 

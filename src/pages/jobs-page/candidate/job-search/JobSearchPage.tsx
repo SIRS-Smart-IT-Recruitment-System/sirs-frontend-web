@@ -8,14 +8,13 @@ import {
 import { useSearchParams } from "react-router-dom";
 import Button from "../../../../components/common/button/Button";
 import { CANDIDATE_RECOMMENDATIONS_PREVIEW } from "../../../../constants/candidateActivityPreview";
-import { JOB_PREVIEW_ITEMS } from "../../../../constants/jobPreviewData";
 import JobCard from "../../../../features/jobs/candidate/job-card/JobCard";
 import JobSearchFilters from "../../../../features/jobs/candidate/job-search-filters/JobSearchFilters";
 import type { JobFilters } from "../../../../features/jobs/candidate/job-search-filters/JobSearchFilters";
 import JobEmptyState from "../../../../features/jobs/shared/job-empty-state/JobEmptyState";
+import { jobService } from "../../../../services/jobService";
 import styles from "./JobSearchPage.module.css";
 
-const openJobs = JOB_PREVIEW_ITEMS.filter((job) => job.status === "Đang mở");
 const suggestions = new Map<string, string>(
     CANDIDATE_RECOMMENDATIONS_PREVIEW.map(({ jobId, reason }) => [jobId, reason])
 );
@@ -66,6 +65,8 @@ function loadSavedJobs(key: string | undefined) {
 
 function JobSearchPage() {
     const [params, setParams] = useSearchParams();
+    const [openJobs] = useState(() => jobService.getCandidateJobs());
+    const hasCompanyJobs = openJobs.some((job) => !job.id.startsWith("preview-"));
     const email = localStorage.getItem("accountEmail")?.trim().toLowerCase();
     const storageKey = email ? "sirs-candidate-saved-jobs:" + email : undefined;
     const [savedJobs, setSavedJobs] = useState(() => loadSavedJobs(storageKey));
@@ -135,7 +136,9 @@ function JobSearchPage() {
                         quan tâm.
                     </p>
                 </div>
-                <span className={styles.preview}>Dữ liệu minh họa</span>
+                <span className={styles.preview}>
+                    {hasCompanyJobs ? "Có dữ liệu minh họa" : "Dữ liệu minh họa"}
+                </span>
             </header>
 
             <JobSearchFilters

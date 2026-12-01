@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -13,6 +13,7 @@ import {
     Search,
     Trash2,
     Users,
+    CheckCircle2,
 } from "lucide-react";
 
 import Badge from "../../../components/common/badge/Badge.tsx";
@@ -23,8 +24,8 @@ import JobFormModal from "../../../features/jobs/company/job-form-modal/JobFormM
 import type { JobDraft } from "../../../features/jobs/company/job-form-modal/JobFormModal.tsx";
 import JobsPreviewLayout from "../../../features/jobs/shared/jobs-preview-layout/JobsPreviewLayout";
 import JobEmptyState from "../../../features/jobs/shared/job-empty-state/JobEmptyState";
-import { COMPANY_JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
 import type { JobPreview } from "../../../types/jobTypes";
+import { jobService } from "../../../services/jobService";
 
 import styles from "./CompanyJobsPage.module.css";
 
@@ -41,7 +42,7 @@ function CompanyJobsPage() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [jobs, setJobs] = useState(COMPANY_JOB_PREVIEW_ITEMS);
+    const [jobs, setJobs] = useState<JobPreview[]>(() => jobService.getStoredJobs());
     const [activeTab, setActiveTab] = useState<JobTab>("Tất cả tin");
     const [search, setSearch] = useState("");
     const [editingJob, setEditingJob] = useState<JobPreview | null>(null);
@@ -51,6 +52,19 @@ function CompanyJobsPage() {
 
     const formOpen =
         location.pathname === "/company/jobs/create" || Boolean(editingJob);
+
+    useEffect(() => {
+        // Fetch latest company jobs on mount
+        let active = true;
+        jobService.getCompanyJobs().then(() => {
+            if (active) {
+                setJobs(jobService.getStoredJobs());
+            }
+        });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const visibleJobs = useMemo(() => {
         return jobs.filter((job) => {
@@ -87,41 +101,28 @@ function CompanyJobsPage() {
         }
     };
 
-    const handleSavePreview = (draft: JobDraft) => {
-        if (editingJob) {
-            setJobs((currentJobs) => currentJobs.map((job) => {
-                if (job.id !== editingJob.id) {
-                    return job;
-                }
-
-                return {
-                    ...job,
-                    ...draft,
-                };
-            }));
-            setNotice("Đã cập nhật bản xem trước trong phiên hiện tại.");
-        } else {
-            const newJob: JobPreview = {
-                ...draft,
-                id: `preview-${Date.now()}`,
-                company: "Công ty của bạn",
-                initials: "CT",
-                salaryMin: 0,
-                salaryMax: 0,
-                postedAt: "Bản xem trước vừa tạo",
-                applicants: 0,
-                status: "Bản nháp",
-            };
-
-            setJobs((currentJobs) => [newJob, ...currentJobs]);
-            setActiveTab("Tất cả tin");
-            setNotice("Đã thêm bản xem trước vào danh sách trong phiên hiện tại.");
+    const handleSaveJob = async (draft: JobDraft) => {
+        try {
+            if (editingJob) {
+                const updated = await jobService.updateJob(editingJob.id, draft);
+                setJobs((current) => current.map((j) => (j.id === updated.id ? updated : j)));
+                setNotice(`Đã cập nhật tin tuyển dụng "${draft.title}" thành công.`);
+            } else {
+                const created = await jobService.createJob(draft);
+                setJobs((current) => [created, ...current]);
+                setActiveTab("Đang mở");
+                setNotice(`Đã đăng tin tuyển dụng "${draft.title}" thành công! Vị trí đã sẵn sàng để đối soát nhân tài Git.`);
+            }
+        } catch (error) {
+            console.error("Lỗi khi lưu tin tuyển dụng:", error);
+            setNotice("Có lỗi xảy ra khi lưu tin tuyển dụng. Vui lòng thử lại.");
         }
 
         handleCloseForm();
     };
 
-    const handleToggleStatus = (job: JobPreview) => {
+    const handleToggleStatus = async (job: JobPreview) => {
+        await jobService.closeJob(job.id);
         const nextStatus: JobPreview["status"] =
             job.status === "Đang mở" ? "Đã đóng" : "Đang mở";
 
@@ -135,18 +136,19 @@ function CompanyJobsPage() {
                 status: nextStatus,
             };
         }));
-        setNotice(`Đã đổi trạng thái xem trước thành “${nextStatus}”.`);
+        setNotice(`Đã chuyển trạng thái tin "${job.title}" thành “${nextStatus}”.`);
     };
 
-    const handleDeletePreview = () => {
+    const handleDeleteJob = async () => {
         if (!deletingJob) {
             return;
         }
 
+        await jobService.deleteJob(deletingJob.id);
         setJobs((currentJobs) => currentJobs.filter(
             (job) => job.id !== deletingJob.id
         ));
-        setNotice("Đã xóa tin khỏi danh sách xem trước trong phiên hiện tại.");
+        setNotice(`Đã xóa tin tuyển dụng "${deletingJob.title}".`);
         setDeletingJob(null);
     };
 
@@ -157,18 +159,18 @@ function CompanyJobsPage() {
 
     return (
         <>
-            <JobsPreviewLayout>
+            <JobsPreviewLayout showPreviewNotice={false}>
                 <section className={styles.companyJobsHero}>
                     <div>
                         <span className={styles.eyebrow}>
                             <BriefcaseBusiness size={15} />
-                            KHÔNG GIAN TUYỂN DỤNG
+                            KHÔNG GIAN TUYỂN DỤNG DOANH NGHIỆP
                         </span>
                         <h1>
-                            Quản lý tin tuyển dụng
+                            Quản lý & Đăng tin tuyển dụng
                         </h1>
                         <p>
-                            Theo dõi trạng thái tin và số lượng ứng viên quan tâm.
+                            Đăng tin tuyển dụng mới và tự động kết nối với các ứng viên phù hợp đã thẩm định năng lực qua SIRS Git Engine.
                         </p>
                     </div>
 
@@ -177,7 +179,7 @@ function CompanyJobsPage() {
                         onClick={handleOpenCreateForm}
                     >
                         <CirclePlus size={17} />
-                        Tạo tin mới
+                        Đăng tin tuyển dụng mới
                     </Button>
                 </section>
 
@@ -190,24 +192,24 @@ function CompanyJobsPage() {
                         iconClassName={styles.summaryBlue}
                         label="Tổng tin tuyển dụng"
                         value={jobs.length}
-                        detail="Trong bản xem trước"
+                        detail="Vị trí tuyển dụng"
                     />
                     <SummaryCard
                         icon={<Eye size={19} />}
                         iconClassName={styles.summaryGreen}
-                        label="Đang hiển thị"
+                        label="Đang mở tuyển"
                         value={counts["Đang mở"]}
-                        detail="Tin đang mở"
+                        detail="Sẵn sàng nhận hồ sơ & đối soát"
                     />
                     <SummaryCard
                         icon={<Users size={19} />}
                         iconClassName={styles.summaryViolet}
-                        label="Ứng viên quan tâm"
+                        label="Lượt quan tâm"
                         value={jobs.reduce(
-                            (total, job) => total + job.applicants,
+                            (total, job) => total + (job.applicants || 0),
                             0
                         )}
-                        detail="Theo dữ liệu minh họa"
+                        detail="Lập trình viên quan tâm"
                     />
                 </section>
 
@@ -218,7 +220,7 @@ function CompanyJobsPage() {
                                 DANH SÁCH
                             </span>
                             <h2>
-                                Tin tuyển dụng của bạn
+                                Tin tuyển dụng của doanh nghiệp
                             </h2>
                         </div>
                         <span className={styles.previewCount}>
@@ -256,7 +258,7 @@ function CompanyJobsPage() {
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Tìm theo tên tin tuyển dụng"
+                            placeholder="Tìm theo tên tin tuyển dụng..."
                             leftIcon={<Search size={17} />}
                         />
                         <button
@@ -270,8 +272,9 @@ function CompanyJobsPage() {
                     </div>
 
                     {notice && (
-                        <div className={styles.inlineNotice} role="status">
-                            {notice}
+                        <div className={styles.inlineNotice} role="status" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <CheckCircle2 size={16} color="#16a34a" />
+                            <span style={{ flex: 1 }}>{notice}</span>
                             <button
                                 type="button"
                                 onClick={() => setNotice("")}
@@ -299,14 +302,14 @@ function CompanyJobsPage() {
 
                     <div className={styles.tableFooter}>
                         <span>
-                            Danh sách nội dung xem trước
+                            Danh sách tin tuyển dụng chính thức của công ty
                         </span>
                         <button
                             type="button"
                             className={styles.textLink}
                             onClick={handleOpenCreateForm}
                         >
-                            Tạo tin tuyển dụng
+                            Đăng tin tuyển dụng mới
                             <ArrowUpRight size={15} />
                         </button>
                     </div>
@@ -318,13 +321,13 @@ function CompanyJobsPage() {
                 isOpen={formOpen}
                 job={editingJob}
                 onClose={handleCloseForm}
-                onSave={handleSavePreview}
+                onSave={handleSaveJob}
             />
 
             <Modal
                 isOpen={Boolean(deletingJob)}
                 onClose={() => setDeletingJob(null)}
-                title="Xóa khỏi bản xem trước?"
+                title="Xác nhận xóa tin tuyển dụng"
                 footer={(
                     <div className={styles.formFooter}>
                         <Button
@@ -332,21 +335,20 @@ function CompanyJobsPage() {
                             variant="outline"
                             onClick={() => setDeletingJob(null)}
                         >
-                            Giữ lại
+                            Hủy bỏ
                         </Button>
                         <Button
                             type="button"
                             variant="danger"
-                            onClick={handleDeletePreview}
+                            onClick={handleDeleteJob}
                         >
-                            Xóa bản xem trước
+                            Xóa tin tuyển dụng
                         </Button>
                     </div>
                 )}
             >
                 <p className={styles.deletePrompt}>
-                    “{deletingJob?.title}” sẽ bị xóa khỏi danh sách xem trước trên
-                    màn hình này. Không có dữ liệu máy chủ nào bị thay đổi.
+                    Bạn có chắc chắn muốn xóa tin tuyển dụng “{deletingJob?.title}”? Tin sẽ được gỡ khỏi danh sách công khai và hệ thống sẽ ngừng đối soát ứng viên cho vị trí này.
                 </p>
             </Modal>
         </>
@@ -460,7 +462,7 @@ function JobsTable({
                                 <div className={styles.rowActions}>
                                     <button
                                         type="button"
-                                        title="Chỉnh sửa bản xem trước"
+                                        title="Chỉnh sửa tin tuyển dụng"
                                         aria-label={`Chỉnh sửa ${job.title}`}
                                         onClick={() => onEdit(job)}
                                     >
@@ -477,7 +479,7 @@ function JobsTable({
                                     <button
                                         type="button"
                                         className={styles.deleteAction}
-                                        title="Xóa khỏi bản xem trước"
+                                        title="Xóa tin tuyển dụng"
                                         aria-label={`Xóa ${job.title}`}
                                         onClick={() => onRequestDelete(job)}
                                     >
@@ -509,8 +511,8 @@ function getStatusVariant(
 
 function getStatusActionLabel(status: JobPreview["status"]) {
     return status === "Đang mở"
-        ? "Đóng tin trong bản xem trước"
-        : "Mở tin trong bản xem trước";
+        ? "Đóng tin tuyển dụng"
+        : "Mở lại tin tuyển dụng";
 }
 
 export default CompanyJobsPage;

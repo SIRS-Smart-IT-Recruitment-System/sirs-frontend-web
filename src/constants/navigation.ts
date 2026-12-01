@@ -54,7 +54,6 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
         {
             label: "Tổng quan",
             path: ROUTES.RECRUITER.DASHBOARD,
-            unavailable: true,
             icon: LayoutDashboard,
         },
         {
@@ -65,13 +64,11 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
         {
             label: "Lịch phỏng vấn",
             path: ROUTES.RECRUITER.INTERVIEWS,
-            unavailable: true,
             icon: CalendarDays,
         },
         {
-            label: "Quản lý hồ sơ ứng tuyển",
+            label: "Ứng viên phù hợp",
             path: ROUTES.RECRUITER.CANDIDATES,
-            unavailable: true,
             icon: Users,
         },
         {

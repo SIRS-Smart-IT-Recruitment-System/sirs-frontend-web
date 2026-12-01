@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
-    Building2,
+    BriefcaseBusiness,
     CalendarDays,
     CircleDollarSign,
-    Eye,
     MapPin,
+    Sparkles,
 } from "lucide-react";
 
 import Button from "../../../../components/common/button/Button";
@@ -40,11 +40,11 @@ interface JobFormModalProps {
 
 const emptyDraft: JobDraft = {
     title: "",
-    location: "",
-    salary: "",
-    level: "",
-    workType: "",
-    category: "",
+    location: "TP. Hồ Chí Minh",
+    salary: "25–40 triệu",
+    level: "Middle",
+    workType: "Toàn thời gian",
+    category: "Công nghệ thông tin",
     deadline: "",
     description: "",
     requirements: [],
@@ -52,41 +52,19 @@ const emptyDraft: JobDraft = {
 };
 
 const levelOptions = [
-    {
-        label: "Junior",
-        value: "Junior",
-    },
-    {
-        label: "Middle",
-        value: "Middle",
-    },
-    {
-        label: "Senior",
-        value: "Senior",
-    },
-    {
-        label: "Lead",
-        value: "Lead",
-    },
+    { label: "Intern", value: "Intern" },
+    { label: "Fresher", value: "Fresher" },
+    { label: "Junior", value: "Junior" },
+    { label: "Middle", value: "Middle" },
+    { label: "Senior", value: "Senior" },
+    { label: "Lead", value: "Lead" },
 ];
 
 const workTypeOptions = [
-    {
-        label: "Toàn thời gian",
-        value: "Toàn thời gian",
-    },
-    {
-        label: "Bán thời gian",
-        value: "Bán thời gian",
-    },
-    {
-        label: "Hybrid",
-        value: "Hybrid",
-    },
-    {
-        label: "Từ xa",
-        value: "Từ xa",
-    },
+    { label: "Toàn thời gian", value: "Toàn thời gian" },
+    { label: "Bán thời gian", value: "Bán thời gian" },
+    { label: "Hybrid", value: "Hybrid" },
+    { label: "Từ xa (Remote)", value: "Từ xa" },
 ];
 
 function getJobDraft(job?: JobPreview | null): JobDraft {
@@ -116,14 +94,20 @@ function JobFormModal({
 }: JobFormModalProps) {
     const [draft, setDraft] = useState<JobDraft>(() => getJobDraft(job));
     const [requirementsText, setRequirementsText] = useState(
-        () => job?.requirements.join("\n") ?? ""
+        () => job?.requirements.join("\n") ?? "Thành thạo công nghệ và ngôn ngữ chuyên môn\nCó kinh nghiệm làm việc với Git và quy trình Agile\nKhả năng giải quyết vấn đề và giao tiếp tốt"
     );
-    const [benefitsText, setBenefitsText] = useState(() => job?.benefits.join("\n") ?? "");
+    const [benefitsText, setBenefitsText] = useState(
+        () => job?.benefits.join("\n") ?? "Lương thưởng cạnh tranh và đánh giá định kỳ\nBảo hiểm sức khỏe mở rộng\nNgân sách phát triển chuyên môn và thiết bị làm việc"
+    );
+    const [error, setError] = useState("");
 
     const updateDraft = (
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+        event: ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >
     ) => {
         const { name, value } = event.target;
+        setError("");
 
         setDraft((currentDraft) => ({
             ...currentDraft,
@@ -133,6 +117,11 @@ function JobFormModal({
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+
+        if (!draft.title.trim()) {
+            setError("Vui lòng nhập tiêu đề tin tuyển dụng.");
+            return;
+        }
 
         onSave({
             ...draft,
@@ -151,8 +140,8 @@ function JobFormModal({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={job ? "Chỉnh sửa tin tuyển dụng" : "Tạo tin tuyển dụng"}
-            footer={
+            title={job ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới"}
+            footer={(
                 <div className={styles.formFooter}>
                     <Button
                         type="button"
@@ -163,30 +152,48 @@ function JobFormModal({
                     </Button>
                     <Button
                         type="submit"
-                        form="preview-job-form"
+                        form="company-job-form"
                     >
-                        {job ? "Lưu bản xem trước" : "Tạo bản xem trước"}
+                        {job ? "Lưu thay đổi" : "Đăng tin tuyển dụng"}
                     </Button>
                 </div>
-            }
+            )}
         >
             <form
-                id="preview-job-form"
+                id="company-job-form"
                 className={styles.jobForm}
                 onSubmit={handleSubmit}
             >
-                <div className={styles.formPreviewNote}>
-                    <Eye size={15} />
-                    Biểu mẫu minh họa. Thao tác chỉ cập nhật trạng thái trong màn hình này.
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "#f0fdf4",
+                    border: "1px solid #bbf7d0",
+                    borderRadius: "8px",
+                    padding: "10px 14px",
+                    fontSize: "13px",
+                    color: "#166534"
+                }}>
+                    <Sparkles size={16} color="#16a34a" />
+                    <span>
+                        Tin tuyển dụng sẽ được hệ thống SIRS tự động đối soát kỹ năng qua GitHub để gợi ý ứng viên phù hợp nhất.
+                    </span>
                 </div>
 
+                {error && (
+                    <div style={{ color: "#ef4444", fontSize: "13px", fontWeight: 600 }}>
+                        {error}
+                    </div>
+                )}
+
                 <Input
-                    label="Tiêu đề tin tuyển dụng"
+                    label="Tiêu đề tin tuyển dụng *"
                     name="title"
                     value={draft.title}
                     onChange={updateDraft}
-                    placeholder="Ví dụ: Frontend Engineer"
-                    leftIcon={<Building2 size={17} />}
+                    placeholder="Ví dụ: Backend Developer — Java"
+                    leftIcon={<BriefcaseBusiness size={17} />}
                 />
 
                 <div className={styles.formGrid}>
@@ -195,33 +202,33 @@ function JobFormModal({
                         name="category"
                         value={draft.category}
                         onChange={updateDraft}
-                        placeholder="Ví dụ: Frontend"
+                        placeholder="Ví dụ: Backend, Frontend, DevOps..."
                     />
                     <Input
-                        label="Mức lương"
+                        label="Mức lương dự kiến"
                         name="salary"
                         value={draft.salary}
                         onChange={updateDraft}
-                        placeholder="Ví dụ: 25–40 triệu"
+                        placeholder="Ví dụ: 30–45 triệu"
                         leftIcon={<CircleDollarSign size={17} />}
                     />
                     <Input
-                        label="Địa điểm"
+                        label="Địa điểm làm việc"
                         name="location"
                         value={draft.location}
                         onChange={updateDraft}
-                        placeholder="Tỉnh / thành phố"
+                        placeholder="Hà Nội, TP.HCM, Đà Nẵng..."
                         leftIcon={<MapPin size={17} />}
                     />
                     <Select
-                        label="Cấp bậc"
+                        label="Cấp bậc kinh nghiệm"
                         name="level"
                         value={draft.level}
                         onChange={updateDraft}
                         options={levelOptions}
                     />
                     <Select
-                        label="Loại hình làm việc"
+                        label="Hình thức làm việc"
                         name="workType"
                         value={draft.workType}
                         onChange={updateDraft}
@@ -234,7 +241,7 @@ function JobFormModal({
                     name="deadline"
                     value={draft.deadline}
                     onChange={updateDraft}
-                    placeholder="Ví dụ: 30/12/2026"
+                    placeholder="Ví dụ: 30/12/2026 hoặc YYYY-MM-DD"
                     leftIcon={<CalendarDays size={17} />}
                 />
 
@@ -243,25 +250,25 @@ function JobFormModal({
                     name="description"
                     value={draft.description}
                     onChange={updateDraft}
-                    placeholder="Mô tả vai trò và công việc chính"
+                    placeholder="Mô tả chi tiết vai trò, trách nhiệm và sản phẩm của dự án..."
                 />
 
                 <div className={styles.formGrid}>
                     <Textarea
-                        label="Yêu cầu"
+                        label="Yêu cầu kỹ năng (Mỗi yêu cầu một dòng) *"
                         value={requirementsText}
                         onChange={(event) => {
                             setRequirementsText(event.target.value);
                         }}
-                        placeholder="Mỗi yêu cầu trên một dòng"
+                        placeholder="Ví dụ:&#10;Thành thạo Java và Spring Boot&#10;Hiểu biết về PostgreSQL và Docker&#10;Kinh nghiệm thiết kế RESTful API"
                     />
                     <Textarea
-                        label="Quyền lợi"
+                        label="Quyền lợi & Đãi ngộ (Mỗi quyền lợi một dòng)"
                         value={benefitsText}
                         onChange={(event) => {
                             setBenefitsText(event.target.value);
                         }}
-                        placeholder="Mỗi quyền lợi trên một dòng"
+                        placeholder="Ví dụ:&#10;Lương tháng 13 và thưởng dự án&#10;Bảo hiểm sức khỏe cao cấp&#10;Cấp laptop Macbook / Thinkpad"
                     />
                 </div>
             </form>

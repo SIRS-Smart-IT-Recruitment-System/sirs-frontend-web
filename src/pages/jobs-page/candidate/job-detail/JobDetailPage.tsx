@@ -22,6 +22,7 @@ import JobEmptyState from "../../../../features/jobs/shared/job-empty-state/JobE
 import { JOB_PREVIEW_ITEMS } from "../../../../constants/jobPreviewData";
 import { ROLE } from "../../../../constants/role";
 import { ROUTES } from "../../../../routers/routePaths";
+import { jobService } from "../../../../services/jobService";
 
 import styles from "./JobDetailPage.module.css";
 
@@ -32,7 +33,8 @@ function JobDetailPage({ publicView = false }: { publicView?: boolean }) {
     const [showApplyNote, setShowApplyNote] = useState(false);
     const [selectedCv, setSelectedCv] = useState<File | null>(null);
     const [applyInfo, setApplyInfo] = useState("");
-    const job = JOB_PREVIEW_ITEMS.find((item) => item.id === id);
+    const jobs = publicView ? JOB_PREVIEW_ITEMS : jobService.getCandidateJobs();
+    const job = jobs.find((item) => item.id === id);
     const search = typeof state?.candidateJobSearch === "string" && state.candidateJobSearch.startsWith("?")
         ? state.candidateJobSearch : "";
     const backPath = publicView ? ROUTES.PUBLIC_JOBS : ROUTES.CANDIDATE.JOBS + search;
@@ -72,7 +74,10 @@ function JobDetailPage({ publicView = false }: { publicView?: boolean }) {
 
     return (
         <>
-            <JobsPreviewLayout className={publicView ? styles.publicDetail : undefined}>
+            <JobsPreviewLayout
+                className={publicView ? styles.publicDetail : undefined}
+                showPreviewNotice={Boolean(job?.id.startsWith("preview-"))}
+            >
                 <button
                     type="button"
                     className={styles.backLink}
@@ -85,8 +90,8 @@ function JobDetailPage({ publicView = false }: { publicView?: boolean }) {
                 {!job ? (
                     <JobEmptyState
                         icon={<BriefcaseBusiness size={25} />}
-                        title="Không tìm thấy tin xem trước"
-                        description="Tin này không có trong bộ nội dung minh họa hiện tại."
+                        title="Không tìm thấy tin tuyển dụng"
+                        description="Tin này hiện không có trong danh sách việc làm."
                     >
                         <Button
                             type="button"

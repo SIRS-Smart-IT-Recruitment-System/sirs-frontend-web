@@ -15,6 +15,11 @@ import JobSearchPage from "../pages/jobs-page/candidate/job-search/JobSearchPage
 import JobDetailPage from "../pages/jobs-page/candidate/job-detail/JobDetailPage.tsx";
 import CompanyJobsPage from "../pages/jobs-page/company/CompanyJobsPage.tsx";
 
+import RecruiterWorkspace from "../features/recruiter/RecruiterWorkspace";
+import CandidatesPage from "../pages/company/candidates/CandidatesPage";
+import InterviewsPage from "../pages/company/interviews/InterviewsPage";
+import DashboardPage from "../pages/company/dashboard/DashboardPage";
+
 function NotFoundPage() {
     return (
         <div style={{ padding: "40px", textAlign: "center" }}>
@@ -101,6 +106,27 @@ function AppRoutes() {
                 <Route
                     path={ROUTES.RECRUITER.PROFILE}
                     element={<CompanyProfile />}
+                />
+            </Route>
+
+            <Route
+                element={
+                    <ProtectedRoute requiredRole={ROLE.RECRUITER}>
+                        <RecruiterWorkspace />
+                    </ProtectedRoute>
+                }
+            >
+                <Route
+                    path={ROUTES.RECRUITER.CANDIDATES}
+                    element={<CandidatesPage />}
+                />
+                <Route
+                    path={ROUTES.RECRUITER.INTERVIEWS}
+                    element={<InterviewsPage />}
+                />
+                <Route
+                    path={ROUTES.RECRUITER.DASHBOARD}
+                    element={<DashboardPage />}
                 />
             </Route>
 

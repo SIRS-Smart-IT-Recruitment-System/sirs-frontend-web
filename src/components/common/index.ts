@@ -10,3 +10,4 @@ export { default as Avatar } from "./avatar/Avatar";
 export { default as Spinner } from "./spinner/Spinner";
 export { default as Tooltip } from "./tooltip/Tooltip";
 export { default as Toast } from "./toast/Toast";
+export { default as Pagination } from "./pagination/Pagination";

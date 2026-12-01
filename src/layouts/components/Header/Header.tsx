@@ -25,6 +25,9 @@ interface HeaderProps {
     role: SidebarRole;
     profile: CandidateProfileResponse | null;
     loadingName: boolean;
+    sectionTitle?: string;
+    userName?: string;
+    userRole?: string;
 }
 
 const detailPages = [
@@ -38,7 +41,14 @@ const detailPages = [
     },
 ];
 
-function Header({ role, profile, loadingName }: HeaderProps) {
+function Header({
+    role,
+    profile,
+    loadingName,
+    sectionTitle,
+    userName,
+    userRole,
+}: HeaderProps) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const [showNotifications, setShowNotifications] = useState(false);
@@ -63,14 +73,16 @@ function Header({ role, profile, loadingName }: HeaderProps) {
     const config = HEADER_CONFIG[role];
 
     const accountEmail = localStorage.getItem("accountEmail");
-    const displayName = profile?.name?.trim() || accountEmail || config.defaultUserName;
+    const displayName =
+        userName?.trim() || profile?.name?.trim() || accountEmail || config.defaultUserName;
+    const displayRole = userRole || config.userRole;
     const profilePath =
         role === "candidate" ? ROUTES.CANDIDATE.PROFILE : ROUTES.RECRUITER.PROFILE;
 
     const currentPage = [...navigation[role], ...detailPages].find(
         (item) => item.path && matchPath(item.path, pathname)
     );
-    const pageTitle = currentPage?.label;
+    const pageTitle = sectionTitle || currentPage?.label;
 
     // Xử lý mở Modal đăng xuất
     const handleOpenLogoutModal = () => {
@@ -105,7 +117,7 @@ function Header({ role, profile, loadingName }: HeaderProps) {
                 className={styles.breadcrumb}
                 aria-label="Đường dẫn điều hướng"
             >
-                <span>{config.userRole}</span>
+                <span>{displayRole}</span>
                 {pageTitle && (
                     <>
                         <span aria-hidden="true">/</span>
@@ -170,7 +182,7 @@ function Header({ role, profile, loadingName }: HeaderProps) {
                                 ) : (
                                     <strong>{displayName}</strong>
                                 )}
-                                <span>{config.userRole}</span>
+                                <span>{displayRole}</span>
                             </div>
 
                             <Link

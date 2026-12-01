@@ -180,6 +180,39 @@ export default function GitVerificationPage() {
         }
     };
 
+    const handleDisconnect = async () => {
+        if (isSyncing || isAnalyzing) return;
+        if (
+            !window.confirm(
+                "Bạn có chắc muốn huỷ kết nối GitHub? Toàn bộ dữ liệu phân tích Git sẽ bị xoá và không thể khôi phục."
+            )
+        ) {
+            return;
+        }
+
+        setIsSyncing(true);
+        setError(null);
+        setSuccessMessage(null);
+        try {
+            await gitAnalysisService.disconnectGithub();
+            setAccount(null);
+            setRepos([]);
+            setSelectedRepoIds([]);
+            setSearchKeyword("");
+            setSelectedLanguageFilter("ALL");
+            setReport(null);
+            sessionStorage.removeItem(OAUTH_STATE_KEY);
+            setCurrentStep("connect");
+            setSuccessMessage(
+                "Đã huỷ kết nối GitHub. Bạn có thể kết nối lại bất cứ lúc nào."
+            );
+        } catch (err: unknown) {
+            setError(errorMessage(err, "Huỷ kết nối thất bại. Vui lòng thử lại."));
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
     const toggleSelectRepo = (repoId: string) => {
         if (isAnalyzing) return;
         if (selectedRepoIds.includes(repoId)) {
@@ -276,6 +309,7 @@ export default function GitVerificationPage() {
                     canConnect={Boolean(candidateId)}
                     onConnect={handleConnectOAuth}
                     onSync={handleSyncRepos}
+                    onDisconnect={handleDisconnect}
                     onSelectRepositories={() => setCurrentStep("select")}
                 />
             )}
@@ -295,7 +329,9 @@ export default function GitVerificationPage() {
             {currentStep === "report" && report && (
                 <VerificationReport
                     report={report}
+                    isSyncing={isSyncing}
                     onBack={() => setCurrentStep("select")}
+                    onDisconnect={handleDisconnect}
                 />
             )}
         </div>

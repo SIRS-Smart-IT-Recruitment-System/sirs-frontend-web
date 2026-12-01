@@ -1,4 +1,4 @@
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer, Unlink } from "lucide-react";
 import Button from "../../../components/common/button/Button";
 import type { GitVerificationReport } from "../../../services/gitAnalysisService";
 import ReportInsights from "./report-insights/ReportInsights";
@@ -10,7 +10,9 @@ import styles from "./VerificationReport.module.css";
 
 interface VerificationReportProps {
     report: GitVerificationReport;
+    isSyncing: boolean;
     onBack: () => void;
+    onDisconnect: () => void;
 }
 
 function parseSummary(json: string): ReportSummary {
@@ -27,7 +29,9 @@ function focusReport(element: HTMLElement | null) {
 
 function VerificationReport({
     report,
+    isSyncing,
     onBack,
+    onDisconnect,
 }: VerificationReportProps) {
     const summary = parseSummary(report.summaryJson);
     const isLegacyReport = summary.scoringVersion !== 2;
@@ -50,13 +54,30 @@ function VerificationReport({
                     gap: 12,
                 }}
             >
-                <Button
-                    variant="outline"
-                    onClick={onBack}
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 10,
+                    }}
                 >
-                    <ArrowLeft size={16} style={{ marginRight: 6 }} />
-                    Đổi Repositories & Chấm lại
-                </Button>
+                    <Button
+                        variant="outline"
+                        onClick={onBack}
+                    >
+                        <ArrowLeft size={16} style={{ marginRight: 6 }} />
+                        Đổi Repositories & Chấm lại
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={onDisconnect}
+                        disabled={isSyncing}
+                    >
+                        <Unlink size={15} style={{ marginRight: 6 }} />
+                        Huỷ kết nối Git
+                    </Button>
+                </div>
 
                 <div
                     style={{

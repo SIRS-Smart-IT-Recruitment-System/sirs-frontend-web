@@ -179,6 +179,17 @@
     border-color: #2563EB;
 }
 
+.disconnectPillBtn {
+    composes: resyncPillBtn;
+    border-color: #EF4444;
+    color: #DC2626;
+}
+
+.disconnectPillBtn:hover:not(:disabled) {
+    background: #FEF2F2;
+    border-color: #DC2626;
+}
+
 .nextPillBtn {
     background: linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%);
     border: none;

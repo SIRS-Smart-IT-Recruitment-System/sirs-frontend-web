@@ -59,6 +59,17 @@ export interface GitAnalysisStatus {
     report: GitVerificationReport | null;
 }
 
+export interface VerifiedCandidate {
+    candidateId: string;
+    githubUsername: string;
+    profileUrl: string;
+    avatarUrl?: string;
+    skills: string[];
+    overallScore?: number;
+    status: string;
+    analyzedAt?: string;
+}
+
 export const gitAnalysisService = {
     getStatus: async (candidateId: string) => {
         const response = await api.get<GitAnalysisStatus>(`/api/v1/git/status/${candidateId}`);
@@ -83,10 +94,30 @@ export const gitAnalysisService = {
         return response.data;
     },
 
-    analyzeGit: async (candidateId: string, selectedRepoIds: string[]) => {
+    getRepositories: async (candidateId: string) => {
+        const response = await api.get<GithubRepository[]>(`/api/v1/git/repos/${candidateId}`);
+        return response.data;
+    },
+
+    analyzeGit: async (candidateId: string, selectedRepoIds?: string[]) => {
         const response = await api.post<GitVerificationReport>(`/api/v1/git/analyze/${candidateId}`, {
             selectedRepoIds,
         });
+        return response.data;
+    },
+
+    getLatestReport: async (candidateId: string) => {
+        const response = await api.get<GitVerificationReport>(`/api/v1/git/report/${candidateId}`);
+        return response.data;
+    },
+
+    getVerifiedCandidates: async () => {
+        const response = await api.get<VerifiedCandidate[]>("/api/v1/git/candidates");
+        return response.data;
+    },
+
+    disconnectGithub: async () => {
+        const response = await api.delete<{ message: string }>("/api/v1/git/disconnect");
         return response.data;
     },
 };

@@ -1,6 +1,6 @@
-import { BrainCircuit, Layers } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 
+import logoSrc from "../../../assets/logo.png";
 import { navigation } from "../../../constants/navigation";
 import type { SidebarRole } from "../../../constants/navigation";
 import { ROUTES } from "../../../routers/routePaths";
@@ -9,38 +9,39 @@ import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
     role: SidebarRole;
+    workspace?: boolean;
 }
 
-function Sidebar({ role }: SidebarProps) {
+function Sidebar({ role, workspace }: SidebarProps) {
     const candidate = role === "candidate";
 
     return (
         <aside
-            className={styles.sidebar}
+            className={workspace ? styles.workspace : styles.sidebar}
             data-candidate={candidate || undefined}
         >
             {candidate ? (
                 <Link
                     className={styles.sidebarLogo}
                     to={ROUTES.CANDIDATE.DASHBOARD}
-                    aria-label="SIRS AI OS, trang chủ"
+                    aria-label="SIRS, trang chủ"
                 >
-                    <BrainCircuit
-                        size={34}
-                        className={styles.brandIcon}
+                    <img
+                        src={logoSrc}
+                        alt="SIRS"
+                        className={styles.sidebarLogoImg}
                     />
-                    <span>SIRS AI OS</span>
                 </Link>
             ) : (
                 <div
                     className={styles.sidebarLogo}
                     aria-label="SIRS"
                 >
-                    <Layers
-                        size={34}
-                        className={styles.brandIcon}
+                    <img
+                        src={logoSrc}
+                        alt="SIRS"
+                        className={styles.sidebarLogoImg}
                     />
-                    <span>SIRS</span>
                 </div>
             )}
 
