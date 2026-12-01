@@ -98,7 +98,9 @@ const LoginForm = ({
                 onLoginSuccess(result);
             } else {
                 const userRole = (result?.role || "").toUpperCase();
-                if (userRole === ROLE.RECRUITER) {
+                if (userRole === ROLE.ADMIN) {
+                    navigate(ROUTES.ADMIN.DASHBOARD);
+                } else if (userRole === ROLE.RECRUITER) {
                     navigate(ROUTES.RECRUITER.PROFILE);
                 } else {
                     navigate(ROUTES.CANDIDATE.PROFILE);

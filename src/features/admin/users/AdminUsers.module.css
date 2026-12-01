@@ -1,0 +1,23 @@
+.userCell {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+}
+
+.confirmText {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-4);
+    line-height: 1.6;
+}
+
+.lockReasonBox {
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: var(--radius-lg);
+    background-color: #FFF1F2;
+    border: var(--border-width-thin) solid #FECDD3;
+    color: #9F1239;
+    font-size: 13px;
+    line-height: 1.6;
+}

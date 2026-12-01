@@ -1,0 +1,94 @@
+/* ══════════ Date Filter Bar ══════════ */
+.dateFilterBar { display: flex; align-items: center; gap: var(--spacing-2); flex-wrap: wrap; }
+.datePickerField {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: var(--radius-md);
+    border: var(--border-width-thin) solid var(--color-border-light);
+    background-color: var(--color-surface-secondary);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    cursor: pointer;
+}
+.datePickerField:hover { border-color: var(--color-light-blue); }
+.datePickerField:focus-within { border-color: var(--color-primary); box-shadow: var(--shadow-focus); background-color: var(--color-surface); }
+.dateLabel { font-size: 12px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); white-space: nowrap; }
+.dateInput { border: none; background: transparent; color: var(--color-text-primary); font-size: 13px; font-weight: var(--font-weight-medium); outline: none; cursor: pointer; }
+.dateSeparator { font-size: 13px; color: var(--color-text-muted); }
+
+/* ══════════ KPI Cards ══════════ */
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-4);
+}
+.kpiCard {
+    background-color: var(--color-surface);
+    border: var(--border-width-thin) solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-4) var(--spacing-5);
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: var(--spacing-3);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.kpiCard:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpiTop { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+.kpiLabel { font-size: 13px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+.kpiIcon { width: 38px; height: 38px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.iconBlue   { background-color: #EFF6FF; color: #1554A5; }
+.iconIndigo { background-color: #EEF2FF; color: #4338CA; }
+.iconGreen  { background-color: #ECFDF5; color: #059669; }
+.iconAmber  { background-color: #FFFBEB; color: #D97706; }
+.iconCyan   { background-color: #ECFEFF; color: #0891B2; }
+.kpiValue { font-size: 28px; font-weight: var(--font-weight-bold); color: var(--color-text-primary); line-height: 1.15; }
+.kpiSub { font-size: 12.5px; color: var(--color-text-secondary); display: flex; align-items: center; gap: var(--spacing-2); flex-wrap: wrap; }
+
+/* ══════════ Activity Chart ══════════ */
+.chartSection {
+    background-color: var(--color-surface);
+    border: var(--border-width-thin) solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-5);
+    box-shadow: var(--shadow-sm);
+}
+.sectionHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-4); margin-bottom: var(--spacing-4); flex-wrap: wrap; }
+.sectionTitle { font-size: 16px; font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.sectionSubtitle { font-size: 12.5px; color: var(--color-text-secondary); margin-top: 3px; }
+
+.granularityGroup { display: inline-flex; align-items: center; padding: 3px; border-radius: var(--radius-lg); background-color: var(--color-surface-secondary); border: var(--border-width-thin) solid var(--color-border-light); flex-shrink: 0; }
+.granularityBtn { border: none; background: transparent; color: var(--color-text-secondary); font-size: 12.5px; font-weight: var(--font-weight-semibold); padding: 6px 13px; border-radius: var(--radius-md); transition: all var(--transition-fast); cursor: pointer; }
+.granularityBtn:hover { color: var(--color-primary); }
+.granularityBtnActive { background-color: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-sm); }
+
+.summaryChips { display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-3); flex-wrap: wrap; }
+.seriesChip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: var(--radius-full); background-color: var(--color-surface-secondary); border: var(--border-width-thin) solid var(--color-border-light); font-size: 12.5px; color: var(--color-text-secondary); cursor: pointer; transition: all var(--transition-fast); }
+.seriesChip:hover { border-color: var(--color-border); background-color: var(--color-surface-hover); }
+.seriesChipActive { background-color: var(--color-surface); color: var(--color-text-primary); box-shadow: var(--shadow-sm); }
+.seriesChipOff { opacity: 0.45; }
+.seriesDot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.seriesChip strong { color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+
+.chartWrap { position: relative; width: 100%; overflow-x: auto; padding-top: 4px; }
+.chartSvg { width: 100%; min-width: 560px; height: 255px; display: block; user-select: none; }
+.chartSlot { cursor: pointer; }
+
+.tooltip { position: absolute; top: 8px; transform: translateX(-50%); background-color: #0F172A; color: #FFF; padding: 9px 13px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.5; pointer-events: none; white-space: nowrap; z-index: 10; }
+.tooltipTitle { font-weight: var(--font-weight-bold); color: #93C5FD; margin-bottom: 3px; }
+.tooltipRow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+
+/* ══════════ Action Queues ══════════ */
+.queuesGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-5); }
+.queueCard { background-color: var(--color-surface); border: var(--border-width-thin) solid var(--color-border-light); border-radius: var(--radius-xl); padding: var(--spacing-5); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: var(--spacing-4); }
+.queueHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+.queueTitle { font-size: 16px; font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.queueSubtitle { font-size: 12.5px; color: var(--color-text-secondary); margin-top: 3px; }
+.linkBtn { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: var(--font-weight-semibold); color: var(--color-primary); background: transparent; border: none; padding: 4px 8px; border-radius: var(--radius-md); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.linkBtn:hover { background-color: var(--color-info-bg); }
+.queueList { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.queueItem { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-lg); background-color: var(--color-surface-secondary); border: var(--border-width-thin) solid var(--color-border-light); }
+.queueInfo { min-width: 0; }
+.queueName { font-size: var(--font-size-body-default); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queueMeta { font-size: 12.5px; color: var(--color-text-secondary); margin-top: 2px; }
+
+/* ══════════ Responsive ══════════ */
+@media (max-width: 1280px) { .kpiGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px)  { .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .queuesGrid { grid-template-columns: 1fr; } }
+@media (max-width: 560px)  { .kpiGrid { grid-template-columns: 1fr; } }

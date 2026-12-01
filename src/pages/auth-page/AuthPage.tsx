@@ -77,7 +77,9 @@ function AuthPage() {
     const handleLoginSuccess = (loginResult: any) => {
         const userRole = (loginResult?.role || localStorage.getItem("role") || "").toUpperCase();
 
-        if (userRole === ROLE.RECRUITER) {
+        if (userRole === ROLE.ADMIN) {
+            navigate(ROUTES.ADMIN.DASHBOARD);
+        } else if (userRole === ROLE.RECRUITER) {
             navigate(ROUTES.RECRUITER.PROFILE);
         } else {
             navigate(ROUTES.CANDIDATE.PROFILE);

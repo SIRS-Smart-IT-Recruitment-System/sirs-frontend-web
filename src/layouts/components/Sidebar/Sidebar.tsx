@@ -41,27 +41,29 @@ function Sidebar({ role, progress = 80 }: SidebarProps) {
             </nav>
 
             {/* Profile Progress */}
-            <div className={styles.sidebarProgress}>
-                <h4>Tiến độ hồ sơ</h4>
+            {role !== "admin" && (
+                <div className={styles.sidebarProgress}>
+                    <h4>Tiến độ hồ sơ</h4>
 
-                <div className={styles.progressContent}>
-                    <div className={styles.progressCircle}>
-                        {progress}%
+                    <div className={styles.progressContent}>
+                        <div className={styles.progressCircle}>
+                            {progress}%
+                        </div>
+
+                        <div className={styles.progressInfo}>
+                            <span>Đã hoàn thành</span>
+                            <small>Hãy bổ sung thông tin còn thiếu</small>
+                        </div>
                     </div>
 
-                    <div className={styles.progressInfo}>
-                        <span>Đã hoàn thành</span>
-                        <small>Hãy bổ sung thông tin còn thiếu</small>
+                    <div className={styles.progressBar}>
+                        <div
+                            className={styles.progressBarFill}
+                            style={{ width: `${progress}%` }}
+                        />
                     </div>
                 </div>
-
-                <div className={styles.progressBar}>
-                    <div
-                        className={styles.progressBarFill}
-                        style={{ width: `${progress}%` }}
-                    />
-                </div>
-            </div>
+            )}
         </aside>
     );
 }

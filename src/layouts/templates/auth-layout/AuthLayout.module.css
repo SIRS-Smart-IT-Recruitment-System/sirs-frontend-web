@@ -5,34 +5,64 @@
 
 /* ---- Keyframes ---- */
 @keyframes floatSlow {
-    0%   { transform: translateY(0px) rotate(0deg); }
-    50%  { transform: translateY(-10px) rotate(0.5deg); }
-    100% { transform: translateY(0px) rotate(0deg); }
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(0.5deg);
+    }
+
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
 }
 
 @keyframes floatDelayed {
-    0%   { transform: translateY(0px) rotate(0deg); }
-    50%  { transform: translateY(12px) rotate(-0.5deg); }
-    100% { transform: translateY(0px) rotate(0deg); }
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(12px) rotate(-0.5deg);
+    }
+
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
 }
 
 @keyframes pulseGlow {
-    0%, 100% { opacity: 0.35; transform: scale(1); }
-    50%       { opacity: 0.55; transform: scale(1.08); }
+
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.55;
+        transform: scale(1.08);
+    }
 }
 
 @keyframes ping {
-    75%, 100% {
+
+    75%,
+    100% {
         transform: scale(2);
         opacity: 0;
     }
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .profileCard,
     .aiScorePill,
     .glowOrb,
@@ -57,14 +87,15 @@
    ============================================================ */
 .leftPanel {
     position: relative;
-    width: 50%;
+    width: 60%;
     min-height: 100vh;
     background: linear-gradient(135deg, #0a192f 0%, #0f2757 50%, #1556ad 100%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 64px; /* lg:p-16 */
+    padding: 64px;
+    /* lg:p-16 */
     color: #ffffff;
 }
 
@@ -134,7 +165,8 @@
     width: 8px;
     height: 8px;
     border-radius: 9999px;
-    background-color: #34d399; /* bg-emerald-400 */
+    background-color: #34d399;
+    /* bg-emerald-400 */
     animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
     flex-shrink: 0;
 }
@@ -262,8 +294,10 @@
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 18px; /* rounded-2xl */
-    padding: 22px 22px 28px 22px; /* chừa thêm padding-bottom để chân card luôn thoáng */
+    border-radius: 18px;
+    /* rounded-2xl */
+    padding: 22px 22px 28px 22px;
+    /* chừa thêm padding-bottom để chân card luôn thoáng */
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
     transform: rotate(-1deg);
     transition: transform 0.5s ease;
@@ -520,7 +554,7 @@
    ============================================================ */
 .rightPanel {
     position: relative;
-    width: 50%;
+    width: 40%;
     min-height: 100vh;
     background-color: #ffffff;
     display: flex;
@@ -603,6 +637,7 @@
         top: -36px;
         right: -16px;
     }
+
     .aiScorePill {
         bottom: -36px;
         left: -20px;
@@ -637,7 +672,8 @@
 
     .floatingBadgeTop,
     .aiScorePill {
-        display: none; /* hidden sm:flex theo login.html */
+        display: none;
+        /* hidden sm:flex theo login.html */
     }
 
     .profileCard {

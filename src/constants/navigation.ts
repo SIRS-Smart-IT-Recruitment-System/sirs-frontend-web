@@ -1,4 +1,4 @@
-export type SidebarRole = "candidate" | "company";
+export type SidebarRole = "candidate" | "company" | "admin";
 
 export interface NavigationItem {
     label: string;
@@ -62,6 +62,29 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             label: "Hồ sơ nhà tuyển dụng",
             path: "/company/profile",
             icon: "♧",
+        },
+    ],
+
+    admin: [
+        {
+            label: "Tổng quan",
+            path: "/admin/dashboard",
+            icon: "▦",
+        },
+        {
+            label: "Duyệt Doanh nghiệp",
+            path: "/admin/companies",
+            icon: "▣",
+        },
+        {
+            label: "Quản lý Người dùng",
+            path: "/admin/users",
+            icon: "♙",
+        },
+        {
+            label: "Kiểm duyệt Tin",
+            path: "/admin/jobs",
+            icon: "⚑",
         },
     ],
 };

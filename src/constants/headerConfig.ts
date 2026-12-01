@@ -15,4 +15,9 @@ export const HEADER_CONFIG: Record<SidebarRole, HeaderConfig> = {
         defaultUserName: "Tài khoản nhà tuyển dụng",
         userRole: "Nhà tuyển dụng",
     },
+
+    admin: {
+        defaultUserName: "Quản trị viên",
+        userRole: "Admin",
+    },
 };

@@ -1,0 +1,72 @@
+.reportAlert {
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: var(--radius-lg);
+    background-color: #FFF1F2;
+    border: var(--border-width-thin) solid #FECDD3;
+    color: #9F1239;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.reportAlert ul {
+    margin: var(--spacing-2) 0 0 var(--spacing-4);
+    padding: 0;
+}
+
+.reportAlert li { margin-bottom: 2px; }
+
+.jobSection {
+    margin-top: var(--spacing-4);
+}
+
+.jobSection h3 {
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-2);
+}
+
+.jobDescription {
+    font-size: 13.5px;
+    color: var(--color-text-primary);
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.reqList {
+    padding-left: var(--spacing-5);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reqList li {
+    font-size: 13.5px;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+}
+
+.moderationNote {
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: var(--radius-lg);
+    background-color: #FFFBEB;
+    border: var(--border-width-thin) solid #FDE68A;
+    color: #92400E;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.formStack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+.confirmText {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+}
