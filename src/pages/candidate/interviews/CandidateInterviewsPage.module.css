@@ -30,9 +30,9 @@
 
 .heading h1 {
     margin-top: 5px;
-    font-size: clamp(1.65rem, 3.5vw, 2.35rem);
-    line-height: 1.12;
-    letter-spacing: -.036em;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
 }
 
 .heading p {

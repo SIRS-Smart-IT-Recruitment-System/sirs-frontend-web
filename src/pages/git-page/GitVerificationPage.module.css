@@ -7,6 +7,7 @@
     box-sizing: border-box;
     padding-bottom: var(--spacing-6);
     container-type: inline-size;
+    font-family: var(--font-primary);
     color: var(--color-text-primary, #0F172A);
 }
 .loadingScreen {

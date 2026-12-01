@@ -60,5 +60,5 @@
 .stages dd {
     margin: 3px 0 0;
     font-size: 17px;
-    font-weight: 650;
+    font-weight: var(--font-weight-bold);
 }

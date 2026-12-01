@@ -98,7 +98,7 @@ function RepositorySelection({
                             borderRadius: 20,
                             padding: "5px 12px",
                             fontSize: 12.5,
-                            fontWeight: 600,
+                            fontWeight: 700,
                             cursor: "pointer",
                         }}
                         onClick={() => onLanguageChange("ALL")}
@@ -122,7 +122,7 @@ function RepositorySelection({
                                 borderRadius: 20,
                                 padding: "5px 12px",
                                 fontSize: 12.5,
-                                fontWeight: 600,
+                                fontWeight: 700,
                                 cursor: "pointer",
                                 display: "inline-flex",
                                 alignItems: "center",
@@ -307,7 +307,7 @@ function RepositorySelection({
                         boxShadow: "0 4px 14px rgba(37, 99, 235, 0.4)",
                     }}
                     onClick={onAnalyze}
-                    disabled={isSyncing || selectedRepoIds.length === 0}
+                    disabled={isSyncing}
                 >
                     <Sparkles size={16} />
                     Bắt đầu Phân tích & Chấm điểm

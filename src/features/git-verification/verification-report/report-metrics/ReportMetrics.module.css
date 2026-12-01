@@ -15,3 +15,9 @@
     gap: 14px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
+
+.metricScore {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-heading-2);
+    font-weight: var(--font-weight-bold);
+}

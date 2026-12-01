@@ -27,7 +27,7 @@
     color: #536580;
     font: inherit;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     text-align: center;
     text-decoration: none;
 }

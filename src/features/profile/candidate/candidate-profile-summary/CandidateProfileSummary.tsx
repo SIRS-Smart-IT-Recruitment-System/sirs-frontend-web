@@ -1,10 +1,6 @@
 import {
-    Award,
-    Banknote,
-    BrainCircuit,
     CalendarDays,
     FileText,
-    Gauge,
     Mail,
     Pencil,
     Phone,
@@ -14,36 +10,8 @@ import {
 import { Avatar, Button, Spinner } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
 import type { CandidateProfileResponse } from "../../../../types/authTypes";
-import { profilePreview } from "../../../../constants/candidateProfilePreview";
 
 import styles from "./CandidateProfileSummary.module.css";
-
-const indicators = [
-    {
-        label: "SIRS AI Score",
-        value: profilePreview.matchScore + "/100",
-        icon: BrainCircuit,
-        tone: "blue",
-    },
-    {
-        label: "Mức lương kỳ vọng",
-        value: profilePreview.salary,
-        icon: Banknote,
-        tone: "green",
-    },
-    {
-        label: "Tỷ lệ tương tác",
-        value: "100%",
-        icon: Gauge,
-        tone: "violet",
-    },
-    {
-        label: "Chứng chỉ",
-        value: "AWS Pro & CKA",
-        icon: Award,
-        tone: "amber",
-    },
-];
 
 interface CandidateProfileSummaryProps {
     profile: CandidateProfileResponse | null;
@@ -155,36 +123,6 @@ function CandidateProfileSummary({
                     </div>
                 )}
             </div>
-            {profile && (
-                <section
-                    className={styles.indicators}
-                    aria-labelledby="candidate-indicators"
-                >
-                    <h2 id="candidate-indicators">Chỉ số tham khảo</h2>
-                    <dl className={styles.metrics}>
-                        {indicators.map(({
-                            label,
-                            value,
-                            icon: Icon,
-                            tone,
-                        }) => (
-                            <div
-                                key={label}
-                                data-tone={tone}
-                            >
-                                <dt>
-                                    <Icon
-                                        size={18}
-                                        aria-hidden="true"
-                                    />
-                                    {label}
-                                </dt>
-                                <dd>{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-            )}
         </header>
     );
 }

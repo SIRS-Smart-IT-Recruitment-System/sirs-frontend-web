@@ -9,41 +9,20 @@ import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
     role: SidebarRole;
-    workspace?: boolean;
 }
 
-function Sidebar({ role, workspace }: SidebarProps) {
-    const candidate = role === "candidate";
+function Sidebar({ role }: SidebarProps) {
+    const dashboard = role === "candidate" ? ROUTES.CANDIDATE.DASHBOARD : ROUTES.RECRUITER.DASHBOARD;
 
     return (
-        <aside
-            className={workspace ? styles.workspace : styles.sidebar}
-            data-candidate={candidate || undefined}
-        >
-            {candidate ? (
-                <Link
-                    className={styles.sidebarLogo}
-                    to={ROUTES.CANDIDATE.DASHBOARD}
-                    aria-label="SIRS, trang chủ"
-                >
-                    <img
-                        src={logoSrc}
-                        alt="SIRS"
-                        className={styles.sidebarLogoImg}
-                    />
-                </Link>
-            ) : (
-                <div
-                    className={styles.sidebarLogo}
-                    aria-label="SIRS"
-                >
-                    <img
-                        src={logoSrc}
-                        alt="SIRS"
-                        className={styles.sidebarLogoImg}
-                    />
-                </div>
-            )}
+        <aside className={styles.sidebar}>
+            <Link
+                className={styles.sidebarLogo}
+                to={dashboard}
+                aria-label="SIRS, trang tổng quan"
+            >
+                <img src={logoSrc} alt="" className={styles.sidebarLogoImg} />
+            </Link>
 
             <nav
                 className={styles.sidebarNav}
@@ -53,52 +32,27 @@ function Sidebar({ role, workspace }: SidebarProps) {
                     label,
                     path,
                     icon: Icon,
-                    badge,
-                    unavailable,
-                }) => {
-                    const content = (
-                        <>
-                            <span
-                                className={styles.sidebarIcon}
-                                aria-hidden="true"
-                            >
-                                <Icon size={18} />
-                            </span>
-                            <span>{label}</span>
-                            {badge && <span className={styles.navBadge}>{badge}</span>}
-                        </>
-                    );
-
-                    if (!path || unavailable) {
-                        return (
-                            <span
-                                key={label}
-                                className={styles.sidebarLink}
-                                aria-disabled="true"
-                                aria-label={label + " · Chưa có giao diện"}
-                                title={label + " · Chưa có giao diện"}
-                            >
-                                {content}
-                            </span>
-                        );
-                    }
-
-                    return (
-                        <NavLink
-                            key={path}
-                            to={path}
-                            title={label}
-                            aria-label={label}
-                            className={({ isActive }) =>
-                                isActive
-                                    ? `${styles.sidebarLink} ${styles.active}`
-                                    : styles.sidebarLink
-                            }
+                }) => (
+                    <NavLink
+                        key={path}
+                        to={path}
+                        title={label}
+                        aria-label={label}
+                        className={({ isActive }) =>
+                            isActive
+                                ? `${styles.sidebarLink} ${styles.active}`
+                                : styles.sidebarLink
+                        }
+                    >
+                        <span
+                            className={styles.sidebarIcon}
+                            aria-hidden="true"
                         >
-                            {content}
-                        </NavLink>
-                    );
-                })}
+                            <Icon size={18} />
+                        </span>
+                        <span>{label}</span>
+                    </NavLink>
+                ))}
             </nav>
         </aside>
     );

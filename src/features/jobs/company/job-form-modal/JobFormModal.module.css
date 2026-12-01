@@ -33,13 +33,13 @@
 }
 
 .jobForm :global(.input-label),
-.jobForm :global(.select-label),
+.jobForm :global(.dropdown-label),
 .jobForm :global(.textarea-label) {
     font-size: var(--font-size-label);
 }
 
 .jobForm :global(.input-wrapper),
-.jobForm :global(.select-field),
+.jobForm :global(.dropdown-field),
 .jobForm :global(.textarea-field) {
     font-size: var(--font-size-body-default);
 }

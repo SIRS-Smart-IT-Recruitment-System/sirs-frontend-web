@@ -1,10 +1,8 @@
 import {
     BriefcaseBusiness,
-    Building2,
     CalendarDays,
     GitBranch,
     LayoutDashboard,
-    UserRound,
     Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -15,10 +13,8 @@ export type SidebarRole = "candidate" | "company";
 
 export interface NavigationItem {
     label: string;
-    path?: string;
+    path: string;
     icon: LucideIcon;
-    badge?: string;
-    unavailable?: boolean;
 }
 
 export const navigation: Record<SidebarRole, NavigationItem[]> = {
@@ -37,11 +33,6 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             label: "Lịch phỏng vấn",
             path: ROUTES.CANDIDATE.INTERVIEWS,
             icon: CalendarDays,
-        },
-        {
-            label: "Hồ sơ của tôi",
-            path: ROUTES.CANDIDATE.PROFILE,
-            icon: UserRound,
         },
         {
             label: "Đánh giá năng lực Git",
@@ -70,11 +61,6 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             label: "Ứng viên phù hợp",
             path: ROUTES.RECRUITER.CANDIDATES,
             icon: Users,
-        },
-        {
-            label: "Hồ sơ doanh nghiệp",
-            path: ROUTES.RECRUITER.PROFILE,
-            icon: Building2,
         },
     ],
 };

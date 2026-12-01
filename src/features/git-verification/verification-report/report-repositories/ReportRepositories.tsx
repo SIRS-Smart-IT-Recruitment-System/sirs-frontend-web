@@ -80,7 +80,7 @@ function ReportRepositories({
                                             display: "inline-flex",
                                             alignItems: "center",
                                             gap: 5,
-                                            fontWeight: 600,
+                                            fontWeight: 700,
                                         }}
                                     >
                                         <span
@@ -120,7 +120,7 @@ function ReportRepositories({
                                         <span
                                             style={{
                                                 color: "#10B981",
-                                                fontWeight: 600,
+                                                fontWeight: 700,
                                                 fontSize: 12,
                                                 background: "#ECFDF5",
                                                 padding: "3px 8px",
@@ -145,7 +145,7 @@ function ReportRepositories({
                                         <span
                                             style={{
                                                 color: "#10B981",
-                                                fontWeight: 600,
+                                                fontWeight: 700,
                                                 fontSize: 12,
                                                 background: "#ECFDF5",
                                                 padding: "3px 8px",
@@ -170,7 +170,7 @@ function ReportRepositories({
                                         <span
                                             style={{
                                                 color: "#10B981",
-                                                fontWeight: 600,
+                                                fontWeight: 700,
                                                 fontSize: 12,
                                                 background: "#ECFDF5",
                                                 padding: "3px 8px",

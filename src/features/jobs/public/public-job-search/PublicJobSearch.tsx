@@ -1,11 +1,11 @@
 import type { FormEvent, ReactNode } from "react";
 import {
     BriefcaseBusiness,
-    ChevronDown,
     MapPin,
     Search,
     Wallet,
 } from "lucide-react";
+import { Dropdown } from "../../../../components/common";
 import styles from "./PublicJobSearch.module.css";
 
 export interface PublicJobSearchValues {
@@ -156,31 +156,16 @@ function SearchSelect({
     options,
 }: SearchSelectProps) {
     return (
-        <label className={styles.searchSelect}>
-            {icon}
-            <span>
-                <small>{label}</small>
-                <select
-                    name={name}
-                    defaultValue={current}
-                    aria-label={label}
-                >
-                    <option value="">{emptyLabel}</option>
-                    {options.map(({ value, label }) => (
-                        <option
-                            key={value}
-                            value={value}
-                        >
-                            {label}
-                        </option>
-                    ))}
-                </select>
-            </span>
-            <ChevronDown
-                size={14}
-                aria-hidden="true"
+        <div className={styles.searchSelect}>
+            <span aria-hidden="true">{icon}</span>
+            <Dropdown
+                label={label}
+                name={name}
+                defaultValue={current}
+                placeholder={emptyLabel}
+                options={options}
             />
-        </label>
+        </div>
     );
 }
 

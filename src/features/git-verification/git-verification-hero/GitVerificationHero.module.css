@@ -37,11 +37,11 @@
 }
 
 .heroText h2 {
-    font-size: 24px;
-    font-weight: 800;
+    font-size: var(--font-size-page-title);
+    font-weight: var(--font-weight-bold);
     margin: 0 0 8px 0;
     color: #FFFFFF;
-    letter-spacing: -0.3px;
+    letter-spacing: var(--letter-spacing-heading);
 }
 
 .heroText p {
@@ -76,7 +76,6 @@
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #67E8F9;
-    font-family: monospace;
     font-weight: 700;
     font-size: 11px;
     padding: 3px 8px;
@@ -92,8 +91,7 @@
     background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: #FFFFFF;
-    font-family: monospace;
-    font-weight: 800;
+    font-weight: var(--font-weight-bold);
     font-size: 13px;
     padding: 5px 10px;
     border-radius: 8px;

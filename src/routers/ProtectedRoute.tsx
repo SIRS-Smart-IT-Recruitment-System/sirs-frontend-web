@@ -1,15 +1,14 @@
 import { Fragment, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { ROUTES } from "./routePaths";
+import { getDashboardPath, ROUTES } from "./routePaths";
 
 import { ROLE } from "../constants/role";
 import type { SidebarRole } from "../constants/navigation";
 
 interface ProtectedRouteProps {
-    role?: SidebarRole;
+    role: SidebarRole;
     children: ReactNode;
-    requiredRole?: string;
 }
 
 function subscribe(notify: () => void) {
@@ -17,25 +16,20 @@ function subscribe(notify: () => void) {
     return () => window.removeEventListener("storage", notify);
 }
 
-function ProtectedRoute({ children, role, requiredRole }: ProtectedRouteProps) {
+function ProtectedRoute({ children, role }: ProtectedRouteProps) {
     const token = useSyncExternalStore(subscribe, () => localStorage.getItem("accessToken"));
     const storedRole = useSyncExternalStore(subscribe, () => localStorage.getItem("role"));
 
-    if (!token) {
-        return <Navigate to={ROUTES.LOGIN} replace />;
-    }
-
     const accountRole = storedRole?.toUpperCase();
+    const dashboard = getDashboardPath(accountRole);
 
-    if (requiredRole && accountRole !== requiredRole.toUpperCase()) {
+    if (!token || !dashboard) {
         return <Navigate to={ROUTES.LOGIN} replace />;
     }
 
-    if (role === "company" && accountRole === ROLE.CANDIDATE) {
-        return <Navigate to={ROUTES.CANDIDATE.DASHBOARD} replace />;
-    }
-    if (role === "candidate" && accountRole === ROLE.RECRUITER) {
-        return <Navigate to={ROUTES.RECRUITER.PROFILE} replace />;
+    const expectedRole = role === "candidate" ? ROLE.CANDIDATE : ROLE.RECRUITER;
+    if (accountRole !== expectedRole) {
+        return <Navigate to={dashboard} replace />;
     }
 
     return <Fragment key={token}>{children}</Fragment>;

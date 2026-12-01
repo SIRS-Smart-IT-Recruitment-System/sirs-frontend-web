@@ -10,10 +10,10 @@
 }
 
 .heading h2 {
-    font-size: 20px;
+    font-size: var(--font-size-heading-2);
     font-weight: var(--font-weight-bold);
     color: var(--color-primary);
-    letter-spacing: 1px;
+    letter-spacing: var(--letter-spacing-heading);
 }
 
 /* ── Form ── */

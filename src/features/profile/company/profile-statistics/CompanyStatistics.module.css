@@ -39,7 +39,7 @@
     justify-content: space-between;
     gap: 6px;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: var(--font-weight-bold);
     color: #4e6182;
 }
 

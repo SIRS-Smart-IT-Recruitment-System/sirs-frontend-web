@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocation, useOutletContext } from "react-router-dom";
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { Button } from "../../../components/common";
 import CandidateProfileContent from "../../../features/profile/candidate/candidate-profile-content/CandidateProfileContent";
 import CandidateProfileDetails from "../../../features/profile/candidate/candidate-profile-details/CandidateProfileDetails";
@@ -12,19 +12,12 @@ import type { CandidateProfileResponse } from "../../../types/authTypes";
 import styles from "./CandidateProfile.module.css";
 
 function CandidateProfile() {
-    const location = useLocation();
     const email = localStorage.getItem("accountEmail")?.trim();
     const { profile, loading, missing, error, retry, updateProfile } =
         useOutletContext<CandidateAccount>();
     const [shareError, setShareError] = useState("");
     const [success, setSuccess] = useState("");
     const [editing, setEditing] = useState(false);
-    useEffect(() => {
-        if (profile && location.hash) {
-            document.getElementById(location.hash.slice(1))?.scrollIntoView();
-        }
-    }, [profile, location.hash, location.key]);
-
     function handleSaved(saved: CandidateProfileResponse) {
         updateProfile(saved);
         setEditing(false);

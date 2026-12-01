@@ -37,18 +37,18 @@
     gap: 10px;
 }
 
-.fields :global(.input-group), .fields :global(.select-group) {
+.fields :global(.input-group), .fields :global(.dropdown-group) {
     min-width: 0;
     margin: 0;
 }
 
-.fields :global(.input-wrapper), .fields :global(.select-field) {
+.fields :global(.input-wrapper), .fields :global(.dropdown-field) {
     min-height: 42px;
     border-color: #e5e9f4;
     background-color: #f7f8fd;
 }
 
-.fields :global(.input-field), .fields :global(.select-field) {
+.fields :global(.input-field), .fields :global(.dropdown-field) {
     min-width: 0;
     font-size: .87rem;
 }

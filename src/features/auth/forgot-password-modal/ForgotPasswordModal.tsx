@@ -10,6 +10,17 @@ interface ForgotPasswordModalProps {
 }
 
 const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModalProps) => {
+    const [email, setEmail] = useState("");
+    const [notice, setNotice] = useState("");
+
+    function checkEmail() {
+        setNotice(
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+                ? "Email hợp lệ. Gửi mã khôi phục đang chờ kết nối dịch vụ."
+                : "Nhập địa chỉ email hợp lệ để tiếp tục."
+        );
+    }
+
     return (
         <Modal
             isOpen={isOpen}
@@ -45,18 +56,21 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
                         type="email"
                         label="Email"
                         placeholder="Nhập email của bạn"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
                     />
 
                     <Button
                         type="button"
                         variant="secondary"
                         className={styles.sendCodeButton}
-                        disabled
+                        onClick={checkEmail}
                     >
-                        Gửi mã
+                        Kiểm tra email
                     </Button>
                 </div>
             </div>
+            {notice && <p role="status">{notice}</p>}
 
             <div className={styles.formGroup}>
                 <Input
@@ -71,3 +85,4 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
 };
 
 export default ForgotPasswordModal;
+import { useState } from "react";

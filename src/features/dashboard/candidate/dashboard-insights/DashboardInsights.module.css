@@ -99,7 +99,7 @@
 .marketSalary small {
     color: var(--dashboard-muted);
     font-size: .77rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .profileTip {

@@ -13,7 +13,7 @@
     width: fit-content;
     cursor: pointer;
     color: var(--color-primary);
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .extraList {
@@ -59,7 +59,7 @@
 .fact dd {
     margin-top: 12px;
     font-size: var(--font-size-body-large);
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     line-height: 1.45;
     overflow-wrap: anywhere;
 }

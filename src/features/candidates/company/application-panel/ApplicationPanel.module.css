@@ -1,0 +1,13 @@
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.score {
+    font-size: 30px;
+    color: var(--ink);
+}
+.tags {
+    margin-top: 8px;
+}

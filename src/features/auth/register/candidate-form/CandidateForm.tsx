@@ -5,7 +5,7 @@ import styles from "./CandidateForm.module.css";
 
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
-import { Select } from "../../../../components/common";
+import { Dropdown } from "../../../../components/common";
 
 import type {
     CandidateProfileRequest,
@@ -152,13 +152,14 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                    <Select
+                    <Dropdown
                         label="Trạng thái công việc"
                         name="jobStatus"
                         value={workStatus}
-                        onChange={(e) => {
+                        placeholder="Vui lòng chọn"
+                        onValueChange={(value) => {
                             setWorkStatus(
-                                e.target.value as CandidateJobStatus
+                                value as CandidateJobStatus
                             );
 
                             setErrors((prev) => ({

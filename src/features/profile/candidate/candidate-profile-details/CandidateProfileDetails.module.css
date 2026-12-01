@@ -59,7 +59,7 @@
     color: #2354bc;
     font: inherit;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
 }
 
@@ -105,44 +105,6 @@
     margin-top: 3px;
     color: #8290a6;
     font-size: 11px;
-}
-
-.preferences {
-    display: grid;
-    gap: 8px;
-}
-.preferences article {
-    display: flex;
-    gap: 9px;
-    padding: 11px;
-    border: 1px solid #e3eaf4;
-    border-radius: 10px;
-    background: #fafbfd;
-}
-.preferences article > svg {
-    flex: none;
-    color: #1558e8;
-}
-.preferences article span,.preferences article strong {
-    display: block;
-}
-.preferences article span {
-    color: #8592a8;
-    font-size: 12px;
-}
-.preferences article strong {
-    margin-top: 4px;
-    color: #263651;
-    font-size: 13px;
-    line-height: 1.45;
-}
-.preferences > p {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-top: 4px;
-    color: #657690;
-    font-size: 12px;
 }
 
 .checkList li[data-complete="false"] svg,

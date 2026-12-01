@@ -30,13 +30,13 @@ function Modal({
         const previousFocus = document.activeElement;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        dialogRef.current?.focus();
+        dialogRef.current?.focus({ preventScroll: true });
 
         return () => {
             document.body.style.overflow = previousOverflow;
 
-            if (previousFocus instanceof HTMLElement) {
-                previousFocus.focus();
+            if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+                previousFocus.focus({ preventScroll: true });
             }
         };
     }, [isOpen]);
@@ -102,35 +102,30 @@ function Modal({
                 ref={dialogRef}
                 className="modal-container"
                 role="dialog"
+                data-dropdown-layer
                 tabIndex={-1}
                 aria-modal="true"
                 aria-labelledby={titleId}
                 onClick={(event) => event.stopPropagation()}
             >
-                <div className="modal-header">
-                    <h2
-                        id={titleId}
-                        className="modal-title"
-                    >
-                        {title}
-                    </h2>
+                <div className="modal-scroll">
+                    <div className="modal-header">
+                        <h2 id={titleId} className="modal-title">{title}</h2>
 
-                    <button
-                        type="button"
-                        className="modal-close"
-                        onClick={onClose}
-                        aria-label="Đóng hộp thoại"
-                    >
-                        <X
-                            size={20}
-                            aria-hidden="true"
-                        />
-                    </button>
+                        <button
+                            type="button"
+                            className="modal-close"
+                            onClick={onClose}
+                            aria-label="Đóng hộp thoại"
+                        >
+                            <X size={20} aria-hidden="true" />
+                        </button>
+                    </div>
+
+                    <div className="modal-body">{children}</div>
+
+                    {footer && <div className="modal-footer">{footer}</div>}
                 </div>
-
-                <div className="modal-body">{children}</div>
-
-                {footer && <div className="modal-footer">{footer}</div>}
             </div>
         </div>,
         document.body

@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { isAxiosError } from "axios";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../../../routers/routePaths";
-import { ArrowUpRight, ChartNoAxesCombined, Sparkles } from "lucide-react";
-import { profilePreview } from "../../../../constants/candidateProfilePreview";
+import { ArrowUpRight, ChartNoAxesCombined, GitBranch } from "lucide-react";
+import Button from "../../../../components/common/button/Button";
 
 import {
     gitAnalysisService,
@@ -35,29 +35,6 @@ const scoreDetails = [
     },
 ] as const;
 
-const previewScores = [
-    {
-        label: "Chuyên môn backend",
-        value: 98,
-        max: 100,
-    },
-    {
-        label: "Kiến trúc hệ thống",
-        value: 96,
-        max: 100,
-    },
-    {
-        label: "Tối ưu dữ liệu",
-        value: 94,
-        max: 100,
-    },
-    {
-        label: "Giao tiếp kỹ thuật",
-        value: 92,
-        max: 100,
-    },
-];
-
 function getRecommendation(summaryJson: string) {
     try {
         const summary = JSON.parse(summaryJson);
@@ -78,17 +55,18 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
     const [report, setReport] = useState<GitVerificationReport | null>(null);
     const [message, setMessage] = useState("Đang tải báo cáo…");
 
-    const [selection, setSelection] = useState<"git" | "preview" | null>(null);
-    const [missing, setMissing] = useState(false);
+    const [canRetry, setCanRetry] = useState(false);
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        let active = true;
+        const controller = new AbortController();
 
         async function loadReport() {
             try {
-                const { report: data } = await gitAnalysisService.getStatus(candidateId);
-                if (!active) return;
+                const status = await gitAnalysisService.getStatus(candidateId, controller.signal);
+                if (controller.signal.aborted) return;
 
+                const data = status?.report;
                 if (data?.status === "COMPLETED") {
                     setReport(data);
                 } else if (data?.status === "FAILED") {
@@ -96,13 +74,12 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
                 } else if (data?.status === "PROCESSING" || data?.status === "PENDING") {
                     setMessage("Báo cáo đang được xử lý.");
                 } else {
-                    setMissing(true);
                     setMessage("Chưa có báo cáo đánh giá Git.");
                 }
             } catch (cause) {
-                if (!active) return;
+                if (controller.signal.aborted) return;
                 const missing = isAxiosError(cause) && cause.response?.status === 404;
-                setMissing(missing);
+                setCanRetry(!missing);
                 setMessage(
                     missing
                         ? "Chưa có báo cáo đánh giá Git."
@@ -111,75 +88,34 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
             }
         }
 
-        loadReport();
-        return () => {
-            active = false;
-        };
-    }, [candidateId]);
+        void loadReport();
+        return () => controller.abort();
+    }, [candidateId, attempt]);
 
-    const preview = selection === "preview" || (selection === null && missing);
-    const score = preview ? profilePreview.matchScore : report?.overallScore;
+    const score = report?.overallScore;
     const hasScore = typeof score === "number" && Number.isFinite(score);
-    const recommendation = preview
-        ? "Ứng viên có thế mạnh về thiết kế dịch vụ backend và tối ưu truy vấn. Kinh nghiệm vận hành hệ thống phân tán phù hợp với các vị trí kỹ sư cấp cao."
-        : report && getRecommendation(report.summaryJson);
-    const scores = preview
-        ? previewScores
-        : scoreDetails.map(({ field, label, max }) => ({
-              label,
-              max,
-              value: report?.[field],
-          }));
+    const recommendation = report && getRecommendation(report.summaryJson);
 
     return (
         <section
             className={styles.report}
             aria-labelledby="profile-report-heading"
         >
-            <header className={styles.heading}>
-                <h2 id="profile-report-heading">
-                    <Sparkles
-                        size={21}
-                        aria-hidden="true"
-                    />
-                    Báo cáo đánh giá năng lực
-                </h2>
-                <div
-                    className={styles.views}
-                    role="group"
-                    aria-label="Chọn báo cáo"
-                >
-                    <button
-                        type="button"
-                        aria-pressed={!preview}
-                        onClick={() => setSelection("git")}
-                    >
-                        Đánh giá Git
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={preview}
-                        onClick={() => setSelection("preview")}
-                    >
-                        Đánh giá AI
-                    </button>
-                </div>
-            </header>
-            {(preview || report) && (
+            <h2 id="profile-report-heading">
+                <GitBranch
+                    size={21}
+                    aria-hidden="true"
+                />
+                Báo cáo đánh giá Git
+            </h2>
+            {report && (
                 <div className={styles.reportBody}>
                     <article className={styles.summary}>
                         <h3>Nhận định tổng quan</h3>
                         <p>{recommendation || "Báo cáo chưa có nhận xét."}</p>
-                        {preview && (
-                            <ul className={styles.strengths}>
-                                <li>Kiến trúc microservices</li>
-                                <li>Tối ưu hiệu năng</li>
-                                <li>Cloud Native</li>
-                            </ul>
-                        )}
                     </article>
                     <article className={styles.total}>
-                        <h3>{preview ? "Mức độ phù hợp" : "Điểm Git tổng hợp"}</h3>
+                        <h3>Điểm Git tổng hợp</h3>
                         <div
                             className={styles.scoreRing}
                             style={
@@ -193,30 +129,45 @@ function ProfileStatistics({ candidateId }: ProfileStatisticsProps) {
                     <article className={styles.breakdown}>
                         <h3>Chỉ số năng lực</h3>
                         <dl className={styles.scores}>
-                            {scores.map(({ label, value, max }) => (
-                                <div key={label}>
-                                    <dt>{label}</dt>
-                                    <dd>
-                                        {value ?? "—"} / {max}
-                                    </dd>
-                                    {typeof value === "number" &&
-                                        Number.isFinite(value) && (
-                                            <dd className={styles.track}>
-                                                <progress
-                                                    aria-label={label}
-                                                    value={value}
-                                                    max={max}
-                                                />
-                                            </dd>
-                                        )}
-                                </div>
-                            ))}
+                            {scoreDetails.map(({ field, label, max }) => {
+                                const value = report[field];
+                                return (
+                                    <div key={label}>
+                                        <dt>{label}</dt>
+                                        <dd>
+                                            {value ?? "—"} / {max}
+                                        </dd>
+                                        {typeof value === "number" &&
+                                            Number.isFinite(value) && (
+                                                <dd className={styles.track}>
+                                                    <progress
+                                                        aria-label={label}
+                                                        value={value}
+                                                        max={max}
+                                                    />
+                                                </dd>
+                                            )}
+                                    </div>
+                                );
+                            })}
                         </dl>
                     </article>
                 </div>
             )}
             <footer className={styles.footer}>
                 {!report && <p role="status">{message}</p>}
+                {canRetry && (
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            setCanRetry(false);
+                            setMessage("Đang tải báo cáo…");
+                            setAttempt((current) => current + 1);
+                        }}
+                    >
+                        Tải lại báo cáo
+                    </Button>
+                )}
                 <Link to={ROUTES.CANDIDATE.GIT_VERIFICATION}>
                     <ChartNoAxesCombined size={16} />
                     Xem đánh giá Git

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
-    Link,
     matchPath,
+    NavLink,
     useLocation,
     useNavigate,
 } from "react-router-dom";
@@ -15,22 +15,21 @@ import { HEADER_CONFIG } from "../../../constants/headerConfig.ts";
 import Avatar from "../../../components/common/avatar/Avatar";
 import Modal from "../../../components/common/modal/Modal";
 import Button from "../../../components/common/button/Button";
-import Spinner from "../../../components/common/spinner/Spinner";
-import { logout } from "../../../services/authService";
+import { getLoginName, logout } from "../../../services/authService";
 
-import type { CandidateProfileResponse } from "../../../types/authTypes";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
     role: SidebarRole;
-    profile: CandidateProfileResponse | null;
-    loadingName: boolean;
-    sectionTitle?: string;
-    userName?: string;
-    userRole?: string;
+    accountName?: string;
+    avatarUrl?: string;
 }
 
 const detailPages = [
+    {
+        path: ROUTES.RECRUITER.DASHBOARD,
+        label: "Tổng quan tuyển dụng",
+    },
     {
         path: ROUTES.CANDIDATE.JOB_DETAIL,
         label: "Chi tiết tuyển dụng",
@@ -43,17 +42,16 @@ const detailPages = [
 
 function Header({
     role,
-    profile,
-    loadingName,
-    sectionTitle,
-    userName,
-    userRole,
+    accountName,
+    avatarUrl,
 }: HeaderProps) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const [showNotifications, setShowNotifications] = useState(false);
     const [showAccount, setShowAccount] = useState(false);
     const accountArea = useRef<HTMLDivElement>(null);
+    const accountButton = useRef<HTMLButtonElement>(null);
+    const accountPanel = useId();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     useEffect(() => {
@@ -70,19 +68,14 @@ function Header({
         return () => document.removeEventListener("pointerdown", closeOutside);
     }, [showAccount]);
 
-    const config = HEADER_CONFIG[role];
-
-    const accountEmail = localStorage.getItem("accountEmail");
-    const displayName =
-        userName?.trim() || profile?.name?.trim() || accountEmail || config.defaultUserName;
-    const displayRole = userRole || config.userRole;
-    const profilePath =
-        role === "candidate" ? ROUTES.CANDIDATE.PROFILE : ROUTES.RECRUITER.PROFILE;
-
-    const currentPage = [...navigation[role], ...detailPages].find(
-        (item) => item.path && matchPath(item.path, pathname)
+    const { profile, userRole, defaultUserName } = HEADER_CONFIG[role];
+    const displayName = accountName?.trim() || getLoginName() || defaultUserName;
+    const currentPage = [...detailPages, ...navigation[role]].find(
+        (item) => matchPath(item.path, pathname)
     );
-    const pageTitle = sectionTitle || currentPage?.label;
+    const pageTitle = matchPath(profile.path, pathname)
+        ? profile.title
+        : currentPage?.label;
 
     // Xử lý mở Modal đăng xuất
     const handleOpenLogoutModal = () => {
@@ -117,7 +110,7 @@ function Header({
                 className={styles.breadcrumb}
                 aria-label="Đường dẫn điều hướng"
             >
-                <span>{displayRole}</span>
+                <span>{userRole}</span>
                 {pageTitle && (
                     <>
                         <span aria-hidden="true">/</span>
@@ -131,13 +124,7 @@ function Header({
                 )}
             </nav>
             <div className={styles.headerRight}>
-                <div
-                    className={styles.languageToggle}
-                    aria-label="Ngôn ngữ hiện tại: Tiếng Việt"
-                >
-                    <span className={styles.languageActive}>VI</span>
-                    <span>EN</span>
-                </div>
+                <span className={styles.language} title="Tiếng Việt">VI</span>
                 <button
                     type="button"
                     className={styles.iconButton}
@@ -153,48 +140,62 @@ function Header({
                 <div
                     className={styles.accountArea}
                     ref={accountArea}
+                    onBlur={(event) => {
+                        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                            setShowAccount(false);
+                        }
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key !== "Escape" || !showAccount) return;
+                        event.preventDefault();
+                        setShowAccount(false);
+                        accountButton.current?.focus();
+                    }}
                 >
                     <button
                         type="button"
+                        ref={accountButton}
                         className={styles.avatarButton}
-                        onClick={() => setShowAccount(!showAccount)}
+                        onClick={(event) => {
+                            event.currentTarget.focus({ preventScroll: true });
+                            setShowAccount((open) => !open);
+                        }}
                         aria-label="Tài khoản"
                         title={displayName}
                         aria-expanded={showAccount}
+                        aria-controls={showAccount ? accountPanel : undefined}
                     >
                         <Avatar
-                            key={profile?.avatarUrl}
+                            key={avatarUrl}
                             name={displayName}
-                            src={profile?.avatarUrl}
+                            src={avatarUrl}
                             className={styles.avatar}
                             size="sm"
                         />
                     </button>
 
                     {showAccount && (
-                        <div className={styles.accountDropdown}>
+                        <div
+                            id={accountPanel}
+                            className={`dropdown-panel ${styles.accountDropdown}`}
+                        >
                             <div className={styles.accountSummary}>
-                                {loadingName ? (
-                                    <Spinner
-                                        size="xs"
-                                        label="Đang tải tên…"
-                                    />
-                                ) : (
-                                    <strong>{displayName}</strong>
-                                )}
-                                <span>{displayRole}</span>
+                                <strong>{displayName}</strong>
+                                <span>{userRole}</span>
                             </div>
 
-                            <Link
-                                to={profilePath}
+                            <NavLink
+                                to={profile.path}
+                                className="dropdown-item"
                                 onClick={() => setShowAccount(false)}
                             >
                                 <UserRound size={17} />
                                 Hồ sơ cá nhân
-                            </Link>
+                            </NavLink>
 
                             <button
                                 type="button"
+                                className="dropdown-item"
                                 onClick={handleOpenLogoutModal}
                             >
                                 <LogOut size={17} />

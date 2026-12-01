@@ -10,17 +10,26 @@ interface ResetPasswordModalProps {
 }
 
 const ResetPasswordModal = ({ isOpen, onClose, onBack }: ResetPasswordModalProps) => {
+    const [password, setPassword] = useState("");
+    const [notice, setNotice] = useState("");
+
+    function leave(action: () => void) {
+        setPassword("");
+        setNotice("");
+        action();
+    }
+
     return (
         <Modal
             isOpen={isOpen}
-            onClose={onClose}
+            onClose={() => leave(onClose)}
             title="ĐẶT LẠI MẬT KHẨU"
             footer={
                 <>
                     <button
                         type="button"
                         className={styles.backButton}
-                        onClick={onBack}
+                        onClick={() => leave(onBack)}
                     >
                         Quay lại
                     </button>
@@ -28,9 +37,13 @@ const ResetPasswordModal = ({ isOpen, onClose, onBack }: ResetPasswordModalProps
                     <Button
                         type="button"
                         variant="primary"
-                        disabled
+                        onClick={() => setNotice(
+                            password.length >= 8
+                                ? "Đặt lại mật khẩu đang chờ kết nối dịch vụ."
+                                : "Mật khẩu cần ít nhất 8 ký tự."
+                        )}
                     >
-                        Xác nhận
+                        Kiểm tra mật khẩu
                     </Button>
                 </>
             }
@@ -44,10 +57,15 @@ const ResetPasswordModal = ({ isOpen, onClose, onBack }: ResetPasswordModalProps
                     type="password"
                     label="Mật khẩu mới"
                     placeholder="Nhập mật khẩu mới"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
                 />
             </div>
+            {notice && <p role="status">{notice}</p>}
         </Modal>
     );
 };
 
 export default ResetPasswordModal;
+import { useState } from "react";
