@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { generatePath, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthLayout from "../../layouts/templates/auth-layout/AuthLayout";
 import LoginForm from "../../features/auth/login-form/LoginForm";
@@ -22,8 +22,7 @@ import type {
 } from "../../types/authTypes";
 
 import { ROLE } from "../../constants/role";
-import { ROUTES } from "../../routers/routePaths";
-import { JOB_PREVIEW_ITEMS } from "../../constants/jobPreviewData";
+import { getDashboardPath, ROUTES } from "../../routers/routePaths";
 
 type Page =
     | "login"
@@ -41,13 +40,15 @@ const backMap: Partial<Record<Page, Page>> = {
     companyForm: "roleSelect",
 };
 
-function AuthPage() {
+interface AuthPageProps {
+    mode: "login" | "register";
+}
+
+function AuthPage({ mode }: AuthPageProps) {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [currentPage, setCurrentPage] = useState<Page>(() =>
-        location.pathname === ROUTES.REGISTER ? "register" : "login"
-    );
+    const [currentPage, setCurrentPage] = useState<Page>(mode);
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const toastMessage = location.state?.toastMessage as string | undefined;
 
@@ -70,16 +71,8 @@ function AuthPage() {
 
     // Xử lý sau khi đăng nhập thành công: chuyển hướng theo vai trò
     const handleLoginSuccess = (loginResult: AuthResponse) => {
-        const userRole = loginResult.role.toUpperCase();
-        const job = JOB_PREVIEW_ITEMS.find(({ id }) => id === location.state?.jobId);
-
-        if (userRole === ROLE.RECRUITER) {
-            navigate(ROUTES.RECRUITER.PROFILE);
-        } else if (userRole === ROLE.CANDIDATE && job) {
-            navigate(generatePath(ROUTES.CANDIDATE.JOB_DETAIL, { id: job.id }), { replace: true });
-        } else {
-            navigate(ROUTES.CANDIDATE.DASHBOARD);
-        }
+        const dashboard = getDashboardPath(loginResult.role);
+        navigate(dashboard ?? ROUTES.HOME, { replace: true });
     };
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate

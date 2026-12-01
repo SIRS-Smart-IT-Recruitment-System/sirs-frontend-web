@@ -7,8 +7,7 @@ import {
     useNavigate,
     useSearchParams,
 } from "react-router-dom";
-import { ROLE } from "../../../constants/role";
-import { ROUTES } from "../../../routers/routePaths";
+import { getDashboardPath, ROUTES } from "../../../routers/routePaths";
 import styles from "./PublicLayout.module.css";
 
 function PublicLayout() {
@@ -16,14 +15,9 @@ function PublicLayout() {
     const navigate = useNavigate();
     const searchRef = useRef<HTMLInputElement>(null);
     const keyword = params.get("q") ?? "";
-    const role =
-        localStorage.getItem("accessToken") && localStorage.getItem("role")?.toUpperCase();
-    const portal =
-        role === ROLE.CANDIDATE
-            ? ROUTES.CANDIDATE.DASHBOARD
-            : role === ROLE.RECRUITER
-              ? ROUTES.RECRUITER.PROFILE
-              : null;
+    const portal = localStorage.getItem("accessToken")
+        ? getDashboardPath(localStorage.getItem("role"))
+        : undefined;
 
     useEffect(() => {
         function focusSearch(event: KeyboardEvent) {

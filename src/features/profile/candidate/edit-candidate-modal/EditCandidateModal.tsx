@@ -6,7 +6,7 @@ import {
     Button,
     Input,
     Modal,
-    Select,
+    Dropdown,
     Textarea,
 } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
@@ -41,7 +41,7 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
     const [error, setError] = useState("");
 
     function handleChange(
-        event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) {
         const { name, value } = event.target;
         setForm((current) => ({ ...current, [name]: value }));
@@ -149,12 +149,16 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
                         onChange={handleChange}
                     />
                 </div>
-                <Select
+                <Dropdown
                     label="Trạng thái tìm việc"
                     name="jobStatus"
                     options={JOB_STATUS_OPTIONS}
                     value={form.jobStatus}
-                    onChange={handleChange}
+                    placeholder="Chưa cập nhật"
+                    onValueChange={(value) => setForm((current) => ({
+                        ...current,
+                        jobStatus: value as typeof current.jobStatus,
+                    }))}
                 />
                 <Input
                     label="Liên kết CV"

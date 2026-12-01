@@ -8,7 +8,7 @@
     gap: 10px;
     color: var(--color-text-secondary);
     font-size: var(--font-size-label);
-    font-weight: 500;
+    font-weight: var(--font-weight-regular);
     text-align: center;
     margin-bottom: 14px;
 }
@@ -54,6 +54,28 @@
     width: 18px;
     height: 18px;
     object-fit: contain;
+}
+
+.error {
+    margin-top: var(--spacing-3);
+    color: var(--color-danger);
+    font-size: var(--font-size-label);
+}
+
+.callback {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-4);
+}
+
+.callback h1 {
+    font-size: var(--font-size-heading-2);
+}
+
+.callback a {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
 }
 
 @media (max-height: 540px) {

@@ -27,7 +27,7 @@
 .heading a {
     color: var(--color-primary);
     font-size: 14px;
-    font-weight: 650;
+    font-weight: var(--font-weight-bold);
 }
 
 .panel > ul {
@@ -82,7 +82,7 @@
     background: #edf2ff;
     color: #294b99;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .panel > h3 {

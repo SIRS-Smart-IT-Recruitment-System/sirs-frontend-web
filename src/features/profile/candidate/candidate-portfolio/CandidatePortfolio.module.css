@@ -57,7 +57,7 @@
     background: #e9efff;
     color: #2457c5;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .projects .description {

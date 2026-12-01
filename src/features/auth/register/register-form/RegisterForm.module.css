@@ -8,10 +8,10 @@
 }
 
 .heading h2 {
-    font-size: 22px;
+    font-size: var(--font-size-heading-2);
     font-weight: var(--font-weight-bold);
     color: var(--color-primary);
-    letter-spacing: 1.5px;
+    letter-spacing: var(--letter-spacing-heading);
     margin-bottom: 8px;
 }
 

@@ -1,13 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { Link, useOutletContext } from "react-router-dom";
+import Button from "../../components/common/button/Button";
 import Spinner from "../../components/common/spinner/Spinner";
+import Toast from "../../components/common/toast/Toast";
 import GitVerificationHero from "../../features/git-verification/git-verification-hero/GitVerificationHero";
 import GithubConnection from "../../features/git-verification/github-connection/GithubConnection";
+import {
+    OAUTH_STATE_KEY,
+    isWebOrigin,
+} from "../../features/git-verification/github-oauth/githubOAuth";
 import RepositorySelection from "../../features/git-verification/repository-selection/RepositorySelection";
 import VerificationReport from "../../features/git-verification/verification-report/VerificationReport";
 import VerificationStepper from "../../features/git-verification/verification-stepper/VerificationStepper";
-import { getCandidateProfile } from "../../services/candidateProfileService";
+import type { CandidateAccount } from "../../layouts/templates/main-layout/useCandidateAccount";
+import { ROUTES } from "../../routers/routePaths";
 import { gitAnalysisService } from "../../services/gitAnalysisService";
 import type {
     GitAnalysisStatus,
@@ -19,23 +27,26 @@ import type { GitVerificationStep } from "../../types/gitVerificationTypes";
 import styles from "./GitVerificationPage.module.css";
 
 type GitPageData = GitAnalysisStatus & {
-    candidateId: string;
     error?: string;
     justConnected?: boolean;
 };
 
-const OAUTH_STATE_KEY = "sirs.github.oauthState";
-
 function errorMessage(error: unknown, fallback: string) {
     if (isAxiosError<{ message?: string }>(error)) {
-        if (error.response?.status === 401)
-            return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-        return error.response?.data?.message || fallback;
+        const message = error.response?.data?.message;
+        if (typeof message === "string" && message.trim()) return message;
     }
+    if (error instanceof Error && !isAxiosError(error)) return error.message;
     return fallback;
 }
 
-async function loadGitPage(): Promise<GitPageData> {
+async function exchangeGithubAuthorization(candidateId: string, code: string, state: string) {
+    const result = await gitAnalysisService.handleOAuthCallback(candidateId, code, state);
+    if (!result?.account) throw new Error("Phản hồi kết nối GitHub không đầy đủ.");
+    return { account: result.account, repositories: result.repositories ?? [] };
+}
+
+async function loadGitPage(candidateId: string): Promise<GitPageData> {
     const url = new URL(window.location.href);
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
@@ -50,10 +61,6 @@ async function loadGitPage(): Promise<GitPageData> {
         if (state && state === expectedState) sessionStorage.removeItem(OAUTH_STATE_KEY);
     }
 
-    const profile = await getCandidateProfile();
-    const candidateId = profile?.candidateId;
-    if (!candidateId) throw new Error("Không tìm thấy hồ sơ ứng viên.");
-
     let error: string | undefined;
     if ((code || oauthError) && (!state || state !== expectedState)) {
         error = "Phiên ủy quyền GitHub không hợp lệ. Vui lòng bắt đầu kết nối lại.";
@@ -61,28 +68,53 @@ async function loadGitPage(): Promise<GitPageData> {
         error = "Bạn chưa cấp quyền GitHub. Bạn có thể thử kết nối lại.";
     } else if (code && state) {
         try {
-            const result = await gitAnalysisService.handleOAuthCallback(
-                candidateId,
-                code,
-                state
-            );
-            return { ...result, candidateId, report: null, justConnected: true };
+            const result = await exchangeGithubAuthorization(candidateId, code, state);
+            return {
+                ...result,
+                report: null,
+                justConnected: true,
+            };
         } catch (err: unknown) {
             error = errorMessage(err, "Ủy quyền GitHub thất bại. Vui lòng kết nối lại.");
         }
     }
 
-    const status = await gitAnalysisService.getStatus(candidateId);
-    return { ...status, candidateId, error };
+    try {
+        const status = await gitAnalysisService.getStatus(candidateId);
+        return {
+            account: status?.account ?? null,
+            repositories: status?.repositories ?? [],
+            report: status?.report ?? null,
+            error,
+        };
+    } catch (cause) {
+        const missing = isAxiosError(cause) && cause.response?.status === 404;
+        return {
+            account: null,
+            repositories: [],
+            report: null,
+            error: error ?? (
+                missing ? undefined : errorMessage(cause, "Không thể tải trạng thái kết nối GitHub.")
+            ),
+        };
+    }
 }
 
 export default function GitVerificationPage() {
-    const [candidateId, setCandidateId] = useState<string | null>(null);
+    const {
+        profile,
+        loading: isLoadingProfile,
+        error: profileError,
+        retry: retryProfile,
+    } = useOutletContext<CandidateAccount>();
+    const candidateId = profile?.candidateId;
     const [isLoading, setIsLoading] = useState(true);
     const [isSyncing, setIsSyncing] = useState(false);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [connectNotice, setConnectNotice] = useState<string | null>(null);
+    const authorizationRequest = useRef<AbortController | null>(null);
 
     // Current Stepper Step
     const [currentStep, setCurrentStep] = useState<GitVerificationStep>("connect");
@@ -100,13 +132,13 @@ export default function GitVerificationPage() {
     const initialLoad = useRef<Promise<GitPageData> | null>(null);
 
     useEffect(() => {
+        if (!candidateId) return;
         let active = true;
         // React Strict Mode can re-run the effect while the one-use OAuth code is being exchanged.
-        initialLoad.current ??= loadGitPage();
+        initialLoad.current ??= loadGitPage(candidateId);
         void initialLoad.current
             .then((data) => {
                 if (!active) return;
-                setCandidateId(data.candidateId);
                 setAccount(data.account);
                 setRepos(data.repositories);
                 setSelectedRepoIds(
@@ -114,8 +146,9 @@ export default function GitVerificationPage() {
                         .filter((repo) => repo.isSelected)
                         .map((repo) => repo.id)
                 );
-                setReport(data.report);
-                setCurrentStep(data.report ? "report" : "connect");
+                const completedReport = data.report?.status === "COMPLETED" ? data.report : null;
+                setReport(completedReport);
+                setCurrentStep(completedReport && !data.error ? "report" : "connect");
                 setError(data.error ?? null);
                 if (data.justConnected) {
                     setSuccessMessage(
@@ -135,30 +168,55 @@ export default function GitVerificationPage() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [candidateId]);
 
     const isConnected = account !== null;
 
+    useEffect(() => () => authorizationRequest.current?.abort(), []);
+
+    const dismissConnectNotice = useCallback(() => setConnectNotice(null), []);
+
     const handleConnectOAuth = async () => {
+        if (isSyncing || authorizationRequest.current) return;
         setError(null);
+        setConnectNotice(null);
         setSuccessMessage(null);
         setIsSyncing(true);
+        const request = new AbortController();
+        authorizationRequest.current = request;
+
         try {
-            const { authorizeUrl } = await gitAnalysisService.getOAuthAuthorizeUrl();
-            const target = new URL(authorizeUrl);
-            const state = target.searchParams.get("state");
-            if (
-                target.origin !== "https://github.com" ||
-                target.pathname !== "/login/oauth/authorize" ||
-                !state
-            ) {
-                throw new Error("Không nhận được URL ủy quyền hợp lệ.");
+            sessionStorage.removeItem(OAUTH_STATE_KEY);
+            const { authorizeUrl } = await gitAnalysisService.getOAuthAuthorizeUrl(request.signal);
+            if (request.signal.aborted) return;
+
+            const target = URL.canParse(authorizeUrl) ? new URL(authorizeUrl) : null;
+            const state = target?.searchParams.get("state");
+            if (target?.origin !== "https://github.com" ||
+                target.pathname !== "/login/oauth/authorize" || !state) {
+                throw new Error("Không nhận được URL ủy quyền GitHub hợp lệ.");
             }
+
+            const redirectUri = target.searchParams.get("redirect_uri");
+            const redirect = redirectUri && URL.canParse(redirectUri) ? new URL(redirectUri) : null;
+            if (!redirect || !isWebOrigin(redirect.origin) ||
+                redirect.pathname.replace(/\/$/, "") !== ROUTES.CANDIDATE.GIT_VERIFICATION) {
+                throw new Error("Máy chủ chưa cấu hình đúng địa chỉ nhận kết quả GitHub.");
+            }
+            if (redirect.origin !== window.location.origin) {
+                setConnectNotice(`Mở SIRS tại ${redirect.origin} để kết nối GitHub.`);
+                return;
+            }
+
             sessionStorage.setItem(OAUTH_STATE_KEY, state);
             window.location.assign(target.href);
-        } catch (err: unknown) {
-            setError(errorMessage(err, "Không thể khởi tạo kết nối GitHub."));
-            setIsSyncing(false);
+        } catch (cause) {
+            if (!request.signal.aborted) {
+                setError(errorMessage(cause, "Không thể khởi tạo kết nối GitHub."));
+            }
+        } finally {
+            if (authorizationRequest.current === request) authorizationRequest.current = null;
+            if (!request.signal.aborted) setIsSyncing(false);
         }
     };
 
@@ -215,18 +273,40 @@ export default function GitVerificationPage() {
 
     const toggleSelectRepo = (repoId: string) => {
         if (isAnalyzing) return;
+        setError(null);
         if (selectedRepoIds.includes(repoId)) {
             setSelectedRepoIds(selectedRepoIds.filter((id) => id !== repoId));
         } else if (selectedRepoIds.length < 5) {
             setSelectedRepoIds([...selectedRepoIds, repoId]);
         } else {
-            alert("Bạn chỉ được chọn tối đa 5 repository.");
+            setError("Bạn chỉ được chọn tối đa 5 repository.");
         }
     };
 
-    const handleAnalyze = async () => {
-        if (!candidateId || isAnalyzing || isSyncing || selectedRepoIds.length === 0)
+    function changeStep(step: GitVerificationStep) {
+        if (step === "select" && !isConnected) {
+            setError("Liên kết GitHub ở bước 1 để chọn repository.");
             return;
+        }
+        if (step === "select" && repos.length === 0) {
+            setError("Chưa có repository để chọn. Hãy đồng bộ danh sách từ GitHub.");
+            return;
+        }
+        if (step === "report" && !report) {
+            setError("Chọn repository và chạy phân tích để xem báo cáo.");
+            return;
+        }
+        setError(null);
+        setCurrentStep(step);
+    }
+
+    const handleAnalyze = async () => {
+        if (!candidateId || isAnalyzing || isSyncing)
+            return;
+        if (selectedRepoIds.length === 0) {
+            setError("Chọn ít nhất một repository trước khi phân tích.");
+            return;
+        }
 
         setIsAnalyzing(true);
         setError(null);
@@ -236,8 +316,16 @@ export default function GitVerificationPage() {
                 candidateId,
                 selectedRepoIds
             );
+            if (reportData.status === "FAILED") {
+                setError("Phân tích Git thất bại. Vui lòng thử lại.");
+                return;
+            }
+            if (reportData.status !== "COMPLETED") {
+                setSuccessMessage("Yêu cầu đã được gửi. Báo cáo Git đang được xử lý.");
+                return;
+            }
             const evaluated = new Map(
-                reportData.evaluatedRepositories.map((repo) => [repo.id, repo])
+                (reportData.evaluatedRepositories ?? []).map((repo) => [repo.id, repo])
             );
             setRepos((current) =>
                 current.map(
@@ -256,7 +344,7 @@ export default function GitVerificationPage() {
         }
     };
 
-    if (isLoading || isAnalyzing) {
+    if (isLoadingProfile || (candidateId && isLoading) || isAnalyzing) {
         return (
             <>
                 <div
@@ -273,6 +361,33 @@ export default function GitVerificationPage() {
         );
     }
 
+    if (!candidateId) {
+        return (
+            <div className={styles.page}>
+                <GitVerificationHero />
+                <div
+                    className={styles.alertError}
+                    role="alert"
+                >
+                    <AlertCircle size={18} />
+                    <span>{profileError || "Hãy tạo hồ sơ ứng viên trước khi kết nối GitHub."}</span>
+                </div>
+                <div>
+                    {profileError ? (
+                        <Button
+                            variant="outline"
+                            onClick={retryProfile}
+                        >
+                            Tải lại hồ sơ
+                        </Button>
+                    ) : (
+                        <Link to={ROUTES.CANDIDATE.PROFILE}>Mở hồ sơ cá nhân</Link>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className={styles.page}>
             <GitVerificationHero />
@@ -281,7 +396,7 @@ export default function GitVerificationPage() {
                 isConnected={isConnected}
                 selectedCount={selectedRepoIds.length}
                 hasReport={Boolean(report)}
-                onStepChange={setCurrentStep}
+                onStepChange={changeStep}
             />
 
             {error && (
@@ -300,6 +415,10 @@ export default function GitVerificationPage() {
                 </div>
             )}
 
+            {connectNotice && (
+                <Toast message={connectNotice} type="info" onClose={dismissConnectNotice} />
+            )}
+
             {currentStep === "connect" && (
                 <GithubConnection
                     account={account}
@@ -310,7 +429,7 @@ export default function GitVerificationPage() {
                     onConnect={handleConnectOAuth}
                     onSync={handleSyncRepos}
                     onDisconnect={handleDisconnect}
-                    onSelectRepositories={() => setCurrentStep("select")}
+                    onSelectRepositories={() => changeStep("select")}
                 />
             )}
             {currentStep === "select" && (

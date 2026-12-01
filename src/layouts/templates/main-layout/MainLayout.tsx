@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import Sidebar from "../../components/Sidebar/Sidebar.tsx";
 import Header from "../../components/Header/Header.tsx";
@@ -10,47 +9,33 @@ import styles from "./MainLayout.module.css";
 
 interface MainLayoutProps {
     role: SidebarRole;
-    children?: ReactNode;
-    sectionTitle?: string;
-    userName?: string;
-    userRole?: string;
 }
 
-function MainLayout({
-    children,
-    role,
-    sectionTitle,
-    userName,
-    userRole,
-}: MainLayoutProps) {
-    const account = useCandidateAccount(role === "candidate");
+function MainLayout({ role }: MainLayoutProps) {
+    const { pathname } = useLocation();
+    const isCandidate = role === "candidate";
+    const account = useCandidateAccount(isCandidate, pathname);
 
     return (
         <div
-            className={sectionTitle ? styles.workspace : styles.layout}
+            className={styles.layout}
             data-role={role}
         >
             <div className={styles.sidebarArea}>
-                <Sidebar
-                    role={role}
-                    workspace={Boolean(sectionTitle)}
-                />
+                <Sidebar role={role} />
             </div>
 
             <div className={styles.mainArea}>
                 <div className={styles.headerArea}>
                     <Header
                         role={role}
-                        profile={account.profile}
-                        loadingName={account.loading}
-                        sectionTitle={sectionTitle}
-                        userName={userName}
-                        userRole={userRole}
+                        accountName={account.profile?.name}
+                        avatarUrl={account.profile?.avatarUrl}
                     />
                 </div>
 
                 <main className={styles.contentArea}>
-                    {children ?? <Outlet context={account} />}
+                    <Outlet context={isCandidate ? account : undefined} />
                 </main>
             </div>
         </div>

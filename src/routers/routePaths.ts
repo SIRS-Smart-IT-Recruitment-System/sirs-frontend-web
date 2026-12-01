@@ -1,3 +1,5 @@
+import { ROLE } from "../constants/role";
+
 export const ROUTES = {
     HOME: "/",
     PUBLIC_JOBS: "/jobs",
@@ -5,6 +7,7 @@ export const ROUTES = {
 
     LOGIN: "/login",
     REGISTER: "/register",
+    AUTH_OAUTH_CALLBACK: "/auth/oauth/callback",
 
     CANDIDATE: {
         DASHBOARD: "/candidate/dashboard",
@@ -26,3 +29,12 @@ export const ROUTES = {
 
     NOT_FOUND: "*",
 };
+
+export function getDashboardPath(role: string | null | undefined) {
+    switch (role?.toUpperCase()) {
+        case ROLE.CANDIDATE:
+            return ROUTES.CANDIDATE.DASHBOARD;
+        case ROLE.RECRUITER:
+            return ROUTES.RECRUITER.DASHBOARD;
+    }
+}

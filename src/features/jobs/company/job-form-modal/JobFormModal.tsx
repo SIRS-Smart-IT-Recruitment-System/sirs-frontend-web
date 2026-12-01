@@ -11,7 +11,7 @@ import {
 import Button from "../../../../components/common/button/Button";
 import Input from "../../../../components/common/input/Input";
 import Modal from "../../../../components/common/modal/Modal";
-import Select from "../../../../components/common/select/Select";
+import Dropdown from "../../../../components/common/dropdown/Dropdown";
 import Textarea from "../../../../components/common/textarea/Textarea";
 import type { JobPreview } from "../../../../types/jobTypes";
 
@@ -103,7 +103,7 @@ function JobFormModal({
 
     const updateDraft = (
         event: ChangeEvent<
-            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+            HTMLInputElement | HTMLTextAreaElement
         >
     ) => {
         const { name, value } = event.target;
@@ -182,7 +182,7 @@ function JobFormModal({
                 </div>
 
                 {error && (
-                    <div style={{ color: "#ef4444", fontSize: "13px", fontWeight: 600 }}>
+                    <div style={{ color: "#ef4444", fontSize: "13px", fontWeight: 700 }}>
                         {error}
                     </div>
                 )}
@@ -220,18 +220,18 @@ function JobFormModal({
                         placeholder="Hà Nội, TP.HCM, Đà Nẵng..."
                         leftIcon={<MapPin size={17} />}
                     />
-                    <Select
+                    <Dropdown
                         label="Cấp bậc kinh nghiệm"
                         name="level"
                         value={draft.level}
-                        onChange={updateDraft}
+                        onValueChange={(level) => setDraft((current) => ({ ...current, level }))}
                         options={levelOptions}
                     />
-                    <Select
+                    <Dropdown
                         label="Hình thức làm việc"
                         name="workType"
                         value={draft.workType}
-                        onChange={updateDraft}
+                        onValueChange={(workType) => setDraft((current) => ({ ...current, workType }))}
                         options={workTypeOptions}
                     />
                 </div>

@@ -115,7 +115,7 @@ function GithubConnection({
                             type="button"
                             className={styles.nextPillBtn}
                             onClick={onSelectRepositories}
-                            disabled={isSyncing || repos.length === 0}
+                            disabled={isSyncing}
                         >
                             <span>Sang bước chọn Repository</span>
                             <ChevronRight size={16} />

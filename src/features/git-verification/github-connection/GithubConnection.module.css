@@ -126,11 +126,11 @@
 .connectedHeading {
     position: relative;
     z-index: 1;
-    font-size: 24px;
-    font-weight: 800;
+    font-size: var(--font-size-heading-2);
+    font-weight: var(--font-weight-bold);
     color: #0F172A;
     margin: 0 0 10px 0;
-    letter-spacing: -0.3px;
+    letter-spacing: var(--letter-spacing-heading);
 }
 
 .connectedSubtext {
@@ -165,7 +165,7 @@
     padding: 10px 24px;
     border-radius: 999px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -258,7 +258,7 @@
     padding: 13px 28px;
     border-radius: 999px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -307,7 +307,7 @@
     align-items: center;
     gap: 4px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     color: #2563EB;
     text-decoration: none;
     transition: color 0.2s ease;
@@ -377,7 +377,7 @@
 
 .userStatusConnected {
     color: #10B981;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 .statsBoxContainer {
     background: #F8FAFC;
@@ -408,7 +408,7 @@
 
 .statColNumber {
     font-size: 16px;
-    font-weight: 800;
+    font-weight: var(--font-weight-bold);
     color: #0F172A;
     line-height: 1;
 }
@@ -416,7 +416,7 @@
 .statColLabel {
     font-size: 11px;
     color: #64748B;
-    font-weight: 500;
+    font-weight: var(--font-weight-regular);
 }
 .proTipCard {
     background: #FFFFFF;

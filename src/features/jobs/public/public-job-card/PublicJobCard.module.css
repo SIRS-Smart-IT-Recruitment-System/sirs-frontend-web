@@ -136,7 +136,7 @@
     height: 52px;
     background: #edf3ff;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: var(--font-weight-bold);
 }
 
 .meta {

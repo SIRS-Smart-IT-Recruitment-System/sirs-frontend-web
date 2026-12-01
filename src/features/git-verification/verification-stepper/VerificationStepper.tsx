@@ -35,6 +35,7 @@ function VerificationStepper({
             <button
                 type="button"
                 className={styles.stepItem}
+                aria-current={currentStep === "connect" ? "step" : undefined}
                 onClick={() => onStepChange("connect")}
             >
                 <div
@@ -65,8 +66,8 @@ function VerificationStepper({
             <button
                 type="button"
                 className={styles.stepItem}
+                aria-current={currentStep === "select" ? "step" : undefined}
                 onClick={() => onStepChange("select")}
-                disabled={!isConnected}
             >
                 <div
                     className={`${styles.stepCircle} ${selectionCircle}`}
@@ -106,8 +107,8 @@ function VerificationStepper({
             <button
                 type="button"
                 className={styles.stepItem}
+                aria-current={currentStep === "report" ? "step" : undefined}
                 onClick={() => onStepChange("report")}
-                disabled={!hasReport}
             >
                 <div
                     className={`${styles.stepCircle} ${reportCircle}`}

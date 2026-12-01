@@ -64,9 +64,9 @@
 }
 
 .coverName h1 {
-    font-size: clamp(25px, 3cqi, 35px);
-    line-height: 1.17;
-    letter-spacing: -.035em;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
     color: #17233d;
 }
 
@@ -80,7 +80,7 @@
     color: #086548;
     background: #effbf5;
     font-size: 12px;
-    font-weight: 650;
+    font-weight: var(--font-weight-bold);
 }
 
 .jobStatus i {
@@ -110,6 +110,7 @@
 
 .profileActions {
     grid-area: actions;
+    scroll-margin-top: 80px;
     align-self: end;
     gap: 8px;
     scroll-margin-top: 90px;
@@ -125,83 +126,12 @@
     border-radius: 8px;
     color: #294578;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     text-decoration: none;
 }
 
 .secondaryAction:hover {
     background: #f0f5ff;
-}
-
-.indicators {
-    margin-inline: var(--inset);
-    padding: 16px 0 22px;
-    border-top: 1px solid #e3eaf4;
-}
-
-.indicators h2 {
-    margin-bottom: 12px;
-    color: #324463;
-    font-size: 15px;
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.metrics > div {
-    min-width: 0;
-    padding: 14px;
-    border: 1px solid #e4eaf4;
-    border-radius: 12px;
-    background: #f9fbfe;
-    overflow-wrap: anywhere;
-}
-
-.metrics dt {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #526582;
-    font-size: 13px;
-}
-
-.metrics svg {
-    flex: none;
-    box-sizing: content-box;
-    padding: 6px;
-    border-radius: 8px;
-    color: #245ad5;
-    background: #e5efff;
-}
-
-.metrics [data-tone="green"] svg {
-    color: #07805b;
-    background: #ddf7eb;
-}
-
-.metrics [data-tone="violet"] svg {
-    color: #5746c7;
-    background: #eeeaff;
-}
-
-.metrics [data-tone="amber"] svg {
-    color: #965900;
-    background: #fff1cc;
-}
-
-.metrics dd {
-    margin: 6px 0 0;
-    font-size: 18px;
-    font-weight: 700;
-}
-
-@container (max-width: 720px) {
-    .metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @container (max-width: 900px) {

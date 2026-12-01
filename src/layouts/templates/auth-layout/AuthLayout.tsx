@@ -25,6 +25,7 @@ const AuthLayout = ({ children, onBack }: AuthLayoutProps) => {
             <section
                 className={styles.rightPanel}
                 aria-label="Xác thực tài khoản"
+                data-route-scroll
             >
                 {onBack && (
                     <div className={styles.panelHeader}>

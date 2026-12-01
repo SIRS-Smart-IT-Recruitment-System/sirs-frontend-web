@@ -126,7 +126,7 @@
     background: #fff;
     color: #1751cf;
     font-size: .92rem;
-    font-weight: 800;
+    font-weight: var(--font-weight-bold);
 }
 
 .application h3, .jobHeading h3 {
@@ -182,7 +182,7 @@
 .jobSalary small {
     color: var(--dashboard-muted);
     font-size: .77rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .reason {

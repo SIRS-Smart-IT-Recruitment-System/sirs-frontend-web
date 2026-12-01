@@ -129,7 +129,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
 }
 
 .repoColorDot {

@@ -61,39 +61,13 @@ function ReportScorecard({
             </div>
 
             <div>
-                <div
-                    style={{
-                        display: "inline-block",
-                        background: "rgba(16, 185, 129, 0.2)",
-                        color: "#6EE7B7",
-                        border: "1px solid #10B981",
-                        padding: "4px 12px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        marginBottom: 8,
-                    }}
-                >
+                <div className={styles.statusBadge}>
                     {isLegacyReport ? "Báo cáo theo cách chấm cũ" : "Đã phân tích"}
                 </div>
-                <h2
-                    style={{
-                        fontSize: 22,
-                        fontWeight: 800,
-                        margin: "0 0 6px 0",
-                        color: "#FFFFFF",
-                    }}
-                >
+                <h2 className={styles.scorecardTitle}>
                     Chỉ số Năng lực Kỹ thuật Git
                 </h2>
-                <p
-                    style={{
-                        fontSize: 13.5,
-                        color: "#94A3B8",
-                        margin: 0,
-                        lineHeight: 1.5,
-                    }}
-                >
+                <p className={styles.scorecardDescription}>
                     Điểm tổng hợp từ dữ liệu đóng góp, quy chuẩn dự án, hoạt động
                     và quy mô repository.
                 </p>

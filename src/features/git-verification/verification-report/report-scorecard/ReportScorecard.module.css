@@ -36,7 +36,7 @@
 
 .gaugeScoreVal {
     font-size: 38px;
-    font-weight: 900;
+    font-weight: var(--font-weight-bold);
     color: #FFFFFF;
     line-height: 1;
 }
@@ -47,4 +47,31 @@
     color: #94A3B8;
     margin-top: 4px;
     letter-spacing: 0.5px;
+}
+
+.scorecardTitle {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: var(--font-size-heading-2);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-heading);
+    line-height: var(--line-height-heading);
+}
+
+.scorecardDescription {
+    color: #94a3b8;
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-body);
+}
+
+.statusBadge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border: 1px solid #10b981;
+    border-radius: var(--radius-full);
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-bold);
 }

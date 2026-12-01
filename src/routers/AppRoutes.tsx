@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { ROUTES } from "./routePaths";
-import { ROLE } from "../constants/role";
+import { getDashboardPath, ROUTES } from "./routePaths";
 import AuthPage from "../pages/auth-page/AuthPage.tsx";
+import SocialLoginCallback from "../features/auth/social-login/SocialLoginCallback";
 import CompanyProfile from "../pages/profile-pages/company-profile/CompanyProfile.tsx";
 import CandidateProfile from "../pages/profile-pages/candidate-profile/CandidateProfile.tsx";
 import GitVerificationPage from "../pages/git-page/GitVerificationPage.tsx";
@@ -11,11 +11,11 @@ import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
 import CandidateDashboardPage from "../pages/candidate/dashboard/CandidateDashboardPage";
 import CandidateInterviewsPage from "../pages/candidate/interviews/CandidateInterviewsPage";
 import ProtectedRoute from "./ProtectedRoute.tsx";
-import JobSearchPage from "../pages/jobs-page/candidate/job-search/JobSearchPage.tsx";
-import JobDetailPage from "../pages/jobs-page/candidate/job-detail/JobDetailPage.tsx";
-import CompanyJobsPage from "../pages/jobs-page/company/CompanyJobsPage.tsx";
+import JobSearchPage from "../pages/candidate/jobs/JobSearchPage";
+import JobDetailPage from "../pages/candidate/jobs/JobDetailPage";
+import CompanyJobsPage from "../pages/company/jobs/CompanyJobsPage";
 
-import RecruiterWorkspace from "../features/recruiter/RecruiterWorkspace";
+import RecruitmentDataProvider from "../features/recruitment/shared/recruitment-data/RecruitmentDataProvider";
 import CandidatesPage from "../pages/company/candidates/CandidatesPage";
 import InterviewsPage from "../pages/company/interviews/InterviewsPage";
 import DashboardPage from "../pages/company/dashboard/DashboardPage";
@@ -30,10 +30,11 @@ function NotFoundPage() {
 }
 
 function HomePage() {
-    const role = localStorage.getItem("accessToken") && localStorage.getItem("role")?.toUpperCase();
-    if (role === ROLE.CANDIDATE) return <Navigate to={ROUTES.CANDIDATE.DASHBOARD} replace />;
-    if (role === ROLE.RECRUITER) return <Navigate to={ROUTES.RECRUITER.PROFILE} replace />;
-    return <PublicJobsPage />;
+    const dashboard = localStorage.getItem("accessToken")
+        ? getDashboardPath(localStorage.getItem("role"))
+        : undefined;
+
+    return dashboard ? <Navigate to={dashboard} replace /> : <PublicJobsPage />;
 }
 
 function AppRoutes() {
@@ -47,13 +48,15 @@ function AppRoutes() {
 
             <Route
                 path={ROUTES.LOGIN}
-                element={<AuthPage key="login" />}
+                element={<AuthPage key="login" mode="login" />}
             />
 
             <Route
                 path={ROUTES.REGISTER}
-                element={<AuthPage key="register" />}
+                element={<AuthPage key="register" mode="register" />}
             />
+
+            <Route path={ROUTES.AUTH_OAUTH_CALLBACK} element={<SocialLoginCallback />} />
 
             <Route
                 element={
@@ -107,27 +110,21 @@ function AppRoutes() {
                     path={ROUTES.RECRUITER.PROFILE}
                     element={<CompanyProfile />}
                 />
-            </Route>
 
-            <Route
-                element={
-                    <ProtectedRoute requiredRole={ROLE.RECRUITER}>
-                        <RecruiterWorkspace />
-                    </ProtectedRoute>
-                }
-            >
-                <Route
-                    path={ROUTES.RECRUITER.CANDIDATES}
-                    element={<CandidatesPage />}
-                />
-                <Route
-                    path={ROUTES.RECRUITER.INTERVIEWS}
-                    element={<InterviewsPage />}
-                />
-                <Route
-                    path={ROUTES.RECRUITER.DASHBOARD}
-                    element={<DashboardPage />}
-                />
+                <Route element={<RecruitmentDataProvider />}>
+                    <Route
+                        path={ROUTES.RECRUITER.CANDIDATES}
+                        element={<CandidatesPage />}
+                    />
+                    <Route
+                        path={ROUTES.RECRUITER.INTERVIEWS}
+                        element={<InterviewsPage />}
+                    />
+                    <Route
+                        path={ROUTES.RECRUITER.DASHBOARD}
+                        element={<DashboardPage />}
+                    />
+                </Route>
             </Route>
 
             <Route

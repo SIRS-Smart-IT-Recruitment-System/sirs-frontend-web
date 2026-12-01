@@ -2,6 +2,8 @@ import { Check, ShieldCheck } from "lucide-react";
 import { Avatar, Badge, Tooltip } from "../../../components/common";
 import styles from "./AuthHero.module.css";
 
+const candidateName = "Đặng Văn Nghĩa";
+
 function AuthHero() {
     return (
         <>
@@ -55,9 +57,7 @@ function AuthHero() {
                 {/* Card + AI pill + badge — tất cả grouped lại */}
                 <div className={styles.cardGroup}>
                     {/* Badge: verified network — absolute góc trên-phải của card */}
-                    <div
-                        className={`${styles.glassCardSubtle} ${styles.floatingBadge} ${styles.floatingBadgeTop}`}
-                    >
+                    <div className={styles.floatingBadgeTop}>
                         <span className={styles.pingWrapper}>
                             <span className={styles.pingInner} />
                             <span className={styles.pingDot} />
@@ -66,13 +66,12 @@ function AuthHero() {
                     </div>
 
                     {/* Main candidate profile card */}
-                    <div className={`${styles.glassCard} ${styles.profileCard}`}>
+                    <div className={styles.profileCard}>
                         <div className={styles.cardHeader}>
                             <div className={styles.cardLeft}>
                                 <div className={styles.avatarWrapper}>
                                     <Avatar
-                                        name="Nguyễn Minh Long"
-                                        initials="NL"
+                                        name={candidateName}
                                         size="md"
                                         className={styles.avatarCircle}
                                     />
@@ -92,7 +91,7 @@ function AuthHero() {
                                 </div>
                                 <div className={styles.candidateInfo}>
                                     <h3 className={styles.candidateName}>
-                                        Đặng Văn Nghĩa
+                                        {candidateName}
                                         <Badge
                                             variant="success"
                                             size="sm"
@@ -153,7 +152,7 @@ function AuthHero() {
                     </div>
 
                     {/* AI score pill — absolute bên trong cardGroup */}
-                    <div className={`${styles.glassCardSubtle} ${styles.aiScorePill}`}>
+                    <div className={styles.aiScorePill}>
                         <div className={styles.aiScoreIcon}>
                             <ShieldCheck
                                 size={20}

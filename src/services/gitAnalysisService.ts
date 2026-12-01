@@ -71,20 +71,27 @@ export interface VerifiedCandidate {
 }
 
 export const gitAnalysisService = {
-    getStatus: async (candidateId: string) => {
-        const response = await api.get<GitAnalysisStatus>(`/api/v1/git/status/${candidateId}`);
+    getStatus: async (candidateId: string, signal?: AbortSignal) => {
+        const response = await api.get<GitAnalysisStatus>(`/api/v1/git/status/${candidateId}`, {
+            signal,
+            timeout: 12000,
+        });
         return response.data;
     },
 
-    getOAuthAuthorizeUrl: async () => {
-        const response = await api.get<{ authorizeUrl: string }>("/api/v1/git/oauth/authorize-url");
+    getOAuthAuthorizeUrl: async (signal: AbortSignal) => {
+        const response = await api.get<{ authorizeUrl: string }>("/api/v1/git/oauth/authorize-url", {
+            signal,
+            timeout: 12000,
+        });
         return response.data;
     },
 
     handleOAuthCallback: async (candidateId: string, code: string, state: string) => {
         const response = await api.post<GithubConnectSuccessResponse>(
             "/api/v1/git/oauth/callback",
-            { candidateId, code, state }
+            { candidateId, code, state },
+            { timeout: 20000 }
         );
         return response.data;
     },

@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import Button from "../../../../components/common/button/Button";
 import Input from "../../../../components/common/input/Input";
-import Select from "../../../../components/common/select/Select";
+import Dropdown from "../../../../components/common/dropdown/Dropdown";
 import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./JobSearchFilters.module.css";
 
@@ -90,7 +90,7 @@ function JobSearchFilters({
                     leftIcon={<Search size={17} />}
                 />
                 {jobFields.map(({ name, label, placeholder }) => (
-                    <Select
+                    <Dropdown
                         key={name}
                         name={name}
                         label={label}
@@ -101,7 +101,7 @@ function JobSearchFilters({
                         )}
                     />
                 ))}
-                <Select
+                <Dropdown
                     name="minSalary"
                     label="Lương tối thiểu"
                     defaultValue={filters.minSalary}

@@ -38,13 +38,7 @@ function ReportMetrics({ report }: { report: GitVerificationReport }) {
                         margin: "6px 0",
                     }}
                 >
-                    <span
-                        style={{
-                            fontSize: 26,
-                            fontWeight: 800,
-                            color: "#0F172A",
-                        }}
-                    >
+                    <span className={styles.metricScore}>
                         {report.contributionScore}
                     </span>
                     <span style={{ fontSize: 13, color: "#94A3B8" }}>
@@ -108,13 +102,7 @@ function ReportMetrics({ report }: { report: GitVerificationReport }) {
                         margin: "6px 0",
                     }}
                 >
-                    <span
-                        style={{
-                            fontSize: 26,
-                            fontWeight: 800,
-                            color: "#0F172A",
-                        }}
-                    >
+                    <span className={styles.metricScore}>
                         {report.bestPracticeScore}
                     </span>
                     <span style={{ fontSize: 13, color: "#94A3B8" }}>
@@ -178,13 +166,7 @@ function ReportMetrics({ report }: { report: GitVerificationReport }) {
                         margin: "6px 0",
                     }}
                 >
-                    <span
-                        style={{
-                            fontSize: 26,
-                            fontWeight: 800,
-                            color: "#0F172A",
-                        }}
-                    >
+                    <span className={styles.metricScore}>
                         {report.consistencyScore}
                     </span>
                     <span style={{ fontSize: 13, color: "#94A3B8" }}>
@@ -248,13 +230,7 @@ function ReportMetrics({ report }: { report: GitVerificationReport }) {
                         margin: "6px 0",
                     }}
                 >
-                    <span
-                        style={{
-                            fontSize: 26,
-                            fontWeight: 800,
-                            color: "#0F172A",
-                        }}
-                    >
+                    <span className={styles.metricScore}>
                         {report.complexityScore}
                     </span>
                     <span style={{ fontSize: 13, color: "#94A3B8" }}>

@@ -28,9 +28,9 @@
 .hero h1 {
     max-width: 850px;
     margin: 17px auto;
-    font-size: clamp(2.05rem, 4.35vw, 3.55rem);
-    line-height: 1.1;
-    letter-spacing: -.045em;
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
 }
 
 .hero h1 em {
@@ -55,8 +55,7 @@
     text-align: left;
 }
 
-.keyword,
-.searchSelect {
+.keyword {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -70,8 +69,7 @@
     color: var(--color-primary);
 }
 
-.keyword input,
-.searchSelect select {
+.keyword input {
     width: 100%;
     min-width: 0;
     border: 0;
@@ -88,43 +86,29 @@
 .searchFields {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
     gap: 10px;
     margin-top: 12px;
 }
 
 .searchSelect {
-    color: #536886;
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    min-width: 0;
+    color: var(--color-text-secondary);
 }
 
 .searchSelect > span {
-    flex: 1;
-    min-width: 0;
-}
-
-.searchSelect small {
-    display: block;
-    color: #536886;
-    font-size: .72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .055em;
-    line-height: 1.25;
-}
-
-.searchSelect select {
-    appearance: none;
-    font-size: .88rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.searchSelect > svg {
-    flex-shrink: 0;
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: var(--control-height);
 }
 
 .primary {
     display: inline-flex;
-    min-height: 42px;
+    min-height: var(--control-height);
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -196,7 +180,7 @@
 }
 
 @media (max-width: 430px) {
-    .searchSelect > svg:first-child {
+    .searchSelect > span {
         display: none;
     }
 }

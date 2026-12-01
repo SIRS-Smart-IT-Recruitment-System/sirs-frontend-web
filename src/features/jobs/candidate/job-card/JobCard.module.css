@@ -25,7 +25,7 @@
     border-radius: 10px;
     background: #e8edff;
     color: #1751cf;
-    font-weight: 800;
+    font-weight: var(--font-weight-bold);
 }
 
 .identity {
@@ -77,7 +77,7 @@
 }
 
 .salary small {
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     letter-spacing: normal;
 }
 

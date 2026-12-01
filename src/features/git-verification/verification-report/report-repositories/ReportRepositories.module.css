@@ -17,7 +17,7 @@
     padding: 12px 14px;
     background: #F8FAFC;
     color: #475569;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     border-bottom: 1.5px solid #E2E8F0;
     font-size: 12px;
     text-transform: uppercase;

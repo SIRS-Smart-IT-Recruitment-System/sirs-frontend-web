@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
 import PublicJobFilters from "../../../features/jobs/public/public-job-filters/PublicJobFilters";
 import type { PublicJobFilterGroup } from "../../../features/jobs/public/public-job-filters/PublicJobFilters";
@@ -57,7 +57,6 @@ function loadSavedJobs() {
 
 function PublicJobsPage() {
     const [params, setParams] = useSearchParams();
-    const { hash } = useLocation();
     const [saved, setSaved] = useState(loadSavedJobs);
     const keyword = params.get("q") ?? "";
     const location = params.get("location") ?? "";
@@ -97,10 +96,6 @@ function PublicJobsPage() {
     const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const page = Math.min(pages, Math.max(1, Math.trunc(Number(params.get("page"))) || 1));
     const visibleJobs = filtered.slice((page - 1) * pageSize, page * pageSize);
-
-    useEffect(() => {
-        if (hash === "#ket-qua") document.getElementById("ket-qua")?.scrollIntoView();
-    }, [hash, keyword]);
 
     function update(filters: Record<string, string>) {
         const next = new URLSearchParams(params);

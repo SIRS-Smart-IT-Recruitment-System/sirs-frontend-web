@@ -22,8 +22,13 @@ export function getCandidateProfile(): Promise<CandidateProfileResponse> {
     }
 
     const request = api
-        .get<CandidateProfileResponse>("/api/v1/candidates/profile")
-        .then((response) => response.data)
+        .get<CandidateProfileResponse>("/api/v1/candidates/profile", { timeout: 12000 })
+        .then(({ data }) => {
+            if (typeof data?.candidateId !== "string" || !data.candidateId.trim()) {
+                throw new Error("Phản hồi hồ sơ ứng viên không đầy đủ.");
+            }
+            return data;
+        })
         .catch((error) => {
             if (cachedProfile?.request === request) {
                 clearCandidateProfileCache();

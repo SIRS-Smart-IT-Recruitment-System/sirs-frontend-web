@@ -1,43 +1,14 @@
 import {
     ArrowRight,
-    Banknote,
-    BriefcaseBusiness,
     Code2,
-    Gift,
     IdCard,
     Terminal,
-    Building2,
     Circle,
     CircleCheck,
-    MapPin,
 } from "lucide-react";
 
-import { profilePreview } from "../../../../constants/candidateProfilePreview";
 import CandidatePanel, { CandidatePanelHeading } from "../candidate-panel/CandidatePanel";
 import styles from "./CandidateProfileDetails.module.css";
-
-const samplePreferences = [
-    {
-        label: "Mức lương kỳ vọng",
-        value: profilePreview.salary + " NET / tháng",
-        icon: Banknote,
-    },
-    {
-        label: "Hình thức làm việc",
-        value: "Hybrid hoặc Remote",
-        icon: Building2,
-    },
-    {
-        label: "Vị trí hướng tới",
-        value: "Senior Backend, Tech Lead",
-        icon: BriefcaseBusiness,
-    },
-    {
-        label: "Phúc lợi ưu tiên",
-        value: "Bảo hiểm sức khỏe, cổ phần ESOP",
-        icon: Gift,
-    },
-];
 
 const sampleVerifications = [
     {
@@ -139,30 +110,6 @@ function CandidateProfileDetails({
                 </div>
             </CandidatePanel>
 
-            <CandidatePanel>
-                <CandidatePanelHeading
-                    title="Tiêu chí tìm việc"
-                    as="div"
-                />
-                <div className={styles.preferences}>
-                    {samplePreferences.map(({ label, value, icon: Icon }) => (
-                        <article key={label}>
-                            <Icon
-                                size={17}
-                                aria-hidden="true"
-                            />
-                            <div>
-                                <span>{label}</span>
-                                <strong>{value}</strong>
-                            </div>
-                        </article>
-                    ))}
-                    <p>
-                        <MapPin size={15} />
-                        TP. Hồ Chí Minh · Hybrid / Remote
-                    </p>
-                </div>
-            </CandidatePanel>
         </aside>
     );
 }
