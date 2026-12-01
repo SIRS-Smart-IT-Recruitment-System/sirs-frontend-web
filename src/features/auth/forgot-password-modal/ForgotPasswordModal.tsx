@@ -9,12 +9,7 @@ interface ForgotPasswordModalProps {
     onContinue: () => void;
 }
 
-const ForgotPasswordModal = ({
-    isOpen,
-    onClose,
-    onContinue
-}: ForgotPasswordModalProps) => {
-
+const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModalProps) => {
     return (
         <Modal
             isOpen={isOpen}
@@ -22,11 +17,19 @@ const ForgotPasswordModal = ({
             title="QUÊN MẬT KHẨU?"
             footer={
                 <>
-                    <button type="button" className={styles.backButton} onClick={onClose}>
+                    <button
+                        type="button"
+                        className={styles.backButton}
+                        onClick={onClose}
+                    >
                         Quay lại đăng nhập
                     </button>
 
-                    <Button type="button" variant="primary" onClick={onContinue}>
+                    <Button
+                        type="button"
+                        variant="primary"
+                        onClick={onContinue}
+                    >
                         Xem bước đặt lại
                     </Button>
                 </>

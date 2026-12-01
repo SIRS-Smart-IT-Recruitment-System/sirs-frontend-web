@@ -1,134 +1,105 @@
-import {
-    PanelsTopLeft,
-    BriefcaseBusiness,
-    CalendarDays,
-    UsersRound,
-    Building2,
-} from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
-import { ROUTES } from "../../../routers/routePaths";
+
+import logoSrc from "../../../assets/logo.png";
 import { navigation } from "../../../constants/navigation";
 import type { SidebarRole } from "../../../constants/navigation";
-import logoSrc from "../../../assets/logo.png";
+import { ROUTES } from "../../../routers/routePaths";
+
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
     role: SidebarRole;
-    progress?: number;
     workspace?: boolean;
 }
 
-const companyIcons = {
-    "/company/dashboard": PanelsTopLeft,
-    "/company/jobs": BriefcaseBusiness,
-    "/company/interviews": CalendarDays,
-    "/company/candidates": UsersRound,
-    "/company/profile": Building2,
-};
-
-function Sidebar({ role, progress = 80, workspace }: SidebarProps) {
+function Sidebar({ role, workspace }: SidebarProps) {
     const candidate = role === "candidate";
-    const menuItems = navigation[role] || [];
 
     return (
         <aside
             className={workspace ? styles.workspace : styles.sidebar}
-            data-candidate={candidate ? "" : undefined}
+            data-candidate={candidate || undefined}
         >
-            {/* Logo */}
-            {workspace ? (
-                <div className={styles.sidebarLogo}>
-                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
-                </div>
-            ) : candidate ? (
+            {candidate ? (
                 <Link
                     className={styles.sidebarLogo}
                     to={ROUTES.CANDIDATE.DASHBOARD}
                     aria-label="SIRS, trang chủ"
                 >
-                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
+                    <img
+                        src={logoSrc}
+                        alt="SIRS"
+                        className={styles.sidebarLogoImg}
+                    />
                 </Link>
             ) : (
-                <div className={styles.sidebarLogo} aria-label="SIRS">
-                    <img src={logoSrc} alt="SIRS Logo" className={styles.sidebarLogoImg} />
+                <div
+                    className={styles.sidebarLogo}
+                    aria-label="SIRS"
+                >
+                    <img
+                        src={logoSrc}
+                        alt="SIRS"
+                        className={styles.sidebarLogoImg}
+                    />
                 </div>
             )}
 
-            {/* Navigation */}
-            <nav className={styles.sidebarNav} aria-label="Điều hướng chính">
-                {menuItems.map((item) => {
-                    const CustomIcon = item.path ? (companyIcons as Record<string, typeof PanelsTopLeft>)[item.path] : undefined;
-                    const IconComponent = (workspace && CustomIcon) ? CustomIcon : item.icon;
-
-                    const iconContent = IconComponent ? (
-                        <span className={styles.sidebarIcon} aria-hidden="true">
-                            <IconComponent size={18} />
-                        </span>
-                    ) : null;
-
-                    if (workspace && item.path === "/company/jobs") {
-                        return (
+            <nav
+                className={styles.sidebarNav}
+                aria-label="Điều hướng chính"
+            >
+                {navigation[role].map(({
+                    label,
+                    path,
+                    icon: Icon,
+                    badge,
+                    unavailable,
+                }) => {
+                    const content = (
+                        <>
                             <span
-                                key={item.path}
-                                className={styles.unavailable}
-                                title="Trang quản lý tin chưa được triển khai"
+                                className={styles.sidebarIcon}
+                                aria-hidden="true"
                             >
-                                <BriefcaseBusiness size={18} />
-                                <span>{item.label}</span>
+                                <Icon size={18} />
                             </span>
-                        );
-                    }
+                            <span>{label}</span>
+                            {badge && <span className={styles.navBadge}>{badge}</span>}
+                        </>
+                    );
 
-                    if (!item.path) {
+                    if (!path || unavailable) {
                         return (
                             <span
-                                key={item.label}
+                                key={label}
                                 className={styles.sidebarLink}
-                                aria-label={`${item.label} · Chưa có giao diện`}
-                                title={`${item.label} · Chưa có giao diện`}
                                 aria-disabled="true"
+                                aria-label={label + " · Chưa có giao diện"}
+                                title={label + " · Chưa có giao diện"}
                             >
-                                {iconContent}
-                                <span>{item.label}</span>
-                                {item.badge && <span className={styles.navBadge}>{item.badge}</span>}
+                                {content}
                             </span>
                         );
                     }
 
                     return (
                         <NavLink
-                            key={item.path}
-                            to={item.path}
-                            title={item.label}
-                            aria-label={item.label}
+                            key={path}
+                            to={path}
+                            title={label}
+                            aria-label={label}
                             className={({ isActive }) =>
-                                `${styles.sidebarLink} ${isActive ? styles.active : ""}`
+                                isActive
+                                    ? `${styles.sidebarLink} ${styles.active}`
+                                    : styles.sidebarLink
                             }
                         >
-                            {iconContent}
-                            <span>{item.label}</span>
-                            {item.badge && <span className={styles.navBadge}>{item.badge}</span>}
+                            {content}
                         </NavLink>
                     );
                 })}
             </nav>
-
-            {/* Profile Progress */}
-            {!workspace && candidate && (
-                <div className={styles.sidebarProgress}>
-                    <h4>Tiến độ hồ sơ</h4>
-                    <div className={styles.progressContent}>
-                        <div className={styles.progressCircle}>{progress}%</div>
-                        <div className={styles.progressInfo}>
-                            <span>Đã hoàn thành</span>
-                            <small>Hãy bổ sung thông tin còn thiếu</small>
-                        </div>
-                    </div>
-                    <div className={styles.progressBar}>
-                        <div className={styles.progressBarFill} style={{ width: `${progress}%` }} />
-                    </div>
-                </div>
-            )}
         </aside>
     );
 }

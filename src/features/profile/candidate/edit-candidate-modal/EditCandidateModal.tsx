@@ -40,7 +40,9 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    function handleChange(
+        event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) {
         const { name, value } = event.target;
         setForm((current) => ({ ...current, [name]: value }));
         setError("");
@@ -73,7 +75,11 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
             onSaved(saved);
         } catch (cause) {
             const message = isAxiosError(cause) && cause.response?.data?.message;
-            setError(typeof message === "string" ? message : "Không thể lưu hồ sơ. Vui lòng thử lại.");
+            setError(
+                typeof message === "string"
+                    ? message
+                    : "Không thể lưu hồ sơ. Vui lòng thử lại."
+            );
             setSaving(false);
         }
     }
@@ -81,14 +87,24 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
     return (
         <Modal
             isOpen
-            onClose={() => { if (!saving) onClose(); }}
+            onClose={() => {
+                if (!saving) onClose();
+            }}
             title={profile ? "Chỉnh sửa hồ sơ cá nhân" : "Tạo hồ sơ cá nhân"}
             footer={
                 <div className={styles.modalActions}>
-                    <Button variant="outline" disabled={saving} onClick={onClose}>
+                    <Button
+                        variant="outline"
+                        disabled={saving}
+                        onClick={onClose}
+                    >
                         Hủy
                     </Button>
-                    <Button type="submit" form="edit-candidate-form" loading={saving}>
+                    <Button
+                        type="submit"
+                        form="edit-candidate-form"
+                        loading={saving}
+                    >
                         Lưu hồ sơ
                     </Button>
                 </div>
@@ -100,7 +116,12 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
                 onSubmit={handleSubmit}
             >
                 {error && (
-                    <p className={styles.fullWidth} role="alert">{error}</p>
+                    <p
+                        className={styles.fullWidth}
+                        role="alert"
+                    >
+                        {error}
+                    </p>
                 )}
                 <Input
                     label="Họ và tên *"

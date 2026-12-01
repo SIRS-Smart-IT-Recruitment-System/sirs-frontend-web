@@ -128,6 +128,7 @@
 .sidebarLogoImg {
     height: 42px;
     width: auto;
+    max-width: 100%;
     object-fit: contain;
     display: block;
 }
@@ -272,9 +273,13 @@
     }
 }
 
-.sidebar[data-candidate] .sidebarLink[aria-disabled="true"] {
+.sidebarLink[aria-disabled="true"] {
     color: var(--color-text-muted);
     background: transparent;
     border-color: transparent;
     cursor: default;
+}
+
+.sidebarLink[aria-disabled="true"] .sidebarIcon {
+    color: inherit;
 }

@@ -1,4 +1,9 @@
-import { CalendarDays, Hash, MapPin, RefreshCw } from "lucide-react";
+import {
+    CalendarDays,
+    Hash,
+    MapPin,
+    RefreshCw,
+} from "lucide-react";
 
 import styles from "./CompanyInfo.module.css";
 
@@ -31,19 +36,44 @@ function CompanyInfo({
     fields = [],
 }: CompanyInfoProps) {
     const facts = [
-        { label: "Mã số doanh nghiệp", value: taxCode, icon: Hash },
-        { label: "Trụ sở chính", value: address, icon: MapPin },
-        { label: "Ngày tạo hồ sơ", value: formatDate(createdAt), icon: CalendarDays },
-        { label: "Cập nhật lần cuối", value: formatDate(updatedAt), icon: RefreshCw },
+        {
+            label: "Mã số doanh nghiệp",
+            value: taxCode,
+            icon: Hash,
+        },
+        {
+            label: "Trụ sở chính",
+            value: address,
+            icon: MapPin,
+        },
+        {
+            label: "Ngày tạo hồ sơ",
+            value: formatDate(createdAt),
+            icon: CalendarDays,
+        },
+        {
+            label: "Cập nhật lần cuối",
+            value: formatDate(updatedAt),
+            icon: RefreshCw,
+        },
     ];
 
     return (
         <section>
-            <dl className={styles.facts} aria-label="Thông tin công ty">
+            <dl
+                className={styles.facts}
+                aria-label="Thông tin công ty"
+            >
                 {facts.map(({ label, value, icon: Icon }) => (
-                    <div className={styles.fact} key={label}>
+                    <div
+                        className={styles.fact}
+                        key={label}
+                    >
                         <dt>
-                            <Icon size={17} aria-hidden="true" />
+                            <Icon
+                                size={17}
+                                aria-hidden="true"
+                            />
                             {label}
                         </dt>
                         <dd>{value || "Chưa cập nhật"}</dd>

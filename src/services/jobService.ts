@@ -1,7 +1,7 @@
 import api from "./api";
-import { COMPANY_JOB_PREVIEW_ITEMS } from "../features/jobs/jobPreviewData";
-import type { JobPreview } from "../features/jobs/jobPreviewData";
-import type { JobDraft } from "../features/jobs/JobFormModal";
+import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS } from "../constants/jobPreviewData";
+import type { JobDraft } from "../features/jobs/company/job-form-modal/JobFormModal";
+import type { JobPreview } from "../types/jobTypes";
 
 export interface CompanyJobItem {
     id: string;
@@ -96,7 +96,7 @@ export const jobService = {
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed) && parsed.length > 0) {
+                if (Array.isArray(parsed)) {
                     return parsed;
                 }
             } catch {
@@ -104,6 +104,14 @@ export const jobService = {
             }
         }
         return COMPANY_JOB_PREVIEW_ITEMS;
+    },
+
+    getCandidateJobs(): JobPreview[] {
+        const jobs = new Map(JOB_PREVIEW_ITEMS.map((job) => [job.id, job]));
+        for (const job of this.getStoredJobs()) {
+            jobs.set(job.id, job);
+        }
+        return [...jobs.values()].filter((job) => job.status === "Đang mở");
     },
 
     saveStoredJobs(jobs: JobPreview[]) {
@@ -129,7 +137,7 @@ export const jobService = {
         if (localSaved) {
             try {
                 const parsed = JSON.parse(localSaved);
-                if (Array.isArray(parsed) && parsed.length > 0) {
+                if (Array.isArray(parsed)) {
                     return parsed;
                 }
             } catch {
@@ -236,6 +244,7 @@ export const jobService = {
             workType: draft.workType || "Toàn thời gian",
             category: draft.category || "Công nghệ thông tin",
             postedAt: "Vừa đăng",
+            postedDaysAgo: 0,
             deadline: draft.deadline || "30 ngày tới",
             applicants: 0,
             description: draft.description || `Tuyển dụng ${draft.title}`,

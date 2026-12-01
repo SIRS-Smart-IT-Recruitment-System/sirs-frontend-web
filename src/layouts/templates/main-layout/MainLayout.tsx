@@ -5,13 +5,12 @@ import Sidebar from "../../components/Sidebar/Sidebar.tsx";
 import Header from "../../components/Header/Header.tsx";
 
 import type { SidebarRole } from "../../../constants/navigation.ts";
-import { useCandidateAccount } from "../../../features/profile/candidate/useCandidateAccount";
+import { useCandidateAccount } from "./useCandidateAccount";
 import styles from "./MainLayout.module.css";
 
 interface MainLayoutProps {
     role: SidebarRole;
     children?: ReactNode;
-    progress?: number;
     sectionTitle?: string;
     userName?: string;
     userRole?: string;
@@ -20,7 +19,6 @@ interface MainLayoutProps {
 function MainLayout({
     children,
     role,
-    progress,
     sectionTitle,
     userName,
     userRole,
@@ -35,7 +33,6 @@ function MainLayout({
             <div className={styles.sidebarArea}>
                 <Sidebar
                     role={role}
-                    progress={progress}
                     workspace={Boolean(sectionTitle)}
                 />
             </div>
@@ -53,7 +50,7 @@ function MainLayout({
                 </div>
 
                 <main className={styles.contentArea}>
-                    {children || <Outlet context={account} />}
+                    {children ?? <Outlet context={account} />}
                 </main>
             </div>
         </div>

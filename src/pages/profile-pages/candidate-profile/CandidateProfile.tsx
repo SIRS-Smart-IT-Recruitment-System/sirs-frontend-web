@@ -6,22 +6,16 @@ import CandidateProfileDetails from "../../../features/profile/candidate/candida
 import CandidateProfileSummary from "../../../features/profile/candidate/candidate-profile-summary/CandidateProfileSummary";
 import EditCandidateModal from "../../../features/profile/candidate/edit-candidate-modal/EditCandidateModal";
 import ProfileStatistics from "../../../features/profile/candidate/profile-statistics/ProfileStatistics";
-import type { CandidateAccount } from "../../../features/profile/candidate/useCandidateAccount";
+import ProfileFeedback from "../../../features/profile/profile-feedback/ProfileFeedback";
+import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
 import type { CandidateProfileResponse } from "../../../types/authTypes";
-import feedback from "../../../features/profile/ProfileFeedback.module.css";
 import styles from "./CandidateProfile.module.css";
 
 function CandidateProfile() {
     const location = useLocation();
     const email = localStorage.getItem("accountEmail")?.trim();
-    const {
-        profile,
-        loading,
-        missing,
-        error,
-        retry,
-        updateProfile,
-    } = useOutletContext<CandidateAccount>();
+    const { profile, loading, missing, error, retry, updateProfile } =
+        useOutletContext<CandidateAccount>();
     const [shareError, setShareError] = useState("");
     const [success, setSuccess] = useState("");
     const [editing, setEditing] = useState(false);
@@ -55,15 +49,33 @@ function CandidateProfile() {
     const link = profile?.cvUrl?.trim();
     const cvUrl = link && /^https?:\/\//i.test(link) ? link : undefined;
     const fields = [
-        { label: "Họ tên", complete: Boolean(profile?.name?.trim()) },
-        { label: "Giới thiệu bản thân", complete: Boolean(profile?.bio?.trim()) },
-        { label: "Số điện thoại", complete: Boolean(profile?.phoneNumber?.trim()) },
-        { label: "Liên kết CV", complete: Boolean(cvUrl) },
-        { label: "Ảnh đại diện", complete: Boolean(profile?.avatarUrl?.trim()) },
-        { label: "Trạng thái tìm việc", complete: Boolean(profile?.jobStatus) },
+        {
+            label: "Họ tên",
+            complete: Boolean(profile?.name?.trim()),
+        },
+        {
+            label: "Giới thiệu bản thân",
+            complete: Boolean(profile?.bio?.trim()),
+        },
+        {
+            label: "Số điện thoại",
+            complete: Boolean(profile?.phoneNumber?.trim()),
+        },
+        {
+            label: "Liên kết CV",
+            complete: Boolean(cvUrl),
+        },
+        {
+            label: "Ảnh đại diện",
+            complete: Boolean(profile?.avatarUrl?.trim()),
+        },
+        {
+            label: "Trạng thái tìm việc",
+            complete: Boolean(profile?.jobStatus),
+        },
     ];
     const completed = fields.filter((field) => field.complete).length;
-    const completion = Math.round(completed / fields.length * 100);
+    const completion = Math.round((completed / fields.length) * 100);
 
     return (
         <>
@@ -78,14 +90,26 @@ function CandidateProfile() {
                     onShare={shareProfile}
                 />
 
-                {success && <p className={feedback.alertSuccess} role="status">{success}</p>}
-                {shareError && <p role="alert" className={feedback.alertError}>{shareError}</p>}
+                {success && <ProfileFeedback variant="success">{success}</ProfileFeedback>}
+                {shareError && (
+                    <ProfileFeedback
+                        variant="error"
+                        as="p"
+                    >
+                        {shareError}
+                    </ProfileFeedback>
+                )}
                 {missing && <p role="status">Tài khoản này chưa có hồ sơ ứng viên.</p>}
                 {error && (
-                    <div className={feedback.alertError} role="alert">
+                    <ProfileFeedback variant="error">
                         <p>{error}</p>
-                        <Button variant="outline" onClick={retry}>Thử lại</Button>
-                    </div>
+                        <Button
+                            variant="outline"
+                            onClick={retry}
+                        >
+                            Thử lại
+                        </Button>
+                    </ProfileFeedback>
                 )}
 
                 {profile && (

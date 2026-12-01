@@ -33,11 +33,9 @@ function CompanyProfileSummary({
 
     async function copyContact() {
         if (!company) return;
-        const contact = [
-            company.companyName,
-            company.headquartersAddress,
-            email,
-        ].filter(Boolean).join("\n");
+        const contact = [company.companyName, company.headquartersAddress, email]
+            .filter(Boolean)
+            .join("\n");
 
         try {
             await navigator.clipboard.writeText(contact);
@@ -49,20 +47,31 @@ function CompanyProfileSummary({
 
     return (
         <header className={styles.hero}>
-            <div className={styles.cover} aria-hidden="true" />
+            <div
+                className={styles.cover}
+                aria-hidden="true"
+            />
             <div className={styles.identity}>
-                <div className={styles.avatar} aria-hidden="true">
+                <div
+                    className={styles.avatar}
+                    aria-hidden="true"
+                >
                     <Building2 size={36} />
                 </div>
                 <div className={styles.description}>
                     <p>Hồ sơ nhà tuyển dụng</p>
                     {loading ? (
-                        <Spinner size="sm" label="Đang tải hồ sơ…" />
+                        <Spinner
+                            size="sm"
+                            label="Đang tải hồ sơ…"
+                        />
                     ) : (
                         <h1>{company?.companyName || email || "Nhà tuyển dụng"}</h1>
                     )}
                     {company?.headquartersAddress && (
-                        <span><MapPin size={16} /> {company.headquartersAddress}</span>
+                        <span>
+                            <MapPin size={16} /> {company.headquartersAddress}
+                        </span>
                     )}
                     {company && email && <span>{email}</span>}
                 </div>
@@ -71,7 +80,10 @@ function CompanyProfileSummary({
                         <Plus size={16} /> Tạo tin mới
                     </Button>
                     {company && (
-                        <Button variant="outline" onClick={onEdit}>
+                        <Button
+                            variant="outline"
+                            onClick={onEdit}
+                        >
                             <Pencil size={16} /> Chỉnh sửa hồ sơ
                         </Button>
                     )}
@@ -89,7 +101,14 @@ function CompanyProfileSummary({
                         </Button>
                     )}
                 </div>
-                {shareMessage && <p className={styles.notice} role="status">{shareMessage}</p>}
+                {shareMessage && (
+                    <p
+                        className={styles.notice}
+                        role="status"
+                    >
+                        {shareMessage}
+                    </p>
+                )}
             </div>
         </header>
     );

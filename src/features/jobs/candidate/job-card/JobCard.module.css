@@ -1,0 +1,154 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: clamp(14px, 2vw, 20px);
+    border: 1px solid #e9ebf4;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px #29364d08;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.companyMark {
+    display: grid;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 10px;
+    background: #e8edff;
+    color: #1751cf;
+    font-weight: 800;
+}
+
+.identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.identity h3 {
+    font-size: 1rem;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+}
+
+.identity p, .meta, .footer, .salary small {
+    color: var(--jobs-muted);
+    font-size: .85rem;
+}
+
+.identity p {
+    margin-top: 3px;
+}
+
+.bookmark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e7ebf7;
+    border-radius: 8px;
+    background: #f4f6ff;
+    color: #445c83;
+}
+
+.bookmark:hover, .bookmark[aria-pressed="true"] {
+    border-color: #c2d1fc;
+    background: #e6edff;
+    color: #2154cc;
+}
+
+.bookmark[aria-pressed="true"] svg {
+    fill: #c4d5ff;
+}
+
+.salary {
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.salary small {
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+.meta, .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+}
+
+.meta span, .detailLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.meta svg, .suggestion svg {
+    flex: none;
+    color: #2154cc;
+}
+
+.suggestion {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #eef1ff;
+    color: #214aab;
+    font-size: .85rem;
+    line-height: 1.45;
+}
+
+.suggestion svg {
+    margin-top: 2px;
+}
+
+.tags {
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+}
+
+.tags li {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f0f3fa;
+    color: #45597a;
+    font-size: .79rem;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #eef1f7;
+}
+
+.detailLink {
+    min-height: 36px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: var(--jobs-blue);
+    color: #fff;
+    font-weight: 700;
+}
+
+.detailLink:hover {
+    background: #184bc7;
+    color: #fff;
+}

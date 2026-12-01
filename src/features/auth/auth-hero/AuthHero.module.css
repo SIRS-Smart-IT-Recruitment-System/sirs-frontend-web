@@ -1,19 +1,37 @@
 /* ---- Keyframes ---- */
 @keyframes floatSlow {
-    0%   { transform: translateY(0px) rotate(0deg); }
-    50%  { transform: translateY(-10px) rotate(0.5deg); }
-    100% { transform: translateY(0px) rotate(0deg); }
+    0%   {
+        transform: translateY(0px) rotate(0deg);
+    }
+    50%  {
+        transform: translateY(-10px) rotate(0.5deg);
+    }
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
 }
 
 @keyframes floatDelayed {
-    0%   { transform: translateY(0px) rotate(0deg); }
-    50%  { transform: translateY(12px) rotate(-0.5deg); }
-    100% { transform: translateY(0px) rotate(0deg); }
+    0%   {
+        transform: translateY(0px) rotate(0deg);
+    }
+    50%  {
+        transform: translateY(12px) rotate(-0.5deg);
+    }
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
 }
 
 @keyframes pulseGlow {
-    0%, 100% { opacity: 0.35; transform: scale(1); }
-    50%       { opacity: 0.55; transform: scale(1.08); }
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+    50%       {
+        opacity: 0.55;
+        transform: scale(1.08);
+    }
 }
 
 @keyframes ping {
@@ -24,7 +42,9 @@
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -27,7 +27,7 @@ function CandidatePortfolio({ candidateId, skillsOnly = false }: CandidatePortfo
 
         async function loadRepositories() {
             try {
-                const data = await gitAnalysisService.getRepositories(candidateId);
+                const { repositories: data } = await gitAnalysisService.getStatus(candidateId);
                 if (!active) return;
                 if (!Array.isArray(data)) {
                     setMessage("Không đọc được danh sách kho mã.");
@@ -46,9 +46,11 @@ function CandidatePortfolio({ candidateId, skillsOnly = false }: CandidatePortfo
         };
     }, [candidateId]);
 
-    const languages = [...new Set(
-        repositories.map((repo) => repo.primaryLanguage?.trim()).filter(Boolean)
-    )];
+    const languages = [
+        ...new Set(
+            repositories.map((repo) => repo.primaryLanguage?.trim()).filter(Boolean)
+        ),
+    ];
 
     return (
         <section className={styles.card}>
@@ -69,7 +71,9 @@ function CandidatePortfolio({ candidateId, skillsOnly = false }: CandidatePortfo
                                 <div className={styles.projectHeading}>
                                     <h3>{repo.fullName || repo.repoName}</h3>
                                     {repo.isSelected && (
-                                        <span className={styles.selected}>Được chọn đánh giá</span>
+                                        <span className={styles.selected}>
+                                            Được chọn đánh giá
+                                        </span>
                                     )}
                                 </div>
                                 {repo.description && (
@@ -79,10 +83,17 @@ function CandidatePortfolio({ candidateId, skillsOnly = false }: CandidatePortfo
                                     {repo.primaryLanguage && (
                                         <li>{repo.primaryLanguage}</li>
                                     )}
-                                    <li><Star size={14} /> {repo.starsCount}</li>
-                                    <li><GitFork size={14} /> {repo.forksCount}</li>
+                                    <li>
+                                        <Star size={14} /> {repo.starsCount}
+                                    </li>
+                                    <li>
+                                        <GitFork size={14} /> {repo.forksCount}
+                                    </li>
                                     {repo.repoScore != null && (
-                                        <li><Activity size={14} /> Điểm repo {repo.repoScore}</li>
+                                        <li>
+                                            <Activity size={14} /> Điểm repo{" "}
+                                            {repo.repoScore}
+                                        </li>
                                     )}
                                     <li>
                                         <FileCheck2 size={14} />
@@ -90,7 +101,11 @@ function CandidatePortfolio({ candidateId, skillsOnly = false }: CandidatePortfo
                                     </li>
                                 </ul>
                                 {/^https?:\/\//i.test(repo.repoUrl) && (
-                                    <a href={repo.repoUrl} target="_blank" rel="noopener noreferrer">
+                                    <a
+                                        href={repo.repoUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
                                         Mở kho mã <ExternalLink size={14} />
                                     </a>
                                 )}

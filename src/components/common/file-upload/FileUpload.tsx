@@ -62,12 +62,19 @@ function FileUpload({
                 aria-describedby={error ? errorId : undefined}
                 onClick={() => inputRef.current?.click()}
             >
-                <Upload size={17} aria-hidden="true" />
+                <Upload
+                    size={17}
+                    aria-hidden="true"
+                />
                 {label}
             </Button>
 
             {error && (
-                <p id={errorId} className="file-upload-error" role="alert">
+                <p
+                    id={errorId}
+                    className="file-upload-error"
+                    role="alert"
+                >
                     {error}
                 </p>
             )}

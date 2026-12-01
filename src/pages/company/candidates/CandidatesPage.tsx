@@ -17,8 +17,7 @@ export default function CandidatesPage() {
     const [ascending, setAscending] = useState(false);
     const [page, setPage] = useState(1);
 
-    const applications = data.applications || [];
-    const openJobs = data.openJobs || [];
+    const { applications, openJobs } = data;
     const selected = applications.find((a) => a.id === params.get("detail"));
 
     // Calculate metrics

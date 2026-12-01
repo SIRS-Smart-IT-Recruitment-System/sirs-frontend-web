@@ -1,0 +1,279 @@
+import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import {
+    BriefcaseBusiness,
+    CalendarDays,
+    CircleDollarSign,
+    MapPin,
+    Sparkles,
+} from "lucide-react";
+
+import Button from "../../../../components/common/button/Button";
+import Input from "../../../../components/common/input/Input";
+import Modal from "../../../../components/common/modal/Modal";
+import Select from "../../../../components/common/select/Select";
+import Textarea from "../../../../components/common/textarea/Textarea";
+import type { JobPreview } from "../../../../types/jobTypes";
+
+import styles from "./JobFormModal.module.css";
+
+export type JobDraft = Pick<
+    JobPreview,
+    | "title"
+    | "location"
+    | "salary"
+    | "level"
+    | "workType"
+    | "category"
+    | "deadline"
+    | "description"
+    | "requirements"
+    | "benefits"
+>;
+
+interface JobFormModalProps {
+    isOpen: boolean;
+    job?: JobPreview | null;
+    onClose: () => void;
+    onSave: (draft: JobDraft) => void;
+}
+
+const emptyDraft: JobDraft = {
+    title: "",
+    location: "TP. Hồ Chí Minh",
+    salary: "25–40 triệu",
+    level: "Middle",
+    workType: "Toàn thời gian",
+    category: "Công nghệ thông tin",
+    deadline: "",
+    description: "",
+    requirements: [],
+    benefits: [],
+};
+
+const levelOptions = [
+    { label: "Intern", value: "Intern" },
+    { label: "Fresher", value: "Fresher" },
+    { label: "Junior", value: "Junior" },
+    { label: "Middle", value: "Middle" },
+    { label: "Senior", value: "Senior" },
+    { label: "Lead", value: "Lead" },
+];
+
+const workTypeOptions = [
+    { label: "Toàn thời gian", value: "Toàn thời gian" },
+    { label: "Bán thời gian", value: "Bán thời gian" },
+    { label: "Hybrid", value: "Hybrid" },
+    { label: "Từ xa (Remote)", value: "Từ xa" },
+];
+
+function getJobDraft(job?: JobPreview | null): JobDraft {
+    if (!job) {
+        return emptyDraft;
+    }
+
+    return {
+        title: job.title,
+        location: job.location,
+        salary: job.salary,
+        level: job.level,
+        workType: job.workType,
+        category: job.category,
+        deadline: job.deadline,
+        description: job.description,
+        requirements: job.requirements,
+        benefits: job.benefits,
+    };
+}
+
+function JobFormModal({
+    isOpen,
+    job,
+    onClose,
+    onSave,
+}: JobFormModalProps) {
+    const [draft, setDraft] = useState<JobDraft>(() => getJobDraft(job));
+    const [requirementsText, setRequirementsText] = useState(
+        () => job?.requirements.join("\n") ?? "Thành thạo công nghệ và ngôn ngữ chuyên môn\nCó kinh nghiệm làm việc với Git và quy trình Agile\nKhả năng giải quyết vấn đề và giao tiếp tốt"
+    );
+    const [benefitsText, setBenefitsText] = useState(
+        () => job?.benefits.join("\n") ?? "Lương thưởng cạnh tranh và đánh giá định kỳ\nBảo hiểm sức khỏe mở rộng\nNgân sách phát triển chuyên môn và thiết bị làm việc"
+    );
+    const [error, setError] = useState("");
+
+    const updateDraft = (
+        event: ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >
+    ) => {
+        const { name, value } = event.target;
+        setError("");
+
+        setDraft((currentDraft) => ({
+            ...currentDraft,
+            [name]: value,
+        }));
+    };
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (!draft.title.trim()) {
+            setError("Vui lòng nhập tiêu đề tin tuyển dụng.");
+            return;
+        }
+
+        onSave({
+            ...draft,
+            requirements: requirementsText
+                .split("\n")
+                .map((item) => item.trim())
+                .filter(Boolean),
+            benefits: benefitsText
+                .split("\n")
+                .map((item) => item.trim())
+                .filter(Boolean),
+        });
+    };
+
+    return (
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            title={job ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới"}
+            footer={(
+                <div className={styles.formFooter}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                    >
+                        Hủy
+                    </Button>
+                    <Button
+                        type="submit"
+                        form="company-job-form"
+                    >
+                        {job ? "Lưu thay đổi" : "Đăng tin tuyển dụng"}
+                    </Button>
+                </div>
+            )}
+        >
+            <form
+                id="company-job-form"
+                className={styles.jobForm}
+                onSubmit={handleSubmit}
+            >
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "#f0fdf4",
+                    border: "1px solid #bbf7d0",
+                    borderRadius: "8px",
+                    padding: "10px 14px",
+                    fontSize: "13px",
+                    color: "#166534"
+                }}>
+                    <Sparkles size={16} color="#16a34a" />
+                    <span>
+                        Tin tuyển dụng sẽ được hệ thống SIRS tự động đối soát kỹ năng qua GitHub để gợi ý ứng viên phù hợp nhất.
+                    </span>
+                </div>
+
+                {error && (
+                    <div style={{ color: "#ef4444", fontSize: "13px", fontWeight: 600 }}>
+                        {error}
+                    </div>
+                )}
+
+                <Input
+                    label="Tiêu đề tin tuyển dụng *"
+                    name="title"
+                    value={draft.title}
+                    onChange={updateDraft}
+                    placeholder="Ví dụ: Backend Developer — Java"
+                    leftIcon={<BriefcaseBusiness size={17} />}
+                />
+
+                <div className={styles.formGrid}>
+                    <Input
+                        label="Vị trí / chuyên môn"
+                        name="category"
+                        value={draft.category}
+                        onChange={updateDraft}
+                        placeholder="Ví dụ: Backend, Frontend, DevOps..."
+                    />
+                    <Input
+                        label="Mức lương dự kiến"
+                        name="salary"
+                        value={draft.salary}
+                        onChange={updateDraft}
+                        placeholder="Ví dụ: 30–45 triệu"
+                        leftIcon={<CircleDollarSign size={17} />}
+                    />
+                    <Input
+                        label="Địa điểm làm việc"
+                        name="location"
+                        value={draft.location}
+                        onChange={updateDraft}
+                        placeholder="Hà Nội, TP.HCM, Đà Nẵng..."
+                        leftIcon={<MapPin size={17} />}
+                    />
+                    <Select
+                        label="Cấp bậc kinh nghiệm"
+                        name="level"
+                        value={draft.level}
+                        onChange={updateDraft}
+                        options={levelOptions}
+                    />
+                    <Select
+                        label="Hình thức làm việc"
+                        name="workType"
+                        value={draft.workType}
+                        onChange={updateDraft}
+                        options={workTypeOptions}
+                    />
+                </div>
+
+                <Input
+                    label="Hạn nộp hồ sơ"
+                    name="deadline"
+                    value={draft.deadline}
+                    onChange={updateDraft}
+                    placeholder="Ví dụ: 30/12/2026 hoặc YYYY-MM-DD"
+                    leftIcon={<CalendarDays size={17} />}
+                />
+
+                <Textarea
+                    label="Mô tả công việc"
+                    name="description"
+                    value={draft.description}
+                    onChange={updateDraft}
+                    placeholder="Mô tả chi tiết vai trò, trách nhiệm và sản phẩm của dự án..."
+                />
+
+                <div className={styles.formGrid}>
+                    <Textarea
+                        label="Yêu cầu kỹ năng (Mỗi yêu cầu một dòng) *"
+                        value={requirementsText}
+                        onChange={(event) => {
+                            setRequirementsText(event.target.value);
+                        }}
+                        placeholder="Ví dụ:&#10;Thành thạo Java và Spring Boot&#10;Hiểu biết về PostgreSQL và Docker&#10;Kinh nghiệm thiết kế RESTful API"
+                    />
+                    <Textarea
+                        label="Quyền lợi & Đãi ngộ (Mỗi quyền lợi một dòng)"
+                        value={benefitsText}
+                        onChange={(event) => {
+                            setBenefitsText(event.target.value);
+                        }}
+                        placeholder="Ví dụ:&#10;Lương tháng 13 và thưởng dự án&#10;Bảo hiểm sức khỏe cao cấp&#10;Cấp laptop Macbook / Thinkpad"
+                    />
+                </div>
+            </form>
+        </Modal>
+    );
+}
+
+export default JobFormModal;

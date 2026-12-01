@@ -11,7 +11,12 @@ interface TooltipProps {
     className?: string;
 }
 
-function Tooltip({ content, position = "top", children, className = "" }: TooltipProps) {
+function Tooltip({
+    content,
+    position = "top",
+    children,
+    className = "",
+}: TooltipProps) {
     const [visible, setVisible] = useState(false);
 
     return (

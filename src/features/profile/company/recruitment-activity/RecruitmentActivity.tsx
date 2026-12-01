@@ -1,5 +1,5 @@
 import { Activity } from "lucide-react";
-import panel from "../CompanyPanel.module.css";
+import CompanyPanel from "../company-panel/CompanyPanel";
 import styles from "./RecruitmentActivity.module.css";
 
 const events = [
@@ -22,10 +22,10 @@ const events = [
 
 function RecruitmentActivity() {
     return (
-        <section>
-            <div className={panel.heading}>
-                <h2><Activity size={20} /> Nhật ký hoạt động</h2>
-            </div>
+        <CompanyPanel
+            title="Nhật ký hoạt động"
+            icon={<Activity size={20} />}
+        >
             <ol className={styles.timeline}>
                 {events.map((event) => (
                     <li key={event.title}>
@@ -35,7 +35,7 @@ function RecruitmentActivity() {
                     </li>
                 ))}
             </ol>
-        </section>
+        </CompanyPanel>
     );
 }
 
