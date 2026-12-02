@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 export interface JobItem {
     jobId: string;
     title: string;
@@ -41,7 +40,8 @@ export interface JobSearchResult {
 export interface JobDetailResult {
     job: JobItem;
     isMockData?: boolean;
-=======
+}
+
 export interface JobPreview {
     id: string;
     title: string;
@@ -63,5 +63,4 @@ export interface JobPreview {
     requirements: string[];
     benefits: string[];
     status: "Đang mở" | "Đã đóng" | "Bản nháp";
->>>>>>> origin/master
 }

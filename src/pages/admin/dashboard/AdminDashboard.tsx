@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import MainLayout from "../../../layouts/templates/main-layout/MainLayout";
 import AdminDashboardView from "../../../features/admin/dashboard/AdminDashboard";
 import { ROUTES } from "../../../routers/routePaths";
 import { adminService } from "../../../services/adminService";
@@ -48,21 +47,19 @@ export default function AdminDashboard() {
     };
 
     return (
-        <MainLayout role="admin" userName="Quản trị viên" userRole="Admin">
-            <AdminDashboardView
-                startDate={startDate}
-                endDate={endDate}
-                granularity={granularity}
-                stats={stats}
-                isLoading={isLoading}
-                error={error}
-                onStartDateChange={handleStartDateChange}
-                onEndDateChange={handleEndDateChange}
-                onGranularityChange={setGranularity}
-                onRefresh={loadDashboard}
-                onNavigateCompanies={() => navigate(ROUTES.ADMIN.COMPANIES)}
-                onNavigateJobs={() => navigate(ROUTES.ADMIN.JOBS)}
-            />
-        </MainLayout>
+        <AdminDashboardView
+            startDate={startDate}
+            endDate={endDate}
+            granularity={granularity}
+            stats={stats}
+            isLoading={isLoading}
+            error={error}
+            onStartDateChange={handleStartDateChange}
+            onEndDateChange={handleEndDateChange}
+            onGranularityChange={setGranularity}
+            onRefresh={loadDashboard}
+            onNavigateCompanies={() => navigate(ROUTES.ADMIN.COMPANIES)}
+            onNavigateJobs={() => navigate(ROUTES.ADMIN.JOBS)}
+        />
     );
 }

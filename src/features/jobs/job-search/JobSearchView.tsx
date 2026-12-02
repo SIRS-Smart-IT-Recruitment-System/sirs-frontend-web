@@ -15,7 +15,7 @@ import {
     Search,
     ArrowRight,
 } from "lucide-react";
-import { Badge, Button, Input, Pagination, Select, Spinner } from "../../../components/common";
+import { Badge, Button, Dropdown, Input, Pagination, Spinner } from "../../../components/common";
 import { formatDateVi } from "../../admin/adminFormatters";
 import type { JobItem } from "../../../types/jobTypes";
 import styles from "./JobSearchView.module.css";
@@ -159,28 +159,28 @@ export default function JobSearchView({
                 </div>
 
                 <div className={styles.filterGrid}>
-                    <Select
+                    <Dropdown
                         label="Địa điểm"
                         value={location}
-                        onChange={(e) => onLocationChange(e.target.value || "ALL")}
+                        onValueChange={(value) => onLocationChange(value || "ALL")}
                         options={LOCATION_OPTIONS}
                     />
-                    <Select
+                    <Dropdown
                         label="Lĩnh vực"
                         value={category}
-                        onChange={(e) => onCategoryChange(e.target.value || "ALL")}
+                        onValueChange={(value) => onCategoryChange(value || "ALL")}
                         options={CATEGORY_OPTIONS}
                     />
-                    <Select
+                    <Dropdown
                         label="Hình thức làm việc"
                         value={jobType}
-                        onChange={(e) => onJobTypeChange(e.target.value || "ALL")}
+                        onValueChange={(value) => onJobTypeChange(value || "ALL")}
                         options={JOB_TYPE_OPTIONS}
                     />
-                    <Select
+                    <Dropdown
                         label="Cấp bậc / Kinh nghiệm"
                         value={experienceLevel}
-                        onChange={(e) => onExperienceChange(e.target.value || "ALL")}
+                        onValueChange={(value) => onExperienceChange(value || "ALL")}
                         options={EXPERIENCE_OPTIONS}
                     />
                 </div>

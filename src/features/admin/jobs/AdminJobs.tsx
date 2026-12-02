@@ -7,7 +7,7 @@
  *   – AdminJobsView         : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
 import { Eye, EyeOff, Trash2, RotateCcw, BriefcaseBusiness, Info, Search } from "lucide-react";
-import { Badge, Button, Input, Modal, Pagination, Select, Spinner, Textarea, Toast } from "../../../components/common";
+import { Badge, Button, Dropdown, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminJobItem, JobModerationStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
 import shared from "../adminShared.module.css";
@@ -308,10 +308,10 @@ export function AdminModerateJobModal({
                             : `Tin "${target.job.title}" sẽ bị gỡ bỏ vĩnh viễn do vi phạm tiêu chuẩn sàn.`}
                     </p>
 
-                    <Select
+                    <Dropdown
                         label="Nhóm lý do vi phạm *"
                         value={presetReason}
-                        onChange={(e) => onPresetChange(e.target.value)}
+                        onValueChange={onPresetChange}
                         options={VIOLATION_PRESETS}
                         placeholder="Chọn nhóm lý do"
                     />

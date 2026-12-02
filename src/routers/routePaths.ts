@@ -11,8 +11,6 @@ export const ROUTES = {
 
     CANDIDATE: {
         DASHBOARD: "/candidate/dashboard",
-        JOBS: "/candidate/jobs",
-        JOB_DETAIL: "/candidate/jobs/:id",
         PROFILE: "/candidate/profile",
         GIT_VERIFICATION: "/candidate/git-verification",
         JOBS: "/candidate/jobs",
@@ -41,6 +39,8 @@ export const ROUTES = {
 
 export function getDashboardPath(role: string | null | undefined) {
     switch (role?.toUpperCase()) {
+        case ROLE.ADMIN:
+            return ROUTES.ADMIN.DASHBOARD;
         case ROLE.CANDIDATE:
             return ROUTES.CANDIDATE.DASHBOARD;
         case ROLE.RECRUITER:

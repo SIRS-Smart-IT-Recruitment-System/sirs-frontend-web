@@ -32,5 +32,9 @@ export const HEADER_CONFIG: Record<SidebarRole, HeaderConfig> = {
     admin: {
         defaultUserName: "Quản trị viên",
         userRole: "Admin",
+        profile: {
+            path: ROUTES.ADMIN.DASHBOARD,
+            title: "Tổng quan quản trị",
+        },
     },
 };

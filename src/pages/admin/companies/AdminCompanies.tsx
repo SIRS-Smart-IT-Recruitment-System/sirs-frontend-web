@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-import MainLayout from "../../../layouts/templates/main-layout/MainLayout";
 import AdminCompaniesView, { type CompanyFilterStatus } from "../../../features/admin/companies/AdminCompanies";
 import { adminService } from "../../../services/adminService";
 import type { AdminCompanyItem } from "../../../types/adminTypes";
@@ -87,33 +86,31 @@ export default function AdminCompanies() {
     };
 
     return (
-        <MainLayout role="admin" userName="Quản trị viên" userRole="Admin">
-            <AdminCompaniesView
-                companies={companies}
-                statusFilter={statusFilter}
-                keyword={keyword}
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                isMockData={isMockData}
-                isLoading={isLoading}
-                isSubmitting={isSubmitting}
-                selectedCompany={selectedCompany}
-                rejectTarget={rejectTarget}
-                rejectionReason={rejectionReason}
-                reasonError={reasonError}
-                toast={toast}
-                onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
-                onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
-                onPageChange={setPage}
-                onSelectCompany={setSelectedCompany}
-                onApprove={handleApprove}
-                onOpenReject={openRejectModal}
-                onCloseReject={() => setRejectTarget(null)}
-                onConfirmReject={handleConfirmReject}
-                onReasonChange={(value) => { setRejectionReason(value); setReasonError(""); }}
-                onCloseToast={() => setToast(null)}
-            />
-        </MainLayout>
+        <AdminCompaniesView
+            companies={companies}
+            statusFilter={statusFilter}
+            keyword={keyword}
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            isMockData={isMockData}
+            isLoading={isLoading}
+            isSubmitting={isSubmitting}
+            selectedCompany={selectedCompany}
+            rejectTarget={rejectTarget}
+            rejectionReason={rejectionReason}
+            reasonError={reasonError}
+            toast={toast}
+            onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
+            onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
+            onPageChange={setPage}
+            onSelectCompany={setSelectedCompany}
+            onApprove={handleApprove}
+            onOpenReject={openRejectModal}
+            onCloseReject={() => setRejectTarget(null)}
+            onConfirmReject={handleConfirmReject}
+            onReasonChange={(value) => { setRejectionReason(value); setReasonError(""); }}
+            onCloseToast={() => setToast(null)}
+        />
     );
 }

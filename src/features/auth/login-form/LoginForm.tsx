@@ -81,32 +81,7 @@ const LoginForm = ({
                 localStorage.removeItem("rememberedEmail");
             }
 
-<<<<<<< HEAD
-            // Lưu token đăng nhập vào localStorage
-            if (result?.accessToken) {
-                localStorage.setItem("accessToken", result.accessToken);
-            }
-            if (result?.role) {
-                localStorage.setItem("role", result.role);
-            }
-
-            // Chuyển kết quả đăng nhập về auth-page hoặc tự chuyển hướng
-            if (onLoginSuccess) {
-                onLoginSuccess(result);
-            } else {
-                const userRole = (result?.role || "").toUpperCase();
-                if (userRole === ROLE.ADMIN) {
-                    navigate(ROUTES.ADMIN.DASHBOARD);
-                } else if (userRole === ROLE.RECRUITER) {
-                    navigate(ROUTES.RECRUITER.PROFILE);
-                } else {
-                    navigate(ROUTES.CANDIDATE.PROFILE);
-                }
-            }
-
-=======
             onLoginSuccess(result);
->>>>>>> origin/master
         } catch (error) {
             console.error("Login failed:", error);
 

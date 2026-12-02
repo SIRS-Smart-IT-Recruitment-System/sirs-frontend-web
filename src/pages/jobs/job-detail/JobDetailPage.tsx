@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import MainLayout from "../../../layouts/templates/main-layout/MainLayout";
 import { Toast } from "../../../components/common";
 import JobDetailView from "../../../features/jobs/job-detail/JobDetailView";
 import { ROUTES } from "../../../routers/routePaths";
@@ -43,7 +42,7 @@ export default function JobDetailPage() {
     }, [loadJobDetail]);
 
     return (
-        <MainLayout role="candidate" userRole="Ứng viên">
+        <>
             {toast && (
                 <Toast
                     message={toast.message}
@@ -65,6 +64,6 @@ export default function JobDetailPage() {
                     })
                 }
             />
-        </MainLayout>
+        </>
     );
 }

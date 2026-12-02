@@ -1,19 +1,18 @@
-<<<<<<< HEAD
-export type SidebarRole = "candidate" | "company" | "admin";
-=======
 import {
     BriefcaseBusiness,
+    Building2,
     CalendarDays,
     GitBranch,
     LayoutDashboard,
+    ShieldAlert,
+    UserCog,
     Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { ROUTES } from "../routers/routePaths";
 
-export type SidebarRole = "candidate" | "company";
->>>>>>> origin/master
+export type SidebarRole = "candidate" | "company" | "admin";
 
 export interface NavigationItem {
     label: string;
@@ -67,31 +66,27 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: Users,
         },
     ],
-<<<<<<< HEAD
 
     admin: [
         {
             label: "Tổng quan",
-            path: "/admin/dashboard",
-            icon: "▦",
+            path: ROUTES.ADMIN.DASHBOARD,
+            icon: LayoutDashboard,
         },
         {
             label: "Duyệt Doanh nghiệp",
-            path: "/admin/companies",
-            icon: "▣",
+            path: ROUTES.ADMIN.COMPANIES,
+            icon: Building2,
         },
         {
             label: "Quản lý Người dùng",
-            path: "/admin/users",
-            icon: "♙",
+            path: ROUTES.ADMIN.USERS,
+            icon: UserCog,
         },
         {
             label: "Kiểm duyệt Tin",
-            path: "/admin/jobs",
-            icon: "⚑",
+            path: ROUTES.ADMIN.JOBS,
+            icon: ShieldAlert,
         },
     ],
 };
-=======
-};
->>>>>>> origin/master

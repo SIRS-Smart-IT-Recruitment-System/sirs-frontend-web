@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-import MainLayout from "../../../layouts/templates/main-layout/MainLayout";
 import AdminJobsView, { type JobFilterStatus } from "../../../features/admin/jobs/AdminJobs";
 import { adminService } from "../../../services/adminService";
 import type { AdminJobItem } from "../../../types/adminTypes";
@@ -97,35 +96,33 @@ export default function AdminJobs() {
     };
 
     return (
-        <MainLayout role="admin" userName="Quản trị viên" userRole="Admin">
-            <AdminJobsView
-                jobs={jobs}
-                statusFilter={statusFilter}
-                keyword={keyword}
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                isMockData={isMockData}
-                isLoading={isLoading}
-                isSubmitting={isSubmitting}
-                detailJob={detailJob}
-                moderateTarget={moderateTarget}
-                presetReason={presetReason}
-                customReason={customReason}
-                reasonError={reasonError}
-                toast={toast}
-                onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
-                onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
-                onPageChange={setPage}
-                onSelectJob={setDetailJob}
-                onOpenModerate={openModerateModal}
-                onCloseModerate={() => setModerateTarget(null)}
-                onConfirmModerate={handleConfirmModerate}
-                onRestoreJob={handleRestoreJob}
-                onPresetReasonChange={(value) => { setPresetReason(value); setReasonError(""); }}
-                onCustomReasonChange={(value) => { setCustomReason(value); setReasonError(""); }}
-                onCloseToast={() => setToast(null)}
-            />
-        </MainLayout>
+        <AdminJobsView
+            jobs={jobs}
+            statusFilter={statusFilter}
+            keyword={keyword}
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            isMockData={isMockData}
+            isLoading={isLoading}
+            isSubmitting={isSubmitting}
+            detailJob={detailJob}
+            moderateTarget={moderateTarget}
+            presetReason={presetReason}
+            customReason={customReason}
+            reasonError={reasonError}
+            toast={toast}
+            onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
+            onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
+            onPageChange={setPage}
+            onSelectJob={setDetailJob}
+            onOpenModerate={openModerateModal}
+            onCloseModerate={() => setModerateTarget(null)}
+            onConfirmModerate={handleConfirmModerate}
+            onRestoreJob={handleRestoreJob}
+            onPresetReasonChange={(value) => { setPresetReason(value); setReasonError(""); }}
+            onCustomReasonChange={(value) => { setCustomReason(value); setReasonError(""); }}
+            onCloseToast={() => setToast(null)}
+        />
     );
 }

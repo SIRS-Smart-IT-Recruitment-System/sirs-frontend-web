@@ -5,21 +5,15 @@ import SocialLoginCallback from "../features/auth/social-login/SocialLoginCallba
 import CompanyProfile from "../pages/profile-pages/company-profile/CompanyProfile.tsx";
 import CandidateProfile from "../pages/profile-pages/candidate-profile/CandidateProfile.tsx";
 import GitVerificationPage from "../pages/git-page/GitVerificationPage.tsx";
-<<<<<<< HEAD
 import AdminDashboard from "../pages/admin/dashboard/AdminDashboard.tsx";
 import AdminCompanies from "../pages/admin/companies/AdminCompanies.tsx";
 import AdminUsers from "../pages/admin/users/AdminUsers.tsx";
 import AdminJobs from "../pages/admin/jobs/AdminJobs.tsx";
-import JobSearchPage from "../pages/jobs/job-search/JobSearchPage.tsx";
-import JobDetailPage from "../pages/jobs/job-detail/JobDetailPage.tsx";
-import { ROLE } from "../constants/role.ts";
-=======
 import MainLayout from "../layouts/templates/main-layout/MainLayout";
 import PublicLayout from "../layouts/templates/public-layout/PublicLayout";
 import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
 import CandidateDashboardPage from "../pages/candidate/dashboard/CandidateDashboardPage";
 import CandidateInterviewsPage from "../pages/candidate/interviews/CandidateInterviewsPage";
->>>>>>> origin/master
 import ProtectedRoute from "./ProtectedRoute.tsx";
 import JobSearchPage from "../pages/candidate/jobs/JobSearchPage";
 import JobDetailPage from "../pages/candidate/jobs/JobDetailPage";
@@ -66,36 +60,7 @@ function AppRoutes() {
                 element={<AuthPage key="register" mode="register" />}
             />
 
-<<<<<<< HEAD
-            <Route
-                path={ROUTES.CANDIDATE.JOBS}
-                element={
-                    <ProtectedRoute>
-                        <JobSearchPage />
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path={ROUTES.CANDIDATE.JOB_DETAIL}
-                element={
-                    <ProtectedRoute>
-                        <JobDetailPage />
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path={ROUTES.CANDIDATE.PROFILE}
-                element={
-                    <ProtectedRoute>
-                        <CandidateProfile />
-                    </ProtectedRoute>
-                }
-            />
-=======
             <Route path={ROUTES.AUTH_OAUTH_CALLBACK} element={<SocialLoginCallback />} />
->>>>>>> origin/master
 
             <Route
                 element={
@@ -167,40 +132,29 @@ function AppRoutes() {
             </Route>
 
             <Route
-                path={ROUTES.ADMIN.DASHBOARD}
                 element={
-                    <ProtectedRoute allowedRoles={[ROLE.ADMIN]}>
-                        <AdminDashboard />
+                    <ProtectedRoute role="admin">
+                        <MainLayout role="admin" />
                     </ProtectedRoute>
                 }
-            />
-
-            <Route
-                path={ROUTES.ADMIN.COMPANIES}
-                element={
-                    <ProtectedRoute allowedRoles={[ROLE.ADMIN]}>
-                        <AdminCompanies />
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path={ROUTES.ADMIN.USERS}
-                element={
-                    <ProtectedRoute allowedRoles={[ROLE.ADMIN]}>
-                        <AdminUsers />
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path={ROUTES.ADMIN.JOBS}
-                element={
-                    <ProtectedRoute allowedRoles={[ROLE.ADMIN]}>
-                        <AdminJobs />
-                    </ProtectedRoute>
-                }
-            />
+            >
+                <Route
+                    path={ROUTES.ADMIN.DASHBOARD}
+                    element={<AdminDashboard />}
+                />
+                <Route
+                    path={ROUTES.ADMIN.COMPANIES}
+                    element={<AdminCompanies />}
+                />
+                <Route
+                    path={ROUTES.ADMIN.USERS}
+                    element={<AdminUsers />}
+                />
+                <Route
+                    path={ROUTES.ADMIN.JOBS}
+                    element={<AdminJobs />}
+                />
+            </Route>
 
             <Route
                 path={ROUTES.NOT_FOUND}
