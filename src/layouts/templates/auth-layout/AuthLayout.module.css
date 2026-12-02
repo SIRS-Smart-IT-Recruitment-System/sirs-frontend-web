@@ -1,3 +1,81 @@
+<<<<<<< HEAD
+/* =============================================
+   AUTH LAYOUT — SIRS Apple-style split design
+   Synced 1:1 with login.html
+   ============================================= */
+
+/* ---- Keyframes ---- */
+@keyframes floatSlow {
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(0.5deg);
+    }
+
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+}
+
+@keyframes floatDelayed {
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(12px) rotate(-0.5deg);
+    }
+
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+}
+
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.55;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes ping {
+
+    75%,
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .profileCard,
+    .aiScorePill,
+    .glowOrb,
+    .pingInner,
+    .heroBadgeDot {
+        animation: none !important;
+    }
+}
+
+/* ---- Root container ---- */
+=======
+>>>>>>> origin/master
 .authContainer {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -9,9 +87,247 @@
 
 .leftPanel {
     position: relative;
+<<<<<<< HEAD
+    width: 60%;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a192f 0%, #0f2757 50%, #1556ad 100%);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    padding: 64px;
+    /* lg:p-16 */
+    color: #ffffff;
+}
+
+/* Dot-grid ambient */
+.ambientGrid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+/* Glow orbs */
+.glowOrb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pulseGlow 9s ease-in-out infinite;
+}
+
+.glowOrbTop {
+    top: -128px;
+    left: -128px;
+    width: 384px;
+    height: 384px;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.25) 0%, transparent 70%);
+    filter: blur(64px);
+}
+
+.glowOrbBottom {
+    bottom: 0;
+    right: 0;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.20) 0%, transparent 70%);
+    filter: blur(64px);
+    animation-delay: -3s;
+}
+
+/* ---- Hero top section ---- */
+.heroTop {
+    position: relative;
+    z-index: 10;
+}
+
+.heroBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: #bae6fd;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.heroBadgeDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: #34d399;
+    /* bg-emerald-400 */
+    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    flex-shrink: 0;
+}
+
+.heroTitle {
+    font-size: clamp(32px, 3.2vw, 48px);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #ffffff;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+
+.heroTitleGradient {
+    background: linear-gradient(to right, #bae6fd, #dbeafe, #ffffff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.heroDesc {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.625;
+    color: rgba(226, 232, 240, 0.9);
+    max-width: 576px;
+    font-weight: 400;
+}
+
+/* ---- Floating cards composition ---- */
+.cardsComposition {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 72px 48px;
+    flex: 1;
+}
+
+/* Decorative glow rings */
+.glowRing {
+    position: absolute;
+    width: 288px;
+    height: 288px;
+    border-radius: 50%;
+    border: 1px solid rgba(125, 211, 252, 0.2);
+    transform: scale(1.25);
+    pointer-events: none;
+}
+
+.glowRingOuter {
+    position: absolute;
+    width: 384px;
+    height: 384px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+    pointer-events: none;
+}
+
+/* Card Group — bọc card chính + 2 thẻ nổi ở khoảng cách xa, thoáng đãng */
+.cardGroup {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    justify-content: center;
+}
+
+/* Floating top badge: 50,000+ Verified (khoảng cách xa thoáng đãng ở góc trên-phải) */
+.floatingBadgeTop {
+    position: absolute;
+    top: -46px;
+    right: -28px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    animation: floatDelayed 9s ease-in-out infinite;
+}
+
+.pingWrapper {
+    position: relative;
+    display: inline-flex;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+}
+
+.pingInner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #38bdf8;
+    opacity: 0.75;
+    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.pingDot {
+    position: relative;
+    display: inline-flex;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+
+/* Main candidate profile card (Hero Main Card) */
+.profileCard {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    /* rounded-2xl */
+    padding: 22px 22px 28px 22px;
+    /* chừa thêm padding-bottom để chân card luôn thoáng */
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    transform: rotate(-1deg);
+    transition: transform 0.5s ease;
+    animation: floatSlow 7s ease-in-out infinite;
+}
+
+.profileCard:hover {
+    transform: rotate(0deg);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.cardLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+=======
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+>>>>>>> origin/master
     min-width: 0;
     min-height: 0;
     padding: clamp(20px, 5dvh, 64px) clamp(24px, 4vw, 64px);
@@ -21,6 +337,13 @@
 }
 
 .rightPanel {
+<<<<<<< HEAD
+    position: relative;
+    width: 40%;
+    min-height: 100vh;
+    background-color: #ffffff;
+=======
+>>>>>>> origin/master
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -94,6 +417,23 @@
     justify-content: center;
 }
 
+<<<<<<< HEAD
+/* ============================================================
+   RESPONSIVE LAYOUT
+   ============================================================ */
+@media screen and (max-width: 1280px) {
+    .floatingBadgeTop {
+        top: -36px;
+        right: -16px;
+    }
+
+    .aiScorePill {
+        bottom: -36px;
+        left: -20px;
+    }
+}
+=======
+>>>>>>> origin/master
 
 @media (max-width: 900px) {
     .authContainer {
@@ -105,9 +445,25 @@
     }
 }
 
+<<<<<<< HEAD
+@media screen and (max-width: 640px) {
+    .leftPanel {
+        padding: 32px 20px;
+    }
+
+    .floatingBadgeTop,
+    .aiScorePill {
+        display: none;
+        /* hidden sm:flex theo login.html */
+    }
+
+    .profileCard {
+        transform: none;
+=======
 @media (max-height: 720px) {
     .logoWrapper {
         margin-bottom: 8px;
+>>>>>>> origin/master
     }
 
     .centerArea {

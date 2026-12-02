@@ -11,6 +11,8 @@ export const ROUTES = {
 
     CANDIDATE: {
         DASHBOARD: "/candidate/dashboard",
+        JOBS: "/candidate/jobs",
+        JOB_DETAIL: "/candidate/jobs/:id",
         PROFILE: "/candidate/profile",
         GIT_VERIFICATION: "/candidate/git-verification",
         JOBS: "/candidate/jobs",
@@ -25,6 +27,13 @@ export const ROUTES = {
         JOB_CREATE: "/company/jobs/create",
         INTERVIEWS: "/company/interviews",
         CANDIDATES: "/company/candidates",
+    },
+
+    ADMIN: {
+        DASHBOARD: "/admin/dashboard",
+        COMPANIES: "/admin/companies",
+        USERS: "/admin/users",
+        JOBS: "/admin/jobs",
     },
 
     NOT_FOUND: "*",
