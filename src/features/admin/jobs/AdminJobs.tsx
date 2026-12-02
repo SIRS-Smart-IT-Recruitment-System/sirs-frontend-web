@@ -16,18 +16,18 @@ import styles from "./AdminJobs.module.css";
 export type JobFilterStatus = "ALL" | "REPORTED" | JobModerationStatus;
 
 const STATUS_TABS: { label: string; value: JobFilterStatus }[] = [
-    { label: "Tất cả",        value: "ALL"      },
-    { label: "Bị báo cáo",    value: "REPORTED" },
-    { label: "Đang hiển thị", value: "ACTIVE"   },
-    { label: "Đã ẩn",         value: "HIDDEN"   },
-    { label: "Đã gỡ bỏ",      value: "REMOVED"  },
+    { label: "Tất cả", value: "ALL" },
+    { label: "Bị báo cáo", value: "REPORTED" },
+    { label: "Đang hiển thị", value: "ACTIVE" },
+    { label: "Đã ẩn", value: "HIDDEN" },
+    { label: "Đã gỡ bỏ", value: "REMOVED" },
 ];
 
 function getJobBadge(status: JobModerationStatus) {
     const map: Record<JobModerationStatus, { label: string; variant: "success" | "warning" | "danger" }> = {
-        ACTIVE:  { label: "Đang hiển thị", variant: "success" },
-        HIDDEN:  { label: "Đã ẩn",         variant: "warning" },
-        REMOVED: { label: "Đã gỡ bỏ",      variant: "danger"  },
+        ACTIVE: { label: "Đang hiển thị", variant: "success" },
+        HIDDEN: { label: "Đã ẩn", variant: "warning" },
+        REMOVED: { label: "Đã gỡ bỏ", variant: "danger" },
     };
     return map[status];
 }
@@ -264,10 +264,10 @@ export function AdminJobDetailModal({ job, isSubmitting, onClose, onOpenModerate
 
 /* ─────────────────────────── AdminModerateJobModal ─────────────────────────── */
 const VIOLATION_PRESETS = [
-    { label: "Tin spam / đăng trùng lặp nhiều lần",       value: "Spam / đăng trùng lặp nhiều lần" },
-    { label: "Dấu hiệu lừa đảo / thu phí ứng viên",       value: "Dấu hiệu lừa đảo hoặc yêu cầu đóng phí trái phép" },
+    { label: "Tin spam / đăng trùng lặp nhiều lần", value: "Spam / đăng trùng lặp nhiều lần" },
+    { label: "Dấu hiệu lừa đảo / thu phí ứng viên", value: "Dấu hiệu lừa đảo hoặc yêu cầu đóng phí trái phép" },
     { label: "Nội dung sai sự thật / vi phạm tiêu chuẩn", value: "Nội dung sai sự thật hoặc vi phạm tiêu chuẩn cộng đồng" },
-    { label: "Lý do khác",                                 value: "OTHER" },
+    { label: "Lý do khác", value: "OTHER" },
 ];
 
 interface AdminModerateJobModalProps {
