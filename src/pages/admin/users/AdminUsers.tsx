@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-import MainLayout from "../../../layouts/templates/main-layout/MainLayout";
 import AdminUsersView from "../../../features/admin/users/AdminUsers";
 import { adminService } from "../../../services/adminService";
 import type { AdminManagedRole, AdminUserItem, UserAccountStatus } from "../../../types/adminTypes";
@@ -76,34 +75,32 @@ export default function AdminUsers() {
     };
 
     return (
-        <MainLayout role="admin" userName="Quản trị viên" userRole="Admin">
-            <AdminUsersView
-                users={users}
-                roleFilter={roleFilter}
-                statusFilter={statusFilter}
-                keyword={keyword}
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                isMockData={isMockData}
-                isLoading={isLoading}
-                isSubmitting={isSubmitting}
-                detailUser={detailUser}
-                actionTarget={actionTarget}
-                lockReason={lockReason}
-                reasonError={reasonError}
-                toast={toast}
-                onRoleFilterChange={(role) => { setRoleFilter(role); setPage(1); }}
-                onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
-                onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
-                onPageChange={setPage}
-                onSelectUser={setDetailUser}
-                onOpenAction={openActionModal}
-                onCloseAction={() => setActionTarget(null)}
-                onConfirmAction={handleConfirmAction}
-                onLockReasonChange={(value) => { setLockReason(value); setReasonError(""); }}
-                onCloseToast={() => setToast(null)}
-            />
-        </MainLayout>
+        <AdminUsersView
+            users={users}
+            roleFilter={roleFilter}
+            statusFilter={statusFilter}
+            keyword={keyword}
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            isMockData={isMockData}
+            isLoading={isLoading}
+            isSubmitting={isSubmitting}
+            detailUser={detailUser}
+            actionTarget={actionTarget}
+            lockReason={lockReason}
+            reasonError={reasonError}
+            toast={toast}
+            onRoleFilterChange={(role) => { setRoleFilter(role); setPage(1); }}
+            onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
+            onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
+            onPageChange={setPage}
+            onSelectUser={setDetailUser}
+            onOpenAction={openActionModal}
+            onCloseAction={() => setActionTarget(null)}
+            onConfirmAction={handleConfirmAction}
+            onLockReasonChange={(value) => { setLockReason(value); setReasonError(""); }}
+            onCloseToast={() => setToast(null)}
+        />
     );
 }

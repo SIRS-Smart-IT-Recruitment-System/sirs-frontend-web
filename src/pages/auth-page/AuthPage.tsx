@@ -70,22 +70,9 @@ function AuthPage({ mode }: AuthPageProps) {
         : undefined;
 
     // Xử lý sau khi đăng nhập thành công: chuyển hướng theo vai trò
-<<<<<<< HEAD
-    const handleLoginSuccess = (loginResult: any) => {
-        const userRole = (loginResult?.role || localStorage.getItem("role") || "").toUpperCase();
-
-        if (userRole === ROLE.ADMIN) {
-            navigate(ROUTES.ADMIN.DASHBOARD);
-        } else if (userRole === ROLE.RECRUITER) {
-            navigate(ROUTES.RECRUITER.PROFILE);
-        } else {
-            navigate(ROUTES.CANDIDATE.PROFILE);
-        }
-=======
     const handleLoginSuccess = (loginResult: AuthResponse) => {
         const dashboard = getDashboardPath(loginResult.role);
         navigate(dashboard ?? ROUTES.HOME, { replace: true });
->>>>>>> origin/master
     };
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate

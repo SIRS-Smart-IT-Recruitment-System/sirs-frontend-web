@@ -7,7 +7,7 @@
  *   – AdminUsersView       : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
 import { Eye, Lock, Unlock, Users, Info, Search } from "lucide-react";
-import { Avatar, Badge, Button, Input, Modal, Pagination, Select, Spinner, Textarea, Toast } from "../../../components/common";
+import { Avatar, Badge, Button, Dropdown, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminManagedRole, AdminUserItem, UserAccountStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
 import shared from "../adminShared.module.css";
@@ -375,19 +375,19 @@ export default function AdminUsersView({
                             />
                         </div>
                         <div className={shared.selectCol}>
-                            <Select
+                            <Dropdown
                                 label="Vai trò"
                                 value={roleFilter}
-                                onChange={(e) => onRoleFilterChange((e.target.value || "ALL") as AdminManagedRole | "ALL")}
+                                onValueChange={(value) => onRoleFilterChange((value || "ALL") as AdminManagedRole | "ALL")}
                                 options={ROLE_OPTIONS}
                                 placeholder="Chọn vai trò"
                             />
                         </div>
                         <div className={shared.selectCol}>
-                            <Select
+                            <Dropdown
                                 label="Trạng thái"
                                 value={statusFilter}
-                                onChange={(e) => onStatusFilterChange((e.target.value || "ALL") as UserAccountStatus | "ALL")}
+                                onValueChange={(value) => onStatusFilterChange((value || "ALL") as UserAccountStatus | "ALL")}
                                 options={STATUS_OPTIONS}
                                 placeholder="Chọn trạng thái"
                             />

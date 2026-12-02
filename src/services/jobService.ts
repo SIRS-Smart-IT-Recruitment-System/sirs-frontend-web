@@ -1,8 +1,10 @@
 import api from "./api";
-<<<<<<< HEAD
+import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS } from "../constants/jobPreviewData";
+import type { JobDraft } from "../features/jobs/company/job-form-modal/JobFormModal";
 import type {
     JobDetailResult,
     JobItem,
+    JobPreview,
     JobSearchParams,
     JobSearchResult,
 } from "../types/jobTypes";
@@ -214,10 +216,8 @@ function filterMockJobs(params: JobSearchParams): JobSearchResult {
         pageSize,
         totalPages,
         isMockData: true,
-=======
-import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS } from "../constants/jobPreviewData";
-import type { JobDraft } from "../features/jobs/company/job-form-modal/JobFormModal";
-import type { JobPreview } from "../types/jobTypes";
+    };
+}
 
 export interface CompanyJobItem {
     id: string;
@@ -303,12 +303,10 @@ function parseSalaryNumbers(salaryStr: string): { min: number; max: number } {
     return {
         min: parseInt(matches[0], 10),
         max: parseInt(matches[1], 10),
->>>>>>> origin/master
     };
 }
 
 export const jobService = {
-<<<<<<< HEAD
     async getJobs(params: JobSearchParams = {}): Promise<JobSearchResult> {
         const cleanParams: Record<string, string | number> = {
             page: params.page ?? 1,
@@ -385,7 +383,8 @@ export const jobService = {
                 isMockData: true,
             };
         }
-=======
+    },
+
     getStoredJobs(): JobPreview[] {
         const saved = sessionStorage.getItem("sirs.company.jobs.raw.v1");
         if (saved) {
@@ -621,6 +620,5 @@ export const jobService = {
         const currentJobs = this.getStoredJobs();
         const updated = currentJobs.filter((j) => j.id !== id);
         this.saveStoredJobs(updated);
->>>>>>> origin/master
     },
 };
