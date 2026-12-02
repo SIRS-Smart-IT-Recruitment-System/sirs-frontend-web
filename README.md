@@ -30,3 +30,15 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## OAuth đăng nhập SIRS
+
+Khi chạy Vite hoặc build trên Vercel, cấu hình `VITE_AUTH_OIDC_ISSUER` bằng URL issuer
+của realm xác thực SIRS và `VITE_AUTH_OIDC_CLIENT_ID` bằng client ID công khai của
+ứng dụng web. Với Docker, truyền hai giá trị này dưới dạng build arguments.
+
+Client OIDC cần hỗ trợ Authorization Code với PKCE S256. Trong Keycloak, cấu hình
+hai nhà cung cấp với alias `google` và `facebook`, rồi đăng ký redirect URI chính xác
+`<địa chỉ frontend>/auth/oauth/callback` và Web Origin tương ứng cho từng môi trường.
+Sau khi lấy access token, frontend gọi `POST /api/v1/auth/oauth/callback` qua
+`VITE_API_BASE_URL` để nhận tài khoản và vai trò SIRS.

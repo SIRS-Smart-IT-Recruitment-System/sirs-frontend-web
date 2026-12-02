@@ -1,0 +1,77 @@
+.scorecardHeroCard {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-xl);
+    padding: 32px 36px;
+    color: #FFFFFF;
+    display: grid;
+    grid-template-columns: 180px 1fr 220px;
+    gap: 28px;
+    align-items: center;
+    box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.4);
+}
+
+@media (max-width: 992px) {
+    .scorecardHeroCard {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
+
+.gaugeCircleWrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto;
+}
+
+.gaugeCenterText {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.gaugeScoreVal {
+    font-size: 38px;
+    font-weight: var(--font-weight-bold);
+    color: #FFFFFF;
+    line-height: 1;
+}
+
+.gaugeScoreMax {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+}
+
+.scorecardTitle {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: var(--font-size-heading-2);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-heading);
+    line-height: var(--line-height-heading);
+}
+
+.scorecardDescription {
+    color: #94a3b8;
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-body);
+}
+
+.statusBadge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border: 1px solid #10b981;
+    border-radius: var(--radius-full);
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-bold);
+}

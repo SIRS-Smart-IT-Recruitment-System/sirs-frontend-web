@@ -22,6 +22,7 @@ function Pagination({ currentPage, totalPages, onPageChange, className = "" }: P
     return (
         <nav className={`pagination ${className}`} aria-label="Phân trang">
             <button
+                type="button"
                 className="pagination-btn"
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage <= 1}
@@ -35,6 +36,7 @@ function Pagination({ currentPage, totalPages, onPageChange, className = "" }: P
                     <span key={`ellipsis-${index}`} className="pagination-ellipsis">…</span>
                 ) : (
                     <button
+                        type="button"
                         key={page}
                         className={`pagination-btn ${currentPage === page ? "active" : ""}`}
                         onClick={() => onPageChange(page as number)}
@@ -46,6 +48,7 @@ function Pagination({ currentPage, totalPages, onPageChange, className = "" }: P
             )}
 
             <button
+                type="button"
                 className="pagination-btn"
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage >= totalPages}

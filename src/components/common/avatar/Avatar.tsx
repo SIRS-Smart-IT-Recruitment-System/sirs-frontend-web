@@ -21,14 +21,24 @@ function getInitials(name: string): string {
         .join("");
 }
 
-function Avatar({ src, alt, name, initials: customInitials, size = "md", className = "" }: AvatarProps) {
+function Avatar({
+    src,
+    alt,
+    name,
+    initials: customInitials,
+    size = "md",
+    className = "",
+}: AvatarProps) {
     const [imgError, setImgError] = useState(false);
 
     const showImage = src && !imgError;
     const initials = customInitials ?? (name ? getInitials(name) : "?");
 
     return (
-        <div className={`avatar avatar-${size} ${className}`} aria-label={alt ?? name}>
+        <div
+            className={`avatar avatar-${size} ${className}`}
+            aria-label={alt ?? name}
+        >
             {showImage ? (
                 <img
                     src={src}

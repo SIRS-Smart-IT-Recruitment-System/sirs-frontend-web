@@ -1,0 +1,31 @@
+.loading {
+    display: grid;
+    gap: 16px;
+}
+
+.skeletonCards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.skeletonCards i,
+.skeletonList {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: white;
+    padding: 20px;
+}
+.skeletonCards i {
+    height: 110px;
+    background: linear-gradient(120deg, white, #eff4fa);
+}
+.skeletonList {
+    display: grid;
+    gap: 20px;
+}
+.skeletonList i {
+    width: 75%;
+    height: 16px;
+    background: #eef2f7;
+    border-radius: 4px;
+}

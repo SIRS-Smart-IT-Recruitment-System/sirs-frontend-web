@@ -1,0 +1,230 @@
+.stack small {
+    display: block;
+    color: #536886;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .055em;
+    line-height: 1.25;
+}
+
+.primary {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 17px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--color-primary);
+    color: white;
+    text-align: center;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary:hover {
+    background: var(--color-primary-hover);
+    color: white;
+}
+
+.card {
+    border: 1px solid #edeef6;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px #22305a07;
+}
+
+.initials {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    color: #1554d6;
+    background: #e8edff;
+}
+
+.cardTop,
+.cardBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.card {
+    position: relative;
+    padding: 19px 22px;
+    overflow: hidden;
+}
+
+.card::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: #2b64ec;
+    content: "";
+}
+
+.cardTop {
+    align-items: flex-start;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tags span {
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #edf0ff;
+    color: #405581;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tags span:first-child {
+    background: #dce8ff;
+    color: #174cbd;
+}
+
+.salary {
+    text-align: right;
+}
+
+.salary strong {
+    color: var(--color-primary);
+    font-size: clamp(1.22rem, 2vw, 1.6rem);
+    line-height: 1.05;
+}
+
+.salary small {
+    display: block;
+    margin-top: 3px;
+    color: #526683;
+    font-size: .67rem;
+    letter-spacing: .06em;
+}
+
+.jobIdentity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block: 12px;
+}
+
+.jobIdentity h3 {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+}
+
+.jobIdentity h3 a:hover {
+    color: var(--color-primary);
+}
+
+.initials {
+    width: 52px;
+    height: 52px;
+    background: #edf3ff;
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.meta {
+    display: flex;
+    gap: 5px 12px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    color: #445570;
+    font-size: .83rem;
+}
+
+.meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.meta svg {
+    flex: none;
+}
+
+.stack {
+    padding: 11px;
+    border-radius: 11px;
+    background: #f0f2fd;
+}
+
+.stack ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 7px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stack li {
+    padding: 3px 7px;
+    border-radius: 6px;
+    color: #273955;
+    background: #fff;
+    font-size: .8rem;
+}
+
+.cardBottom {
+    margin-top: 14px;
+}
+
+.cardBottom p {
+    flex: 1 1 220px;
+    color: #087358;
+    font-size: .83rem;
+}
+
+.cardBottom > div {
+    display: flex;
+    gap: 7px;
+    margin-left: auto;
+}
+
+.bookmark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    border: 0;
+    border-radius: 9px;
+    background: #eff1fd;
+    color: #445570;
+    cursor: pointer;
+}
+
+.bookmark[aria-pressed="true"] {
+    color: var(--color-primary);
+}
+
+.bookmark[aria-pressed="true"] svg {
+    fill: #b9cbff;
+}
+
+@media (max-width: 680px) {
+    .card {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 370px) {
+    .initials {
+        width: 40px;
+        height: 40px;
+    }
+}

@@ -1,0 +1,29 @@
+.container {
+    width: min(var(--public-width), 100% - 48px);
+    margin: 25px auto 0;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(232px, 1fr) minmax(0, 2.15fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 22px;
+}
+
+@media (max-width: 850px) {
+    .columns {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 680px) {
+    .container {
+        width: calc(100% - 24px);
+        margin-top: 14px;
+    }
+
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

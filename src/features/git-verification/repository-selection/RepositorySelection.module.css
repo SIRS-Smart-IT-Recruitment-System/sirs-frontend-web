@@ -1,0 +1,161 @@
+.repoSelectSection {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.toolbarCard {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.searchFieldWrap {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+    max-width: 420px;
+}
+
+.searchFieldIcon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    pointer-events: none;
+}
+
+.searchFieldInput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px 10px 40px;
+    border-radius: 999px;
+    border: 1px solid #D1D5DB;
+    font-size: 13.5px;
+    background: #F8FAFC;
+    transition: all 0.2s ease;
+}
+
+.searchFieldInput:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.repoGridClean {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+}
+
+.repoCardItem {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.repoCardItem:hover {
+    transform: translateY(-2px);
+    border-color: #93C5FD;
+    box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.1);
+}
+
+.repoCardItemSelected {
+    border-color: #2563EB !important;
+    background: #F8FAFC !important;
+    box-shadow: 0 0 0 2px #2563EB, 0 8px 18px -4px rgba(37, 99, 235, 0.15) !important;
+}
+
+.repoTopRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.repoNameText {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0F172A;
+    word-break: break-word;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.repoCardItemSelected .repoNameText {
+    color: #2563EB;
+}
+
+.repoDescText {
+    font-size: 12.5px;
+    color: #64748B;
+    line-height: 1.45;
+    margin: 0 0 14px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 36px;
+}
+
+.repoMetaFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid #F1F5F9;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.repoLangDotWrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: var(--font-weight-bold);
+}
+
+.repoColorDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.repoCounters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.bottomDockBar {
+    position: sticky;
+    bottom: 20px;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #FFFFFF;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    z-index: 50;
+    gap: 16px;
+}

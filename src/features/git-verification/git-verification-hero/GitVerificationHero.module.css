@@ -1,0 +1,156 @@
+.heroBanner {
+    background: linear-gradient(115deg, #284eb9, #524fd0 55%, #267fb7);
+    border-radius: var(--radius-xl);
+    padding: 24px 36px;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    min-height: 140px;
+}
+
+.heroLeft {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    z-index: 2;
+    max-width: 65%;
+}
+
+.heroGithubCircle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #0F172A;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.heroText h2 {
+    font-size: var(--font-size-page-title);
+    font-weight: var(--font-weight-bold);
+    margin: 0 0 8px 0;
+    color: #FFFFFF;
+    letter-spacing: var(--letter-spacing-heading);
+}
+
+.heroText p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+}
+.heroIllustration {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    width: 260px;
+    height: 130px;
+}
+
+.laptopContainer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floatingCodeBadge {
+    position: absolute;
+    top: -4px;
+    left: 20px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #67E8F9;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    animation: floatSlow 3s ease-in-out infinite alternate;
+}
+
+.floatingHexBadge {
+    position: absolute;
+    top: 4px;
+    right: 48px;
+    background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #FFFFFF;
+    font-weight: var(--font-weight-bold);
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    box-shadow: 0 6px 14px rgba(6, 182, 212, 0.4);
+    animation: floatFast 2.5s ease-in-out infinite alternate;
+}
+
+.floatingDocCard {
+    position: absolute;
+    top: 14px;
+    right: -8px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.docLine {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+@keyframes floatSlow {
+    0% {
+        transform: translateY(0px);
+    }
+    100% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes floatFast {
+    0% {
+        transform: translateY(0px) rotate(2deg);
+    }
+    100% {
+        transform: translateY(-8px) rotate(-3deg);
+    }
+}
+
+@container (max-width: 680px) {
+    .heroBanner {
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .heroIllustration {
+        display: none;
+    }
+
+    .heroLeft {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}

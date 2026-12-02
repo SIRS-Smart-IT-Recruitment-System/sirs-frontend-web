@@ -1,12 +1,15 @@
 import api from "./api";
 import type {
+    AuthResponse,
     RegisterRequest,
     LoginRequest,
 } from "../types/authTypes";
+import { clearCandidateProfileCache } from "./candidateProfileService";
+import { OAUTH_STATE_KEY } from "../features/git-verification/github-oauth/githubOAuth";
 
 // Đăng ký tài khoản
 export const register = async (data: RegisterRequest) => {
-    const response = await api.post(
+    const response = await api.post<AuthResponse>(
         "/api/v1/auth/register",
         data
     );
@@ -16,7 +19,7 @@ export const register = async (data: RegisterRequest) => {
 
 // Đăng nhập
 export const login = async (data: LoginRequest) => {
-    const response = await api.post(
+    const response = await api.post<AuthResponse>(
         "/api/v1/auth/login",
         data
     );
@@ -24,11 +27,39 @@ export const login = async (data: LoginRequest) => {
     return response.data;
 };
 
+export async function completeOAuthLogin(accessToken: string): Promise<AuthResponse> {
+    const { data } = await api.post<Omit<AuthResponse, "accessToken">>(
+        "/api/v1/auth/oauth/callback",
+        { accessToken },
+        { timeout: 15000 }
+    );
+    return { ...data, accessToken };
+}
+
+export function saveSession(account: AuthResponse, email: string) {
+    if (!account.accessToken || !account.role) {
+        throw new Error("Phản hồi xác thực thiếu thông tin phiên.");
+    }
+
+    clearCandidateProfileCache();
+    sessionStorage.removeItem(OAUTH_STATE_KEY);
+    localStorage.setItem("accessToken", account.accessToken);
+    localStorage.setItem("role", account.role);
+    localStorage.setItem("accountEmail", account.email?.trim() || email);
+}
+
+export function getLoginName() {
+    const email = localStorage.getItem("accountEmail");
+    return email?.split("@", 1)[0]?.trim();
+}
+
 // Xóa sạch toàn bộ dữ liệu phiên (localStorage, sessionStorage)
 export const clearSession = (): void => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("role");
     localStorage.removeItem("user");
+    localStorage.removeItem("accountEmail");
+    clearCandidateProfileCache();
     sessionStorage.clear();
 };
 

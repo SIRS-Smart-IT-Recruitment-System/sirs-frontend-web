@@ -1,45 +1,81 @@
-import {useState} from "react";
-import {useNavigate} from "react-router-dom";
-
+import { useEffect, useId, useRef, useState } from "react";
 import {
-    Search,
-    SlidersHorizontal,
-    CircleHelp,
-    Bell,
-    ChevronDown,
-    UserRound,
-    LogOut,
-} from "lucide-react";
+    matchPath,
+    NavLink,
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
 
-import {ROUTES} from "../../../routers/routePaths.ts";
-import type {SidebarRole} from "../../../constants/navigation.ts";
-import {HEADER_CONFIG} from "../../../constants/headerConfig.ts";
+import { Bell, UserRound, LogOut } from "lucide-react";
+
+import { ROUTES } from "../../../routers/routePaths.ts";
+import { navigation } from "../../../constants/navigation";
+import type { SidebarRole } from "../../../constants/navigation.ts";
+import { HEADER_CONFIG } from "../../../constants/headerConfig.ts";
+import Avatar from "../../../components/common/avatar/Avatar";
 import Modal from "../../../components/common/modal/Modal";
 import Button from "../../../components/common/button/Button";
-import {logout} from "../../../services/authService";
+import { getLoginName, logout } from "../../../services/authService";
 
 import styles from "./Header.module.css";
 
 interface HeaderProps {
-    role: SidebarRole,
-    userName?: string,
-    userRole?: string | undefined
+    role: SidebarRole;
+    accountName?: string;
+    avatarUrl?: string;
 }
 
-function Header({role, userName, userRole}: HeaderProps) {
-    const navigate = useNavigate();
+const detailPages = [
+    {
+        path: ROUTES.RECRUITER.DASHBOARD,
+        label: "Tổng quan tuyển dụng",
+    },
+    {
+        path: ROUTES.CANDIDATE.JOB_DETAIL,
+        label: "Chi tiết tuyển dụng",
+    },
+    {
+        path: ROUTES.RECRUITER.JOB_CREATE,
+        label: "Tạo tin tuyển dụng",
+    },
+];
 
-    const [search, setSearch] = useState("");
+function Header({
+    role,
+    accountName,
+    avatarUrl,
+}: HeaderProps) {
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const [showNotifications, setShowNotifications] = useState(false);
     const [showAccount, setShowAccount] = useState(false);
+    const accountArea = useRef<HTMLDivElement>(null);
+    const accountButton = useRef<HTMLButtonElement>(null);
+    const accountPanel = useId();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    useEffect(() => {
+        if (!showAccount) return;
+        function closeOutside(event: PointerEvent) {
+            if (
+                event.target instanceof Node &&
+                !accountArea.current?.contains(event.target)
+            ) {
+                setShowAccount(false);
+            }
+        }
+        document.addEventListener("pointerdown", closeOutside);
+        return () => document.removeEventListener("pointerdown", closeOutside);
+    }, [showAccount]);
 
-    // Lấy cấu hình Header theo role
-    const config = HEADER_CONFIG[role];
-
-    // Ưu tiên tên người dùng được truyền từ bên ngoài
-    const displayName =
-        userName?.trim() || config.defaultUserName;
+    const { profile, userRole, defaultUserName } = HEADER_CONFIG[role];
+    const displayName = accountName?.trim() || getLoginName() || defaultUserName;
+    const currentPage = [...detailPages, ...navigation[role]].find(
+        (item) => matchPath(item.path, pathname)
+    );
+    const pageTitle = matchPath(profile.path, pathname)
+        ? profile.title
+        : currentPage?.label;
 
     // Xử lý mở Modal đăng xuất
     const handleOpenLogoutModal = () => {
@@ -70,73 +106,99 @@ function Header({role, userName, userRole}: HeaderProps) {
 
     return (
         <header className={styles.header}>
-            <div className={styles.searchArea}>
-                <div className={styles.searchBox}>
-                    <Search size={19}/>
-
-                    <input
-                        type="text"
-                        placeholder="Tìm kiếm ...."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                </div>
-
-                <button
-                    type="button"
-                    className={styles.filterButton}
-                    title="Bộ lọc"
-                >
-                    <SlidersHorizontal size={20}/>
-                </button>
-            </div>
-
+            <nav
+                className={styles.breadcrumb}
+                aria-label="Đường dẫn điều hướng"
+            >
+                <span>{userRole}</span>
+                {pageTitle && (
+                    <>
+                        <span aria-hidden="true">/</span>
+                        <strong
+                            aria-current="page"
+                            title={pageTitle}
+                        >
+                            {pageTitle}
+                        </strong>
+                    </>
+                )}
+            </nav>
             <div className={styles.headerRight}>
-                <button
-                    type="button"
-                    className={styles.iconButton}
-                    title="Trợ giúp"
-                >
-                    <CircleHelp size={21}/>
-                </button>
-
+                <span className={styles.language} title="Tiếng Việt">VI</span>
                 <button
                     type="button"
                     className={styles.iconButton}
                     title="Thông báo"
+                    onClick={() => {
+                        setShowAccount(false);
+                        setShowNotifications(true);
+                    }}
                 >
-                    <Bell size={21}/>
+                    <Bell size={20} />
                 </button>
 
-                <div className={styles.accountArea}>
-                    <div className={styles.accountText}>
-                        <strong>{displayName}</strong>
-                        <span>{userRole || config.userRole}</span>
-                    </div>
-
+                <div
+                    className={styles.accountArea}
+                    ref={accountArea}
+                    onBlur={(event) => {
+                        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                            setShowAccount(false);
+                        }
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key !== "Escape" || !showAccount) return;
+                        event.preventDefault();
+                        setShowAccount(false);
+                        accountButton.current?.focus();
+                    }}
+                >
                     <button
                         type="button"
+                        ref={accountButton}
                         className={styles.avatarButton}
-                        onClick={() => setShowAccount(!showAccount)}
+                        onClick={(event) => {
+                            event.currentTarget.focus({ preventScroll: true });
+                            setShowAccount((open) => !open);
+                        }}
                         aria-label="Tài khoản"
+                        title={displayName}
                         aria-expanded={showAccount}
+                        aria-controls={showAccount ? accountPanel : undefined}
                     >
-                        <UserRound size={27}/>
-                        <ChevronDown size={17}/>
+                        <Avatar
+                            key={avatarUrl}
+                            name={displayName}
+                            src={avatarUrl}
+                            className={styles.avatar}
+                            size="sm"
+                        />
                     </button>
 
                     {showAccount && (
-                        <div className={styles.accountDropdown}>
-                            <button type="button">
-                                <UserRound size={17}/>
-                                Thông tin tài khoản
-                            </button>
+                        <div
+                            id={accountPanel}
+                            className={`dropdown-panel ${styles.accountDropdown}`}
+                        >
+                            <div className={styles.accountSummary}>
+                                <strong>{displayName}</strong>
+                                <span>{userRole}</span>
+                            </div>
+
+                            <NavLink
+                                to={profile.path}
+                                className="dropdown-item"
+                                onClick={() => setShowAccount(false)}
+                            >
+                                <UserRound size={17} />
+                                Hồ sơ cá nhân
+                            </NavLink>
 
                             <button
                                 type="button"
+                                className="dropdown-item"
                                 onClick={handleOpenLogoutModal}
                             >
-                                <LogOut size={17}/>
+                                <LogOut size={17} />
                                 Đăng xuất
                             </button>
                         </div>
@@ -144,6 +206,13 @@ function Header({role, userName, userRole}: HeaderProps) {
                 </div>
             </div>
 
+            <Modal
+                isOpen={showNotifications}
+                onClose={() => setShowNotifications(false)}
+                title="Thông báo"
+            >
+                <p>Chưa có thông báo để hiển thị.</p>
+            </Modal>
             <Modal
                 isOpen={showLogoutModal}
                 onClose={handleCancelLogout}

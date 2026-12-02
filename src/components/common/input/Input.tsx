@@ -2,11 +2,10 @@ import { useState, useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import "./Input.css";
 
-interface InputProps
-    extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
+interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
     label?: string;
     error?: string;
-    type?: "text" | "password" | "email" | "number";
+    type?: "text" | "password" | "email" | "number" | "url";
     leftIcon?: ReactNode;
 }
 
@@ -20,7 +19,6 @@ function Input({
     className = "",
     ...props
 }: InputProps) {
-
     const generatedId = useId();
     const inputId = id ?? generatedId;
 
@@ -33,14 +31,22 @@ function Input({
     return (
         <div className="input-group">
             {label && (
-                <label htmlFor={inputId} className="input-label">
+                <label
+                    htmlFor={inputId}
+                    className="input-label"
+                >
                     {label}
                 </label>
             )}
 
-            <div className={`input-wrapper ${hasIcon ? "has-icon" : ""} ${hasToggle ? "has-toggle" : ""} ${error ? "has-error" : ""}`}>
+            <div
+                className={`input-wrapper ${hasIcon ? "has-icon" : ""} ${hasToggle ? "has-toggle" : ""} ${error ? "has-error" : ""}`}
+            >
                 {leftIcon && (
-                    <span className="input-icon" aria-hidden="true">
+                    <span
+                        className="input-icon"
+                        aria-hidden="true"
+                    >
                         {leftIcon}
                     </span>
                 )}
@@ -69,7 +75,10 @@ function Input({
             </div>
 
             {error && (
-                <span id={`${inputId}-error`} className="input-error">
+                <span
+                    id={`${inputId}-error`}
+                    className="input-error"
+                >
                     {error}
                 </span>
             )}

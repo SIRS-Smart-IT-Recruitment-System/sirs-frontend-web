@@ -1,0 +1,447 @@
+.detailSection,
+.applyCard,
+.companyCard {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.sectionKicker {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.companyMark,
+.companyMarkLarge {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #e7f1ff, #d5e7ff);
+    color: #1554a5;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -.04em;
+}
+
+.companyMark {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+}
+
+.backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 16px;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: #5e748c;
+    font-size: var(--font-size-label);
+}
+
+.backLink:hover {
+    color: #1554a5;
+}
+
+.detailLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(270px, .8fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.detailMain {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+}
+
+.detailHero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 148px;
+    padding: 23px;
+    border: 1px solid #e2eaf4;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(125deg, #fff 0%, #f4f9ff 100%);
+    box-shadow: 0 8px 28px rgba(26,56,92,.04);
+}
+
+.companyMarkLarge {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-xl);
+    font-size: 19px;
+}
+
+.detailHeroInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.detailCompany {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #67809a;
+    font-size: var(--font-size-label);
+}
+
+.detailCompany svg {
+    color: #2b8a59;
+}
+
+.detailHero h1 {
+    margin: 7px 0 12px;
+    color: #16314f;
+    font-size: var(--font-size-page-title);
+    letter-spacing: var(--letter-spacing-heading);
+}
+
+.detailQuickMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 15px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.detailQuickMeta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.shareButton {
+    align-self: flex-start;
+    min-height: 35px;
+    padding: 7px 10px !important;
+    font-size: var(--font-size-label) !important;
+}
+
+.detailSection {
+    padding: 21px 23px;
+}
+
+.detailSectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.sectionIcon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #edf5ff;
+    color: #3972b3;
+    font-size: 18px;
+}
+
+.detailSectionTitle h2 {
+    margin: 4px 0 0;
+    font-size: 16px;
+}
+
+.descriptionText {
+    max-width: 780px;
+    margin: 0;
+    color: #63768c;
+    font-size: var(--font-size-body-default);
+    line-height: 1.8;
+}
+
+.detailList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detailList li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #63768c;
+    font-size: var(--font-size-body-default);
+    line-height: 1.6;
+}
+
+.detailList li > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: -1px;
+    border-radius: 50%;
+    background: #effaf3;
+    color: #22864a;
+}
+
+.detailAside {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.applyCard {
+    padding: 21px;
+    border-color: #d7e6f6;
+}
+
+.applyCard h2 {
+    margin: 10px 0 0;
+    color: #1554a5;
+    font-size: 27px;
+    letter-spacing: -.04em;
+}
+
+.salaryCaption {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.applyFacts {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 17px 0;
+    border-top: 1px solid #edf1f5;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.applyFacts > div {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #6081a4;
+}
+
+.applyFacts > div > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.applyFacts strong {
+    color: #344d68;
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-bold);
+}
+
+.applyButton {
+    width: 100%;
+    min-height: 43px;
+}
+
+.applyHint {
+    margin: 10px 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+    text-align: center;
+}
+
+.companyCard {
+    padding: 19px;
+}
+
+.companyCardBrand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 15px 0;
+}
+
+.companyCardBrand > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.companyCardBrand strong {
+    color: #304a66;
+    font-size: var(--font-size-label);
+}
+
+.companyCardBrand span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.companyLink {
+    width: 100%;
+    min-height: 37px;
+    padding: 7px 10px !important;
+    font-size: var(--font-size-label) !important;
+}
+
+.previewApplyForm {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    color: #60758b;
+    font-size: var(--font-size-label);
+    line-height: 1.7;
+}
+
+.previewApplyForm > p {
+    margin: 0;
+}
+
+.selectedFile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dfe9f4;
+    border-radius: 11px;
+    background: #f8fbff;
+}
+
+.fileBadge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 38px;
+    border-radius: 8px;
+    background: #e8f1ff;
+    color: #2867aa;
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-bold);
+}
+
+.selectedFile > span:last-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.selectedFile strong {
+    overflow: hidden;
+    color: #3e5976;
+    font-size: var(--font-size-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selectedFile small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.applyModalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    margin-top: 3px;
+}
+
+.applyModalFooter :global(.btn) {
+    min-height: 37px;
+    padding: 7px 11px;
+    font-size: var(--font-size-label);
+}
+
+.applyApiNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+}
+
+.applyApiNote svg {
+    flex: 0 0 auto;
+    color: #7594b5;
+}
+
+.publicDetail {
+    --jobs-preview-width: min(var(--public-width), 100% - 40px);
+    margin-top: 22px;
+}
+
+.inlineNotice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid #bfe5ce;
+    border-radius: 10px;
+    background: #f0fbf4;
+    color: #32784e;
+    font-size: var(--font-size-label);
+}
+
+.inlineNotice button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 17px;
+}
+
+@media (max-width: 1100px) {
+    .detailLayout {
+        grid-template-columns: minmax(0, 1.4fr) minmax(250px, .8fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .detailLayout {
+        grid-template-columns: 1fr;
+    }
+    .detailAside {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+@media (max-width: 560px) {
+    .detailHero {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px;
+    }
+    .companyMarkLarge {
+        width: 52px;
+        height: 52px;
+    }
+    .detailHeroInfo {
+        flex-basis: calc(100% - 70px);
+    }
+    .detailHero h1 {
+        font-size: var(--font-size-page-title);
+    }
+    .shareButton {
+        margin-left: auto;
+    }
+    .detailSection {
+        padding: 18px;
+    }
+    .detailAside {
+        grid-template-columns: 1fr;
+    }
+}

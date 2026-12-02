@@ -1,69 +1,73 @@
+<<<<<<< HEAD
 export type SidebarRole = "candidate" | "company" | "admin";
+=======
+import {
+    BriefcaseBusiness,
+    CalendarDays,
+    GitBranch,
+    LayoutDashboard,
+    Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { ROUTES } from "../routers/routePaths";
+
+export type SidebarRole = "candidate" | "company";
+>>>>>>> origin/master
 
 export interface NavigationItem {
     label: string;
     path: string;
-    icon: string;
-    badge?: string;
+    icon: LucideIcon;
 }
 
 export const navigation: Record<SidebarRole, NavigationItem[]> = {
     candidate: [
         {
             label: "Tổng quan",
-            path: "/candidate/dashboard",
-            icon: "▦",
+            path: ROUTES.CANDIDATE.DASHBOARD,
+            icon: LayoutDashboard,
         },
         {
-            label: "Tìm kiếm việc làm",
-            path: "/candidate/jobs",
-            icon: "▣",
+            label: "Tìm việc & đề xuất",
+            path: ROUTES.CANDIDATE.JOBS,
+            icon: BriefcaseBusiness,
         },
         {
             label: "Lịch phỏng vấn",
-            path: "/candidate/interviews",
-            icon: "▦",
+            path: ROUTES.CANDIDATE.INTERVIEWS,
+            icon: CalendarDays,
         },
         {
-            label: "Hồ sơ ứng viên",
-            path: "/candidate/profile",
-            icon: "♙",
-        },
-        {
-            label: "Đánh giá Git",
-            path: "/candidate/git-verification",
-            icon: "⌥",
-            badge: "Mới",
+            label: "Đánh giá năng lực Git",
+            path: ROUTES.CANDIDATE.GIT_VERIFICATION,
+            icon: GitBranch,
         },
     ],
 
     company: [
         {
             label: "Tổng quan",
-            path: "/company/dashboard",
-            icon: "▦",
+            path: ROUTES.RECRUITER.DASHBOARD,
+            icon: LayoutDashboard,
         },
         {
-            label: "Quản lý tuyển dụng",
-            path: "/company/jobs",
-            icon: "▣",
+            label: "Quản lý tin tuyển dụng",
+            path: ROUTES.RECRUITER.JOBS,
+            icon: BriefcaseBusiness,
         },
         {
             label: "Lịch phỏng vấn",
-            path: "/company/interviews",
-            icon: "▦",
+            path: ROUTES.RECRUITER.INTERVIEWS,
+            icon: CalendarDays,
         },
         {
-            label: "Quản lý ứng viên",
-            path: "/company/candidates",
-            icon: "♙",
-        },
-        {
-            label: "Hồ sơ nhà tuyển dụng",
-            path: "/company/profile",
-            icon: "♧",
+            label: "Ứng viên phù hợp",
+            path: ROUTES.RECRUITER.CANDIDATES,
+            icon: Users,
         },
     ],
+<<<<<<< HEAD
 
     admin: [
         {
@@ -88,3 +92,6 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
         },
     ],
 };
+=======
+};
+>>>>>>> origin/master

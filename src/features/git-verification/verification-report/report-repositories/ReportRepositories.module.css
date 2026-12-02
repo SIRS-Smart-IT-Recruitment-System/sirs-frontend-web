@@ -1,0 +1,30 @@
+.tableCleanCard {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.cleanTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.cleanTable th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #F8FAFC;
+    color: #475569;
+    font-weight: var(--font-weight-bold);
+    border-bottom: 1.5px solid #E2E8F0;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.cleanTable td {
+    padding: 14px;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+}
