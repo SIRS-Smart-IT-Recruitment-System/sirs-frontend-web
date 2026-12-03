@@ -3,6 +3,7 @@ import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormMo
 import { jobDeadlineISO } from "../constants/jobPreviewData";
 import type { JobItem, JobPreview, JobSearchParams, JobSearchResult } from "../types/jobTypes";
 import api from "./api";
+import { ensureRecruiterProfileForPosting } from "./recruiterProfileService";
 
 const publicPath = "/api/v1/jobs";
 const companyPath = "/api/v1/company/jobs";
@@ -262,7 +263,9 @@ export const jobService = {
     },
 
     async createJob(draft: JobDraft) {
-        const { data } = await api.post<ApiJob>(companyPath, jobPayload(draft));
+        const payload = jobPayload(draft);
+        await ensureRecruiterProfileForPosting();
+        const { data } = await api.post<ApiJob>(companyPath, payload, { timeout: 15000 });
         return toJobPreview(data);
     },
 
