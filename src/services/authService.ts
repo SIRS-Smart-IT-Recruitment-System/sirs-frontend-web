@@ -66,6 +66,24 @@ export const verifyPhoneOtp = async (payload: {
     return response.data;
 };
 
+export const verifyFirebasePhone = async (payload: {
+    firebaseIdToken: string;
+    role?: OAuthRole;
+}): Promise<AuthResponse> => {
+    const body = payload.role
+        ? {
+              firebaseIdToken: payload.firebaseIdToken,
+              role: payload.role,
+          }
+        : {
+              firebaseIdToken: payload.firebaseIdToken,
+          };
+    const response = await api.post<AuthResponse>("/api/v1/auth/phone/firebase", body, {
+        timeout: 25000,
+    });
+    return response.data;
+};
+
 // Đăng nhập
 export const login = async (data: LoginRequest) => {
     const response = await api.post<AuthResponse>(
