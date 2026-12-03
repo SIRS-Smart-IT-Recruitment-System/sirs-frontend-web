@@ -5,8 +5,10 @@ import { Building2, ContactRound, Users } from "lucide-react";
 import Button from "../../../../components/common/button/Button";
 import Spinner from "../../../../components/common/spinner/Spinner";
 import {
+    createRecruiterProfile,
     getCompanyRecruiters,
     getRecruiterProfile,
+    updateRecruiterProfile,
 } from "../../../../services/recruiterProfileService";
 import type {
     CompanyProfileResponse,
@@ -26,6 +28,9 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [identityUnavailable, setIdentityUnavailable] = useState(false);
+    const [missingSelf, setMissingSelf] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saveMessage, setSaveMessage] = useState("");
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
@@ -36,10 +41,11 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
             setError("");
             try {
                 let recruiter: RecruiterProfileResponse | null = null;
+                let missing = false;
                 try {
                     recruiter = await getRecruiterProfile();
                 } catch (err) {
-                    const missing = isAxiosError(err) && err.response?.status === 404;
+                    missing = isAxiosError(err) && err.response?.status === 404;
                     if (!missing && !companyId) throw err;
                     if (active) {
                         setIdentityUnavailable(!missing);
@@ -50,6 +56,7 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
                 const roster = teamId ? await getCompanyRecruiters(teamId) : [];
                 if (active) {
                     setSelf(recruiter);
+                    setMissingSelf(missing);
                     setMembers(roster);
                     if (recruiter) setIdentityUnavailable(false);
                 }
@@ -65,6 +72,25 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
             active = false;
         };
     }, [companyId, attempt]);
+
+    async function linkRecruiter() {
+        if (!companyId || saving || (!missingSelf && !self)) return;
+        setSaving(true);
+        setSaveMessage("");
+        try {
+            const profile = await (missingSelf
+                ? createRecruiterProfile(companyId)
+                : updateRecruiterProfile(companyId));
+            setSelf(profile);
+            setMissingSelf(false);
+            setSaveMessage("Đã liên kết hồ sơ nhà tuyển dụng với doanh nghiệp.");
+            setAttempt((current) => current + 1);
+        } catch {
+            setSaveMessage("Không lưu được liên kết doanh nghiệp. Vui lòng thử lại.");
+        } finally {
+            setSaving(false);
+        }
+    }
 
     return (
         <CompanyPanel
@@ -154,6 +180,12 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
                     </button>
                 </p>
             )}
+            {!loading && !error && companyId && (missingSelf || (self && self.companyId !== companyId)) && (
+                <Button type="button" variant="outline" loading={saving} onClick={linkRecruiter}>
+                    {missingSelf ? "Tạo hồ sơ nhà tuyển dụng" : "Cập nhật liên kết doanh nghiệp"}
+                </Button>
+            )}
+            {saveMessage && <p role="status">{saveMessage}</p>}
         </CompanyPanel>
     );
 }

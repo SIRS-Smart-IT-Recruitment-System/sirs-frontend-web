@@ -68,7 +68,7 @@ export async function loadRecruiterSample(signal: AbortSignal): Promise<{ key: s
     const cached = readDirectory(key);
     const [profiles, catalog] = await Promise.all([
         cached?.applications ?? gitAnalysisService.getVerifiedCandidates().then(items => items.map(toProfile)),
-        jobService.getMatchingJobCatalog(),
+        jobService.getMatchingJobCatalog(signal),
     ]);
     signal.throwIfAborted();
     const jobs = catalog.jobs.map(prepareJob);

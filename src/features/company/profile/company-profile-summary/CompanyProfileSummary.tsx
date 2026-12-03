@@ -18,6 +18,7 @@ interface CompanyProfileSummaryProps {
     company: CompanyProfileResponse | null;
     email: string | null;
     loading: boolean;
+    canEdit?: boolean;
     onEdit: () => void;
 }
 
@@ -25,6 +26,7 @@ function CompanyProfileSummary({
     company,
     email,
     loading,
+    canEdit = false,
     onEdit,
 }: CompanyProfileSummaryProps) {
     const navigate = useNavigate();
@@ -67,9 +69,9 @@ function CompanyProfileSummary({
                     <Button onClick={() => navigate(ROUTES.RECRUITER.JOB_CREATE)}>
                         <Plus size={16} /> Tạo tin mới
                     </Button>
-                    {company && (
+                    {(company || canEdit) && (
                         <Button variant="outline" onClick={onEdit}>
-                            <Pencil size={16} /> Chỉnh sửa hồ sơ
+                            <Pencil size={16} /> {company ? "Chỉnh sửa hồ sơ" : "Tạo hồ sơ doanh nghiệp"}
                         </Button>
                     )}
                     {company && (

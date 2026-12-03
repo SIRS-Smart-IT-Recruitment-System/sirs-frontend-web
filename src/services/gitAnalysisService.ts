@@ -106,6 +106,14 @@ export const gitAnalysisService = {
         return response.data;
     },
 
+    selectRepositories: async (candidateId: string, selectedRepoIds: string[]) => {
+        const response = await api.put<GithubRepository[]>("/api/v1/git/repos/select", {
+            candidateId,
+            selectedRepoIds,
+        });
+        return response.data;
+    },
+
     analyzeGit: async (candidateId: string, selectedRepoIds?: string[]) => {
         const response = await api.post<GitVerificationReport>(`/api/v1/git/analyze/${candidateId}`, {
             selectedRepoIds,

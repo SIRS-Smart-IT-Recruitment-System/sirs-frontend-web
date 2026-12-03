@@ -33,12 +33,10 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## OAuth đăng nhập SIRS
 
-Khi chạy Vite hoặc build trên Vercel, cấu hình `VITE_AUTH_OIDC_ISSUER` bằng URL issuer
-của realm xác thực SIRS và `VITE_AUTH_OIDC_CLIENT_ID` bằng client ID công khai của
-ứng dụng web. Với Docker, truyền hai giá trị này dưới dạng build arguments.
+Frontend tích hợp đăng nhập và đăng ký nhanh bằng Google, Facebook thông qua **Supabase Auth**:
 
-Client OIDC cần hỗ trợ Authorization Code với PKCE S256. Trong Keycloak, cấu hình
-hai nhà cung cấp với alias `google` và `facebook`, rồi đăng ký redirect URI chính xác
-`<địa chỉ frontend>/auth/oauth/callback` và Web Origin tương ứng cho từng môi trường.
-Sau khi lấy access token, frontend gọi `POST /api/v1/auth/oauth/callback` qua
-`VITE_API_BASE_URL` để nhận tài khoản và vai trò SIRS.
+- Biến môi trường tùy chọn: `VITE_SUPABASE_URL` (mặc định trỏ về Supabase project của SIRS) và `VITE_API_BASE_URL` trỏ về API Gateway.
+- Trong **Supabase Dashboard → Authentication → URL Configuration**, cấu hình Redirect URLs cho từng môi trường:
+  - `http://localhost:5173/auth/oauth/callback` (dev)
+  - `https://sirs-frontend-web.vercel.app/auth/oauth/callback` (production)
+- Sau khi nhận `access_token` từ URL fragment tại `/auth/oauth/callback`, frontend gọi `POST /api/v1/auth/oauth/callback` qua `VITE_API_BASE_URL` để đồng bộ tài khoản và vai trò SIRS (`CANDIDATE` / `RECRUITER`).

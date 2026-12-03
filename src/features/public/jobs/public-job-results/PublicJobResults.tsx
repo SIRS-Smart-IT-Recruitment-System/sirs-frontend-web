@@ -13,6 +13,7 @@ interface PublicJobResultsProps {
     sortOptions: readonly {
         id: string;
         label: string;
+        disabled?: boolean;
     }[];
     selectedSort: string;
     saved: ReadonlySet<string>;
@@ -55,11 +56,12 @@ function PublicJobResults({
                     role="group"
                     aria-label="Sắp xếp việc làm"
                 >
-                    {sortOptions.map(({ id, label }) => (
+                    {sortOptions.map(({ id, label, disabled }) => (
                         <button
                             key={id}
                             type="button"
                             aria-pressed={id === selectedSort}
+                            disabled={disabled}
                             onClick={() => onSortChange(id)}
                         >
                             {label}

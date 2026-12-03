@@ -13,7 +13,6 @@ import { dayKey, displayDate, searchable, upcomingInterviews } from "../../recru
 import { sampleStages } from "../../../../types/recruitmentTypes";
 import PipelineSource from "../../recruitment/recruitment-ui/PipelineSource";
 import { submissionStage } from "../../recruitment/recruitment-data/submissions";
-import { jobService } from "../../../../services/jobService";
 import c from "../../recruitment/recruitment-ui/Console.module.css";
 import { Empty, SearchField, Status } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
@@ -21,7 +20,6 @@ import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
 export default function CompanyDashboard() {
     const { data, pipeline, directoryState } = useRecruitment();
     const applications = pipeline.enabled ? pipeline.submissions : [];
-    const sessionJobs = jobService.getStoredJobs();
     const [days, setDays] = useState(30);
     const cohort = applications.filter(
         (a) => a.submitted >= dayKey(1 - days) && a.submitted <= dayKey()
@@ -82,8 +80,9 @@ export default function CompanyDashboard() {
             <PipelineSource />
             <div className={c.strip}>
                 <Link to={routes.CANDIDATES}>{pipeline.enabled ? cohort.length : "—"} đơn mới trong {days} ngày</Link> ·
-                {data.companyJobTotal !== undefined && <span>{data.companyJobTotal} tin tuyển dụng của doanh nghiệp ·</span>}
-                <Link to={routes.JOBS}>{sessionJobs.length} tin trong danh sách của phiên (gồm tin mẫu)</Link> ·
+                <Link to={routes.JOBS}>
+                    {data.companyJobTotal === undefined ? "Quản lý tin tuyển dụng" : `${data.companyJobTotal} tin tuyển dụng của doanh nghiệp`}
+                </Link> ·
                 <Link to={routes.INTERVIEWS}>{directoryState === "ready" ? meetings.length : "—"} lịch trong 7 ngày tới</Link>
             </div>
             {pipeline.enabled && (

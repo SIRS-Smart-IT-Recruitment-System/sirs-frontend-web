@@ -21,7 +21,8 @@ export const createCompanyProfile = async (
 export const getCompanyProfile = async (
 ): Promise<CompanyProfileResponse> => {
     const response = await api.get(
-        "/api/v1/company/profile"
+        "/api/v1/company/profile",
+        { timeout: 12000 }
     );
 
     return response.data;

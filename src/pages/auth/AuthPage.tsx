@@ -9,7 +9,9 @@ import CandidateForm from "../../features/auth/register/candidate-form/Candidate
 import CompanyForm from "../../features/auth/register/company-form/CompanyForm";
 import ForgotPasswordModal from "../../features/auth/forgot-password-modal/ForgotPasswordModal";
 import ResetPasswordModal from "../../features/auth/reset-password-modal/ResetPasswordModal";
+import { hasOAuthCallbackParams } from "../../features/auth/social-login/socialOAuth";
 import Toast from "../../components/common/toast/Toast";
+import SocialLoginCallback from "./SocialLoginCallback";
 import { register, saveSession } from "../../services/authService";
 import { createCandidateProfile } from "../../services/candidateProfileService";
 import { createCompanyProfile } from "../../services/companyProfileService";
@@ -45,6 +47,16 @@ interface AuthPageProps {
 }
 
 function AuthPage({ mode }: AuthPageProps) {
+    const location = useLocation();
+
+    if (hasOAuthCallbackParams(location)) {
+        return <SocialLoginCallback />;
+    }
+
+    return <AuthPageContent mode={mode} />;
+}
+
+function AuthPageContent({ mode }: AuthPageProps) {
     const navigate = useNavigate();
     const location = useLocation();
 

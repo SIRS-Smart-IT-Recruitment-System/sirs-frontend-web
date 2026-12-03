@@ -9,6 +9,7 @@ import ProfileStatistics from "../../../features/candidate/profile/profile-stati
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
 import type { CandidateProfileResponse } from "../../../types/authTypes";
+import { getCandidateProfile } from "../../../services/candidateProfileService";
 import styles from "./CandidateProfile.module.css";
 
 function CandidateProfile() {
@@ -39,8 +40,6 @@ function CandidateProfile() {
         setEditing(true);
     }
 
-    const link = profile?.cvUrl?.trim();
-    const cvUrl = link && /^https?:\/\//i.test(link) ? link : undefined;
     const fields = [
         {
             label: "Họ tên",
@@ -56,7 +55,7 @@ function CandidateProfile() {
         },
         {
             label: "Liên kết CV",
-            complete: Boolean(cvUrl),
+            complete: Boolean(profile?.cvUrl?.trim()),
         },
         {
             label: "Ảnh đại diện",
@@ -78,7 +77,7 @@ function CandidateProfile() {
                     email={email}
                     loading={loading}
                     canEdit={Boolean(profile || missing)}
-                    cvUrl={cvUrl}
+                    onCvChanged={async () => updateProfile(await getCandidateProfile())}
                     onEdit={openEditor}
                     onShare={shareProfile}
                 />

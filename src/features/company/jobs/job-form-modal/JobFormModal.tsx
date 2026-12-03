@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { isAxiosError } from "axios";
 import {
     BriefcaseBusiness,
     CalendarDays,
@@ -52,17 +53,21 @@ const emptyDraft: JobDraft = {
 };
 
 const levelOptions = [
+    { label: "Mọi cấp bậc", value: "Mọi cấp bậc" },
     { label: "Intern", value: "Intern" },
     { label: "Fresher", value: "Fresher" },
     { label: "Junior", value: "Junior" },
     { label: "Middle", value: "Middle" },
     { label: "Senior", value: "Senior" },
     { label: "Lead", value: "Lead" },
+    { label: "Manager", value: "Manager" },
 ];
 
 const workTypeOptions = [
     { label: "Toàn thời gian", value: "Toàn thời gian" },
     { label: "Bán thời gian", value: "Bán thời gian" },
+    { label: "Hợp đồng", value: "Hợp đồng" },
+    { label: "Thực tập", value: "Thực tập" },
     { label: "Hybrid", value: "Hybrid" },
     { label: "Từ xa (Remote)", value: "Từ xa" },
 ];
@@ -84,6 +89,31 @@ function getJobDraft(job?: JobPreview | null): JobDraft {
         requirements: job.requirements,
         benefits: job.benefits,
     };
+}
+
+function saveErrorMessage(error: unknown) {
+    if (!isAxiosError<{ message?: unknown }>(error)) {
+        return error instanceof Error ? error.message : "Không lưu được tin tuyển dụng.";
+    }
+
+    const status = error.response?.status;
+    const isProfileRequest = error.config?.url?.includes("/profile");
+    const operation = isProfileRequest ? "Kiểm tra hồ sơ nhà tuyển dụng" : "Lưu tin tuyển dụng";
+    if (status === 401) return "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử lại.";
+    if (status === 403) return `${operation} bị từ chối (403). Hãy kiểm tra quyền nhà tuyển dụng và liên kết doanh nghiệp.`;
+    if (!status) {
+        return isProfileRequest
+            ? "Không nhận được phản hồi khi kiểm tra hồ sơ nhà tuyển dụng. Hãy thử lại."
+            : "Không nhận được phản hồi khi lưu tin. Hãy kiểm tra danh sách tin trước khi gửi lại.";
+    }
+    if (status >= 500) {
+        return isProfileRequest
+            ? `Dịch vụ hồ sơ gặp lỗi (${status}). Tin chưa được gửi.`
+            : `API tuyển dụng gặp lỗi (${status}). Hãy kiểm tra danh sách tin trước khi gửi lại.`;
+    }
+    const message = error.response?.data?.message;
+    if (typeof message === "string" && message.trim()) return message.trim();
+    return `${operation} không thành công (HTTP ${status}).`;
 }
 
 function JobFormModal({
@@ -125,6 +155,10 @@ function JobFormModal({
             setError("Vui lòng nhập tiêu đề tin tuyển dụng.");
             return;
         }
+        if (!draft.description.trim() || !draft.location.trim() || !draft.workType || !draft.level) {
+            setError("Nhập mô tả, địa điểm, hình thức và cấp bậc của vị trí.");
+            return;
+        }
 
         if (draft.deadline && draft.deadline !== job?.deadline && !jobDeadlineISO(draft.deadline)) {
             setError("Nhập hạn nộp hợp lệ theo dạng DD/MM/YYYY hoặc YYYY-MM-DD.");
@@ -145,8 +179,8 @@ function JobFormModal({
                     .map((item) => item.trim())
                     .filter(Boolean),
             });
-        } catch {
-            setError("Không lưu được tin tuyển dụng. Vui lòng thử lại.");
+        } catch (cause) {
+            setError(saveErrorMessage(cause));
         } finally {
             setSaving(false);
         }
@@ -199,7 +233,8 @@ function JobFormModal({
                         label="Vị trí / chuyên môn"
                         name="category"
                         value={draft.category}
-                        onChange={updateDraft}
+                        disabled
+                        title="Job API chưa có trường chuyên môn riêng."
                         placeholder="Ví dụ: Backend, Frontend, DevOps..."
                     />
                     <Input
@@ -211,7 +246,7 @@ function JobFormModal({
                         leftIcon={<CircleDollarSign size={17} />}
                     />
                     <Input
-                        label="Địa điểm làm việc"
+                        label="Địa điểm làm việc *"
                         name="location"
                         value={draft.location}
                         onChange={updateDraft}
@@ -244,7 +279,7 @@ function JobFormModal({
                 />
 
                 <Textarea
-                    label="Mô tả công việc"
+                    label="Mô tả công việc *"
                     name="description"
                     value={draft.description}
                     onChange={updateDraft}

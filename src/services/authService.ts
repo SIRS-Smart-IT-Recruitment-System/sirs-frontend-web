@@ -27,11 +27,17 @@ export const login = async (data: LoginRequest) => {
     return response.data;
 };
 
-export async function completeOAuthLogin(accessToken: string): Promise<AuthResponse> {
+export type OAuthRole = "CANDIDATE" | "RECRUITER";
+
+export async function completeOAuthLogin(
+    accessToken: string,
+    role?: OAuthRole
+): Promise<AuthResponse> {
+    const payload = role ? { accessToken, role } : { accessToken };
     const { data } = await api.post<Omit<AuthResponse, "accessToken">>(
         "/api/v1/auth/oauth/callback",
-        { accessToken },
-        { timeout: 15000 }
+        payload,
+        { timeout: 25000 }
     );
     return { ...data, accessToken };
 }

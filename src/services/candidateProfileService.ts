@@ -1,9 +1,13 @@
+import { isAxiosError } from "axios";
 import api from "./api";
 
 import type {
     CandidateProfileRequest,
     CandidateProfileResponse,
 } from "../types/authTypes";
+
+const profilePath = "/api/v1/candidates/profile";
+const cvPath = `${profilePath}/cv`;
 
 let cachedProfile: {
     token: string | null;
@@ -22,7 +26,7 @@ export function getCandidateProfile(): Promise<CandidateProfileResponse> {
     }
 
     const request = api
-        .get<CandidateProfileResponse>("/api/v1/candidates/profile", { timeout: 12000 })
+        .get<CandidateProfileResponse>(profilePath, { timeout: 12000 })
         .then(({ data }) => {
             if (typeof data?.candidateId !== "string" || !data.candidateId.trim()) {
                 throw new Error("Phản hồi hồ sơ ứng viên không đầy đủ.");
@@ -60,10 +64,13 @@ export const createCandidateProfile = async (
     data: CandidateProfileRequest
 ): Promise<CandidateProfileResponse> => {
     const token = localStorage.getItem("accessToken");
-    const response = await api.post<CandidateProfileResponse>(
-        "/api/v1/candidates/profile/create",
-        data
-    );
+    const response = await api.post<CandidateProfileResponse>(`${profilePath}/create`, data)
+        .catch((error: unknown) => {
+            if (isAxiosError(error) && [404, 405].includes(error.response?.status ?? 0)) {
+                return api.post<CandidateProfileResponse>(profilePath, data);
+            }
+            throw error;
+        });
 
     return cacheSavedProfile(token, response.data);
 };
@@ -73,9 +80,30 @@ export const updateCandidateProfile = async (
 ): Promise<CandidateProfileResponse> => {
     const token = localStorage.getItem("accessToken");
     const response = await api.put<CandidateProfileResponse>(
-        "/api/v1/candidates/profile",
+        profilePath,
         data
     );
 
     return cacheSavedProfile(token, response.data);
 };
+
+export async function uploadCandidateCv(file: File) {
+    const form = new FormData();
+    form.append("file", file);
+    await api.postForm(cvPath, form);
+    clearCandidateProfileCache();
+}
+
+export async function getCandidateCvPreview() {
+    const { data } = await api.get<Record<string, string>>(`${cvPath}/preview`);
+    // Swagger exposes a map of strings without naming the signed URL field.
+    const url = [data?.previewUrl, data?.signedUrl, data?.url, ...Object.values(data ?? {})]
+        .find((value) => typeof value === "string" && /^https?:\/\//i.test(value));
+    if (!url) throw new Error("API không trả về đường dẫn xem CV.");
+    return url;
+}
+
+export async function deleteCandidateCv() {
+    await api.delete(cvPath);
+    clearCandidateProfileCache();
+}

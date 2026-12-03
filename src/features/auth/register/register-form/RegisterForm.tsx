@@ -131,7 +131,7 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                 </button>
             </div>
 
-            <SocialLogin />
+            <SocialLogin mode="register" />
         </div>
     );
 };

@@ -7,7 +7,7 @@ import {
 import styles from "./CompanyStatistics.module.css";
 
 interface CompanyStatisticsProps {
-    openJobs: number;
+    openJobs: number | "—";
 }
 
 function CompanyStatistics({ openJobs }: CompanyStatisticsProps) {

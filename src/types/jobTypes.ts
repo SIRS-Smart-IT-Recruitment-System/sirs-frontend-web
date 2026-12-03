@@ -43,8 +43,8 @@ export interface JobDetailResult {
 }
 
 export interface JobPreview {
-    source?: "session" | "server";
     id: string;
+    companyId?: string;
     title: string;
     company: string;
     initials: string;
@@ -52,6 +52,9 @@ export interface JobPreview {
     salary: string;
     salaryMin: number;
     salaryMax: number;
+    salaryCurrency?: string;
+    salaryAmountMin?: number;
+    salaryAmountMax?: number;
     level: string;
     workType: string;
     category: string;
@@ -59,7 +62,7 @@ export interface JobPreview {
     postedDaysAgo?: number;
     technologies?: string[];
     deadline: string;
-    applicants: number;
+    applicants?: number;
     description: string;
     requirements: string[];
     benefits: string[];
