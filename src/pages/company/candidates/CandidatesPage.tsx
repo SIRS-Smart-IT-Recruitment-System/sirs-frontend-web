@@ -1,4 +1,4 @@
-import CandidateMatches from "../../../features/candidates/company/candidate-matches/CandidateMatches";
+import CandidateMatches from "../../../features/company/candidates/candidate-matches/CandidateMatches";
 
 function CandidatesPage() {
     return <CandidateMatches />;

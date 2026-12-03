@@ -9,10 +9,10 @@ import { useSearchParams } from "react-router-dom";
 import Button from "../../../components/common/button/Button";
 import Dropdown from "../../../components/common/dropdown/Dropdown";
 import { CANDIDATE_RECOMMENDATIONS_PREVIEW } from "../../../constants/candidateActivityPreview";
-import JobCard from "../../../features/jobs/candidate/job-card/JobCard";
-import JobSearchFilters from "../../../features/jobs/candidate/job-search-filters/JobSearchFilters";
-import type { JobFilters } from "../../../features/jobs/candidate/job-search-filters/JobSearchFilters";
-import JobEmptyState from "../../../features/jobs/shared/job-empty-state/JobEmptyState";
+import JobCard from "../../../features/candidate/jobs/job-card/JobCard";
+import JobSearchFilters from "../../../features/candidate/jobs/job-search-filters/JobSearchFilters";
+import type { JobFilters } from "../../../features/candidate/jobs/job-search-filters/JobSearchFilters";
+import JobEmptyState from "../../../components/shared/jobs/job-empty-state/JobEmptyState";
 import { jobService } from "../../../services/jobService";
 import styles from "./JobSearchPage.module.css";
 

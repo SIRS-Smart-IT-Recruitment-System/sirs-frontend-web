@@ -1,4 +1,4 @@
-import CompanyInterviews from "../../../features/interviews/company/company-interviews/CompanyInterviews";
+import CompanyInterviews from "../../../features/company/interviews/company-interviews/CompanyInterviews";
 
 function InterviewsPage() {
     return <CompanyInterviews />;
