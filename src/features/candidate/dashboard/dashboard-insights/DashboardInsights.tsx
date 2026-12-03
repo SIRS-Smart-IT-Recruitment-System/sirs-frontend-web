@@ -11,31 +11,29 @@ import {
     formatInterviewDate,
     formatInterviewTime,
 } from "../../../../constants/candidateActivityPreview";
-import { JOB_PREVIEW_ITEMS } from "../../../../constants/jobPreviewData";
 import { ROUTES } from "../../../../routers/routePaths";
 import type { CandidateProfileResponse } from "../../../../types/authTypes";
+import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./DashboardInsights.module.css";
 
 const nextInterview = CANDIDATE_INTERVIEWS_PREVIEW.find(
     (interview) => interview.status === "upcoming"
 );
-const seniorJobs = JOB_PREVIEW_ITEMS.filter(
-    (job) => job.level === "Senior" || job.level === "Lead"
-);
-const seniorLow = Math.min(...seniorJobs.map((job) => job.salaryMin));
-const seniorHigh = Math.max(...seniorJobs.map((job) => job.salaryMax));
-
 interface DashboardInsightsProps {
     profile: CandidateProfileResponse | null;
     loading: boolean;
+    jobs: JobPreview[];
 }
 
-function DashboardInsights({ profile, loading }: DashboardInsightsProps) {
+function DashboardInsights({ profile, loading, jobs }: DashboardInsightsProps) {
+    const seniorJobs = jobs.filter((job) => (job.level === "Senior" || job.level === "Lead") && job.salaryMax > 0);
+    const seniorLow = Math.min(...seniorJobs.map((job) => job.salaryMin || job.salaryMax));
+    const seniorHigh = Math.max(...seniorJobs.map((job) => job.salaryMax));
     const values = [
         profile?.name?.trim(),
         profile?.bio?.trim(),
         profile?.phoneNumber?.trim(),
-        /^https?:\/\//i.test(profile?.cvUrl?.trim() ?? ""),
+        profile?.cvUrl?.trim(),
         profile?.avatarUrl?.trim(),
         profile?.jobStatus,
     ];
@@ -140,11 +138,11 @@ function DashboardInsights({ profile, loading }: DashboardInsightsProps) {
                     </span>
                     <div>
                         <h2>Mức lương tham khảo</h2>
-                        <p>Dựa trên tin minh họa</p>
+                        <p>Dựa trên tin tuyển dụng đang mở</p>
                     </div>
                 </div>
                 <p className={styles.marketSalary}>
-                    {seniorLow}–{seniorHigh} triệu <small>VNĐ/tháng</small>
+                    {seniorJobs.length ? <>{seniorLow}–{seniorHigh} triệu <small>VNĐ/tháng</small></> : "Chưa có dữ liệu"}
                 </p>
                 <p className={styles.nextPosition}>
                     Các vị trí Senior và Lead trong danh sách việc làm.

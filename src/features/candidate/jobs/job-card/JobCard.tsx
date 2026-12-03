@@ -54,7 +54,7 @@ function JobCard({
             </div>
 
             <p className={styles.salary}>
-                {job.salary} <small>VNĐ/tháng</small>
+                {job.salary} {job.salaryMax > 0 && <small>VNĐ/tháng</small>}
             </p>
             <div className={styles.meta}>
                 <span>

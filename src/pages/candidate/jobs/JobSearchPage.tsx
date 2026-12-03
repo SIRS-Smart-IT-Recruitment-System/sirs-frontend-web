@@ -5,10 +5,13 @@ import {
     Search,
     Sparkles,
 } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import Button from "../../../components/common/button/Button";
 import Dropdown from "../../../components/common/dropdown/Dropdown";
-import { CANDIDATE_RECOMMENDATIONS_PREVIEW } from "../../../constants/candidateActivityPreview";
+import { Spinner } from "../../../components/common";
+import { useJobListings } from "../../../components/shared/jobs/useJobListings";
+import { useCandidateJobRecommendations } from "../../../features/candidate/jobs/job-search/useCandidateJobRecommendations";
+import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
 import JobCard from "../../../features/candidate/jobs/job-card/JobCard";
 import JobSearchFilters from "../../../features/candidate/jobs/job-search-filters/JobSearchFilters";
 import type { JobFilters } from "../../../features/candidate/jobs/job-search-filters/JobSearchFilters";
@@ -16,9 +19,6 @@ import JobEmptyState from "../../../components/shared/jobs/job-empty-state/JobEm
 import { jobService } from "../../../services/jobService";
 import styles from "./JobSearchPage.module.css";
 
-const suggestions = new Map<string, string>(
-    CANDIDATE_RECOMMENDATIONS_PREVIEW.map(({ jobId, reason }) => [jobId, reason])
-);
 const views = [
     {
         id: "",
@@ -66,8 +66,9 @@ function loadSavedJobs(key: string | undefined) {
 
 function JobSearchPage() {
     const [params, setParams] = useSearchParams();
-    const [openJobs] = useState(() => jobService.getCandidateJobs());
-    const hasCompanyJobs = openJobs.some((job) => !job.id.startsWith("preview-"));
+    const { profile } = useOutletContext<CandidateAccount>();
+    const { jobs: openJobs, loading, error, reload } = useJobListings(jobService.listPublicJobs);
+    const suggestions = useCandidateJobRecommendations(profile?.candidateId, openJobs);
     const email = localStorage.getItem("accountEmail")?.trim().toLowerCase();
     const storageKey = email ? "sirs-candidate-saved-jobs:" + email : undefined;
     const [savedJobs, setSavedJobs] = useState(() => loadSavedJobs(storageKey));
@@ -101,7 +102,7 @@ function JobSearchPage() {
                 ? b.salaryMax - a.salaryMax
                 : (a.postedDaysAgo ?? Infinity) - (b.postedDaysAgo ?? Infinity)
         );
-    const noSavedJobs = view.id === "saved" && savedJobs.size === 0;
+    const noSavedJobs = view.id === "saved" && !openJobs.some((job) => savedJobs.has(job.id));
 
     function updateSearch(values: Record<string, string>) {
         const next = new URLSearchParams(params);
@@ -137,9 +138,6 @@ function JobSearchPage() {
                         quan tâm.
                     </p>
                 </div>
-                <span className={styles.preview}>
-                    {hasCompanyJobs ? "Có dữ liệu minh họa" : "Dữ liệu minh họa"}
-                </span>
             </header>
 
             <JobSearchFilters
@@ -202,7 +200,11 @@ function JobSearchPage() {
                           : "việc làm phù hợp"}
                 </h2>
 
-                {jobs.length > 0 ? (
+                {loading ? <Spinner label="Đang tải việc làm…" /> : error ? (
+                    <JobEmptyState icon={<Search size={25} />} title="Không tải được danh sách việc làm" description="Vui lòng thử tải lại.">
+                        <Button type="button" variant="outline" onClick={reload}>Thử lại</Button>
+                    </JobEmptyState>
+                ) : jobs.length > 0 ? (
                     <div className={styles.grid}>
                         {jobs.map((job) => (
                             <JobCard
@@ -224,12 +226,14 @@ function JobSearchPage() {
                         title={
                             noSavedJobs
                                 ? "Bạn chưa lưu việc làm nào"
-                                : "Chưa có kết quả phù hợp"
+                                : view.id === "suggested" ? "Chưa có việc làm khớp kỹ năng GitHub" : "Chưa có kết quả phù hợp"
                         }
                         description={
                             noSavedJobs
                                 ? "Dùng biểu tượng lưu tin để xem lại những vị trí bạn quan tâm."
-                                : "Thử bỏ bớt bộ lọc hoặc thay đổi từ khóa tìm kiếm."
+                                : view.id === "suggested"
+                                    ? "Cập nhật hồ sơ GitHub hoặc thử bỏ bớt bộ lọc."
+                                    : "Thử bỏ bớt bộ lọc hoặc thay đổi từ khóa tìm kiếm."
                         }
                     >
                         {noSavedJobs ? (

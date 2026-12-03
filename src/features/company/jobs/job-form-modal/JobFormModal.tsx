@@ -52,17 +52,21 @@ const emptyDraft: JobDraft = {
 };
 
 const levelOptions = [
+    { label: "Mọi cấp bậc", value: "Mọi cấp bậc" },
     { label: "Intern", value: "Intern" },
     { label: "Fresher", value: "Fresher" },
     { label: "Junior", value: "Junior" },
     { label: "Middle", value: "Middle" },
     { label: "Senior", value: "Senior" },
     { label: "Lead", value: "Lead" },
+    { label: "Manager", value: "Manager" },
 ];
 
 const workTypeOptions = [
     { label: "Toàn thời gian", value: "Toàn thời gian" },
     { label: "Bán thời gian", value: "Bán thời gian" },
+    { label: "Hợp đồng", value: "Hợp đồng" },
+    { label: "Thực tập", value: "Thực tập" },
     { label: "Hybrid", value: "Hybrid" },
     { label: "Từ xa (Remote)", value: "Từ xa" },
 ];
@@ -123,6 +127,10 @@ function JobFormModal({
 
         if (!draft.title.trim()) {
             setError("Vui lòng nhập tiêu đề tin tuyển dụng.");
+            return;
+        }
+        if (!draft.description.trim() || !draft.location.trim() || !draft.workType || !draft.level) {
+            setError("Nhập mô tả, địa điểm, hình thức và cấp bậc của vị trí.");
             return;
         }
 
@@ -199,7 +207,8 @@ function JobFormModal({
                         label="Vị trí / chuyên môn"
                         name="category"
                         value={draft.category}
-                        onChange={updateDraft}
+                        disabled
+                        title="Job API chưa có trường chuyên môn riêng."
                         placeholder="Ví dụ: Backend, Frontend, DevOps..."
                     />
                     <Input

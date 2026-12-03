@@ -1,6 +1,5 @@
 import {
     CalendarDays,
-    FileText,
     Mail,
     Pencil,
     Phone,
@@ -10,6 +9,7 @@ import {
 import { Avatar, Button, Spinner } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
 import type { CandidateProfileResponse } from "../../../../types/authTypes";
+import CVStorage from "../cv-storage/CVStorage";
 
 import styles from "./CandidateProfileSummary.module.css";
 
@@ -18,7 +18,7 @@ interface CandidateProfileSummaryProps {
     email?: string;
     loading: boolean;
     canEdit: boolean;
-    cvUrl?: string;
+    onCvChanged: () => Promise<void>;
     onEdit: () => void;
     onShare: () => void;
 }
@@ -28,7 +28,7 @@ function CandidateProfileSummary({
     email,
     loading,
     canEdit,
-    cvUrl,
+    onCvChanged,
     onEdit,
     onShare,
 }: CandidateProfileSummaryProps) {
@@ -102,16 +102,11 @@ function CandidateProfileSummary({
                             <Pencil size={16} />
                             {profile ? "Chỉnh sửa hồ sơ" : "Tạo hồ sơ"}
                         </Button>
-                        {cvUrl && (
-                            <a
-                                className={styles.secondaryAction}
-                                href={cvUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <FileText size={16} /> Xem CV
-                            </a>
-                        )}
+                        {profile && <CVStorage
+                            cvUrl={profile.cvUrl?.trim()}
+                            className={styles.secondaryAction}
+                            onChanged={onCvChanged}
+                        />}
                         {profile && (
                             <Button
                                 variant="outline"

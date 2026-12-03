@@ -16,19 +16,19 @@ import RecruitmentTools from "../../../features/company/profile/recruitment-tool
 import InterviewSchedule from "../../../features/company/profile/interview-schedule/InterviewSchedule";
 import CompanyRecords from "../../../features/company/profile/company-records/CompanyRecords";
 import EditCompanyModal from "../../../features/company/profile/edit-company-modal/EditCompanyModal";
-import { COMPANY_JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
+import { Spinner } from "../../../components/common";
+import { useJobListings } from "../../../components/shared/jobs/useJobListings";
+import { jobService } from "../../../services/jobService";
 import { getCompanyProfile } from "../../../services/companyProfileService";
 import type { CompanyProfileResponse } from "../../../types/authTypes";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import styles from "./CompanyProfile.module.css";
 
-const openJobs = COMPANY_JOB_PREVIEW_ITEMS.filter((job) => job.status === "Đang mở");
-
-type ProfileSection = "Tổng quan minh họa" | "Doanh nghiệp" | "Đội ngũ";
+type ProfileSection = "Tổng quan" | "Doanh nghiệp" | "Đội ngũ";
 
 function CompanyProfile() {
-    const [section, setSection] = useState<ProfileSection>("Tổng quan minh họa");
-    const sections: ProfileSection[] = ["Tổng quan minh họa", "Doanh nghiệp", "Đội ngũ"];
+    const [section, setSection] = useState<ProfileSection>("Tổng quan");
+    const sections: ProfileSection[] = ["Tổng quan", "Doanh nghiệp", "Đội ngũ"];
 
     return (
         <div className={ui.page}>
@@ -39,47 +39,64 @@ function CompanyProfile() {
                     </button>
                 ))}
             </nav>
-            {section === "Tổng quan minh họa" ? (
-                <>
-                    <header className={ui.heading}>
-                        <div><h1>Hồ sơ nhà tuyển dụng</h1><p>Thông tin doanh nghiệp, thành viên và hoạt động tuyển dụng.</p></div>
-                        <div className={styles.sampleActions}>
-                            <Button variant="outline" onClick={() => setSection("Đội ngũ")}><Users size={16} /> Đội ngũ</Button>
-                            <Link className={ui.primaryLink} to={ROUTES.RECRUITER.JOB_CREATE}><Plus size={16} /> Tạo tin mới</Link>
-                        </div>
-                    </header>
-                    <CompanyStatistics openJobs={openJobs.length} />
-                    <section className={styles.sampleHeader} aria-label="Hồ sơ minh họa">
-                        <Building2 size={32} aria-hidden="true" />
-                        <div>
-                            <small>Doanh nghiệp minh họa</small>
-                            <h2>Tập đoàn Công nghệ VinTech</h2>
-                            <p>nghiadang321@gmail.com · +84 (0) 28 7300 8888</p>
-                            <p>Tầng 12, Tòa nhà VinTech Tower, Quận 1, TP. Hồ Chí Minh</p>
-                            <div className={styles.specialties}><span>Fintech & Banking</span><span>Hệ thống phân tán</span><span>AI & Cloud Infrastructure</span></div>
-                        </div>
-                        <Button variant="outline" onClick={() => setSection("Doanh nghiệp")}>Xem hồ sơ doanh nghiệp</Button>
-                    </section>
-                    <p className={styles.previewNotice}>Dữ liệu minh họa cho hồ sơ, hiệu quả và hoạt động tuyển dụng.</p>
-                    <div className={styles.columns}>
-                        <div className={styles.stack}>
-                            <ActiveJobs jobs={openJobs} />
-                            <RecruitmentExpertise />
-                            <RecruitmentActivity />
-                        </div>
-                        <aside className={styles.stack}>
-                            <section><h2>Đội ngũ tuyển dụng</h2><button className={ui.textButton} onClick={() => setSection("Đội ngũ")}>Xem thành viên doanh nghiệp →</button></section>
-                            <RecruitmentTools />
-                            <InterviewSchedule />
-                        </aside>
-                    </div>
-                </>
-            ) : <LiveCompanyProfile section={section} />}
+            <LiveCompanyProfile section={section} onSectionChange={setSection} />
         </div>
     );
 }
 
-function LiveCompanyProfile({ section }: { section: Exclude<ProfileSection, "Tổng quan minh họa"> }) {
+function CompanyOverview({ company, email, onSectionChange }: {
+    company: CompanyProfileResponse | null;
+    email: string | null;
+    onSectionChange: (section: ProfileSection) => void;
+}) {
+    const { jobs, loading, error, reload } = useJobListings(jobService.listCompanyJobs);
+    const openJobs = jobs.filter((job) => job.status === "Đang mở");
+    const skills = [...new Set(openJobs.flatMap((job) => job.technologies ?? []))];
+    return <>
+        <header className={ui.heading}>
+            <div><h1>Hồ sơ nhà tuyển dụng</h1><p>Thông tin doanh nghiệp, thành viên và hoạt động tuyển dụng.</p></div>
+            <div className={styles.sampleActions}>
+                <Button variant="outline" onClick={() => onSectionChange("Đội ngũ")}><Users size={16} /> Đội ngũ</Button>
+                <Link className={ui.primaryLink} to={ROUTES.RECRUITER.JOB_CREATE}><Plus size={16} /> Tạo tin mới</Link>
+            </div>
+        </header>
+        <CompanyStatistics openJobs={loading || error ? "—" : openJobs.length} />
+        <section className={styles.sampleHeader} aria-label="Hồ sơ doanh nghiệp">
+            <Building2 size={32} aria-hidden="true" />
+            <div>
+                <small>Doanh nghiệp</small>
+                <h2>{company?.companyName ?? "Hồ sơ doanh nghiệp"}</h2>
+                {email && <p>{email}</p>}
+                {company?.headquartersAddress && <p>{company.headquartersAddress}</p>}
+                {skills.length > 0 && <div className={styles.specialties}>{skills.slice(0, 3).map((skill) => <span key={skill}>{skill}</span>)}</div>}
+            </div>
+            <Button variant="outline" onClick={() => onSectionChange("Doanh nghiệp")}>Xem hồ sơ doanh nghiệp</Button>
+        </section>
+        <p className={styles.previewNotice}>Chỉ số ứng tuyển, hiệu quả và lịch phỏng vấn là dữ liệu minh họa.</p>
+        <div className={styles.columns}>
+            <div className={styles.stack}>
+                {loading ? <Spinner label="Đang tải tin tuyển dụng…" /> : error ? (
+                    <div role="alert">
+                        <p>Không tải được tin tuyển dụng.</p>
+                        <Button type="button" variant="outline" onClick={reload}>Thử lại</Button>
+                    </div>
+                ) : <ActiveJobs jobs={openJobs} />}
+                <RecruitmentExpertise skills={skills} />
+                <RecruitmentActivity />
+            </div>
+            <aside className={styles.stack}>
+                <section><h2>Đội ngũ tuyển dụng</h2><button className={ui.textButton} onClick={() => onSectionChange("Đội ngũ")}>Xem thành viên doanh nghiệp →</button></section>
+                <RecruitmentTools />
+                <InterviewSchedule />
+            </aside>
+        </div>
+    </>;
+}
+
+function LiveCompanyProfile({ section, onSectionChange }: {
+    section: ProfileSection;
+    onSectionChange: (section: ProfileSection) => void;
+}) {
     const email = localStorage.getItem("accountEmail");
     const [company, setCompany] = useState<CompanyProfileResponse | null>(null);
     const [loading, setLoading] = useState(true);
@@ -125,6 +142,10 @@ function LiveCompanyProfile({ section }: { section: Exclude<ProfileSection, "T�
         setCompany(updated);
         setEditing(false);
         setSaved(true);
+    }
+
+    if (section === "Tổng quan") {
+        return <CompanyOverview company={company} email={email} onSectionChange={onSectionChange} />;
     }
 
     return (
