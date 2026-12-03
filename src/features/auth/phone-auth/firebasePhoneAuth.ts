@@ -8,16 +8,34 @@ import {
     type ConfirmationResult,
 } from "firebase/auth";
 
+const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBCcD3jtXidxs4QGDO73__2qzYPKKfm068",
+    authDomain: "sirs-auth.firebaseapp.com",
+    projectId: "sirs-auth",
+    storageBucket: "sirs-auth.firebasestorage.app",
+    messagingSenderId: "522554467802",
+    appId: "1:522554467802:web:4b411fbcae1a96d11b4ce3",
+};
+
 const firebaseConfig = {
-    apiKey: (import.meta.env.VITE_FIREBASE_API_KEY as string | undefined)?.trim() || "",
-    authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined)?.trim() || "",
-    projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined)?.trim() || "",
+    apiKey:
+        (import.meta.env.VITE_FIREBASE_API_KEY as string | undefined)?.trim() ||
+        DEFAULT_FIREBASE_CONFIG.apiKey,
+    authDomain:
+        (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined)?.trim() ||
+        DEFAULT_FIREBASE_CONFIG.authDomain,
+    projectId:
+        (import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined)?.trim() ||
+        DEFAULT_FIREBASE_CONFIG.projectId,
     storageBucket:
-        (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined)?.trim() || undefined,
+        (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined)?.trim() ||
+        DEFAULT_FIREBASE_CONFIG.storageBucket,
     messagingSenderId:
         (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined)?.trim() ||
-        undefined,
-    appId: (import.meta.env.VITE_FIREBASE_APP_ID as string | undefined)?.trim() || undefined,
+        DEFAULT_FIREBASE_CONFIG.messagingSenderId,
+    appId:
+        (import.meta.env.VITE_FIREBASE_APP_ID as string | undefined)?.trim() ||
+        DEFAULT_FIREBASE_CONFIG.appId,
 };
 
 export const firebasePhoneConfigured = Boolean(
