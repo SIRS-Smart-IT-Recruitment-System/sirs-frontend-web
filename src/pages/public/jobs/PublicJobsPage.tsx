@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
+import { Button, Spinner } from "../../../components/common";
+import { useJobListings } from "../../../components/shared/jobs/useJobListings";
+import { jobService } from "../../../services/jobService";
 import PublicJobFilters from "../../../features/public/jobs/public-job-filters/PublicJobFilters";
 import type { PublicJobFilterGroup } from "../../../features/public/jobs/public-job-filters/PublicJobFilters";
 import PublicJobResults from "../../../features/public/jobs/public-job-results/PublicJobResults";
@@ -10,9 +12,6 @@ import PublicJobStats from "../../../features/public/jobs/public-job-stats/Publi
 import type { JobPreview } from "../../../types/jobTypes";
 import styles from "./PublicJobsPage.module.css";
 
-const jobs = JOB_PREVIEW_ITEMS.filter((job) => job.status === "Đang mở");
-const locations = [...new Set(jobs.map((job) => job.location))].sort();
-const levels = [...new Set(jobs.map((job) => job.level))].sort();
 const salaryOptions = [20, 40, 60, 90];
 const pageSize = 4;
 const savedKey = "sirs-public-saved-jobs";
@@ -32,7 +31,7 @@ const sortOptions = [
     {
         id: "popular",
         label: "Quan tâm nhiều",
-        compare: (a: JobPreview, b: JobPreview) => b.applicants - a.applicants,
+        compare: (a: JobPreview, b: JobPreview) => (b.applicants ?? 0) - (a.applicants ?? 0),
     },
 ];
 
@@ -58,6 +57,14 @@ function loadSavedJobs() {
 function PublicJobsPage() {
     const [params, setParams] = useSearchParams();
     const [saved, setSaved] = useState(loadSavedJobs);
+    const { jobs, loading, error, reload } = useJobListings(jobService.listPublicJobs);
+    const locations = [...new Set(jobs.map((job) => job.location).filter(Boolean))].sort();
+    const levels = [...new Set(jobs.map((job) => job.level).filter(Boolean))].sort();
+    const haveApplicantCounts = jobs.some((job) => job.applicants !== undefined);
+    const availableSorts = sortOptions.map((option) => ({
+        ...option,
+        disabled: option.id === "popular" && !haveApplicantCounts,
+    }));
     const keyword = params.get("q") ?? "";
     const location = params.get("location") ?? "";
     const level = params.get("level") ?? "";
@@ -65,7 +72,7 @@ function PublicJobsPage() {
     const work = params.getAll("work");
     const tech = params.getAll("tech");
     const perks = params.getAll("benefit");
-    const sort = sortOptions.find(({ id }) => id === params.get("sort")) ?? sortOptions[0];
+    const sort = availableSorts.find(({ id, disabled }) => !disabled && id === params.get("sort")) ?? availableSorts[0];
     const savedOnly = params.get("saved") === "1";
     const searchTokens = normalize(keyword.trim()).split(/\s+/).filter(Boolean);
 
@@ -174,17 +181,22 @@ function PublicJobsPage() {
                             salary,
                             savedOnly,
                         }}
-                        savedCount={saved.size}
+                        savedCount={jobs.filter((job) => saved.has(job.id)).length}
                         onToggleFilter={toggleFilter}
                         onSalaryChange={(value) => update({ min: value })}
                         onToggleSavedOnly={() => update({ saved: savedOnly ? "" : "1" })}
                         onClear={clearFilters}
                     />
 
-                    <PublicJobResults
+                    {loading ? <Spinner label="Đang tải việc làm…" /> : error ? (
+                        <div role="alert">
+                            <p>Không tải được danh sách việc làm.</p>
+                            <Button type="button" variant="outline" onClick={reload}>Thử lại</Button>
+                        </div>
+                    ) : <PublicJobResults
                         visibleJobs={visibleJobs}
                         resultCount={filtered.length}
-                        sortOptions={sortOptions}
+                        sortOptions={availableSorts}
                         selectedSort={sort.id}
                         saved={saved}
                         page={page}
@@ -193,7 +205,7 @@ function PublicJobsPage() {
                         onToggleSaved={toggleSaved}
                         onPageChange={changePage}
                         onClear={clearFilters}
-                    />
+                    />}
                 </div>
             </div>
         </>

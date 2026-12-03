@@ -9,10 +9,11 @@ import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./PublicJobStats.module.css";
 
 function PublicJobStats({ jobs }: { jobs: readonly JobPreview[] }) {
+    const highestSalary = Math.max(0, ...jobs.map((job) => job.salaryMax));
     return (
         <div
             className={styles.stats}
-            aria-label="Tổng quan danh sách minh họa"
+            aria-label="Tổng quan danh sách việc làm"
         >
             <Stat
                 icon={<BriefcaseBusiness size={22} />}
@@ -26,7 +27,7 @@ function PublicJobStats({ jobs }: { jobs: readonly JobPreview[] }) {
             />
             <Stat
                 icon={<Wallet size={22} />}
-                value={Math.max(...jobs.map((job) => job.salaryMax)) + " triệu"}
+                value={highestSalary > 0 ? highestSalary + " triệu" : "—"}
                 label="Mức lương cao nhất"
             />
             <Stat

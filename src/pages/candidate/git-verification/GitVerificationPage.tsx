@@ -81,9 +81,12 @@ async function loadGitPage(candidateId: string): Promise<GitPageData> {
 
     try {
         const status = await gitAnalysisService.getStatus(candidateId);
+        const repositories = status?.account
+            ? await gitAnalysisService.getRepositories(candidateId).catch(() => status.repositories)
+            : status?.repositories;
         return {
             account: status?.account ?? null,
-            repositories: status?.repositories ?? [],
+            repositories: repositories ?? [],
             report: status?.report ?? null,
             error,
         };
@@ -312,6 +315,12 @@ export default function GitVerificationPage() {
         setError(null);
         setSuccessMessage(null);
         try {
+            const selected = await gitAnalysisService.selectRepositories(candidateId, selectedRepoIds);
+            const updated = new Map(selected.map((repo) => [repo.id, repo]));
+            const selectedIds = new Set(selectedRepoIds);
+            setRepos((current) => current.map((repo) =>
+                updated.get(repo.id) ?? { ...repo, isSelected: selectedIds.has(repo.id) }
+            ));
             const reportData = await gitAnalysisService.analyzeGit(
                 candidateId,
                 selectedRepoIds

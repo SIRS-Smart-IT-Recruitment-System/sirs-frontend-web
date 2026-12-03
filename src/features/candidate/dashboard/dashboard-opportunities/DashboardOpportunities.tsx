@@ -2,15 +2,21 @@ import { ArrowUpRight, ClipboardList, Sparkles } from "lucide-react";
 import { generatePath, Link } from "react-router-dom";
 import {
     CANDIDATE_APPLICATIONS_PREVIEW,
-    CANDIDATE_RECOMMENDATIONS_PREVIEW,
 } from "../../../../constants/candidateActivityPreview";
 import { JOB_PREVIEW_ITEMS } from "../../../../constants/jobPreviewData";
 import { ROUTES } from "../../../../routers/routePaths";
+import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./DashboardOpportunities.module.css";
 
 const jobById = new Map(JOB_PREVIEW_ITEMS.map((job) => [job.id, job]));
 
-function DashboardOpportunities() {
+function DashboardOpportunities({ jobs, recommendations, jobsLoading, jobsError }: {
+    jobs: JobPreview[];
+    recommendations: ReadonlyMap<string, string>;
+    jobsLoading: boolean;
+    jobsError: boolean;
+}) {
+    const recommendedJobs = jobs.filter((job) => recommendations.has(job.id)).slice(0, 3);
     return (
         <>
             <section
@@ -85,12 +91,15 @@ function DashboardOpportunities() {
                     </Link>
                 </div>
                 <div className={styles.recommendations}>
-                    {CANDIDATE_RECOMMENDATIONS_PREVIEW.map(({ jobId, reason }) => {
-                        const job = jobById.get(jobId);
-                        if (!job) return null;
+                    {!recommendedJobs.length && (
+                        <p role="status">{jobsLoading ? "Đang tải việc làm…" : jobsError
+                            ? "Không tải được danh sách việc làm."
+                            : "Chưa có vị trí khớp kỹ năng GitHub của bạn."}</p>
+                    )}
+                    {recommendedJobs.map((job) => {
                         return (
                             <article
-                                key={jobId}
+                                key={job.id}
                                 className={styles.recommendation}
                             >
                                 <div className={styles.jobHeading}>
@@ -108,10 +117,10 @@ function DashboardOpportunities() {
                                     </div>
                                 </div>
                                 <p className={styles.jobSalary}>
-                                    {job.salary} <small>VNĐ/tháng</small>
+                                    {job.salary} {job.salaryMax > 0 && <small>VNĐ/tháng</small>}
                                 </p>
                                 <p className={styles.reason}>
-                                    <Sparkles size={16} /> {reason}
+                                    <Sparkles size={16} /> {recommendations.get(job.id)}
                                 </p>
                                 <div className={styles.tags}>
                                     {job.technologies?.map((technology) => (
@@ -121,7 +130,7 @@ function DashboardOpportunities() {
                                 <Link
                                     className={styles.solidAction}
                                     to={generatePath(ROUTES.CANDIDATE.JOB_DETAIL, {
-                                        id: jobId,
+                                        id: job.id,
                                     })}
                                 >
                                     Xem tin & ứng tuyển

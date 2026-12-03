@@ -17,12 +17,13 @@ import {
 import Button from "../../../common/button/Button";
 import FileUpload from "../../../common/file-upload/FileUpload";
 import Modal from "../../../common/modal/Modal";
+import Spinner from "../../../common/spinner/Spinner";
 import JobsPreviewLayout from "../jobs-preview-layout/JobsPreviewLayout";
 import JobEmptyState from "../job-empty-state/JobEmptyState";
-import { JOB_PREVIEW_ITEMS } from "../../../../constants/jobPreviewData";
+import { useJobDetail } from "../useJobDetail";
+import { jobDeadlineISO } from "../../../../constants/jobPreviewData";
 import { ROLE } from "../../../../constants/role";
 import { ROUTES } from "../../../../routers/routePaths";
-import { jobService } from "../../../../services/jobService";
 
 import styles from "./JobDetail.module.css";
 
@@ -34,8 +35,8 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const [selectedCv, setSelectedCv] = useState<File | null>(null);
     const [applyInfo, setApplyInfo] = useState("");
     const [shareInfo, setShareInfo] = useState("");
-    const jobs = publicView ? JOB_PREVIEW_ITEMS : jobService.getCandidateJobs();
-    const job = jobs.find((item) => item.id === id);
+    const { job, loading, error, reload } = useJobDetail(id);
+    const deadline = job?.deadline ? jobDeadlineISO(job.deadline) : undefined;
     const search = typeof state?.candidateJobSearch === "string" && state.candidateJobSearch.startsWith("?")
         ? state.candidateJobSearch : "";
     const backPath = publicView ? ROUTES.PUBLIC_JOBS : ROUTES.CANDIDATE.JOBS + search;
@@ -54,11 +55,6 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
 
     async function shareJob() {
         if (!job) return;
-        if (!JOB_PREVIEW_ITEMS.some((item) => item.id === job.id)) {
-            setShareInfo("Tin này chưa có liên kết công khai để chia sẻ.");
-            return;
-        }
-
         setShareInfo("");
         const path = generatePath(ROUTES.PUBLIC_JOB_DETAIL, { id: job.id });
         const url = new URL(path, window.location.origin).href;
@@ -101,7 +97,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
         <>
             <JobsPreviewLayout
                 className={publicView ? styles.publicDetail : undefined}
-                showPreviewNotice={Boolean(job?.id.startsWith("preview-"))}
+                showPreviewNotice={false}
             >
                 <button
                     type="button"
@@ -112,17 +108,17 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                     Quay lại danh sách việc làm
                 </button>
 
-                {!job ? (
+                {loading ? <Spinner label="Đang tải chi tiết việc làm…" /> : !job ? (
                     <JobEmptyState
                         icon={<BriefcaseBusiness size={25} />}
-                        title="Không tìm thấy tin tuyển dụng"
-                        description="Tin này hiện không có trong danh sách việc làm."
+                        title={error ?? "Không tìm thấy tin tuyển dụng"}
+                        description={error ? "Vui lòng thử tải lại." : "Tin này hiện không có trong danh sách việc làm."}
                     >
                         <Button
                             type="button"
-                            onClick={() => navigate(backPath)}
+                            onClick={error ? reload : () => navigate(backPath)}
                         >
-                            Mở danh sách việc làm
+                            {error ? "Thử lại" : "Mở danh sách việc làm"}
                         </Button>
                     </JobEmptyState>
                 ) : (
@@ -230,7 +226,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                         <span>
                                             Hạn nộp
                                             <strong>
-                                                {job.deadline}
+                                                {deadline ? new Date(deadline + "T00:00:00").toLocaleDateString("vi-VN") : job.deadline || "—"}
                                             </strong>
                                         </span>
                                     </div>
@@ -239,7 +235,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                         <span>
                                             Hồ sơ quan tâm
                                             <strong>
-                                                {job.applicants} ứng viên
+                                                {job.applicants === undefined ? "Chưa có dữ liệu" : `${job.applicants} ứng viên`}
                                             </strong>
                                         </span>
                                     </div>

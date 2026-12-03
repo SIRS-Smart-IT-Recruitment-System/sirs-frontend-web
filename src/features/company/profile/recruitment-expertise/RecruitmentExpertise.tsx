@@ -1,27 +1,14 @@
 import { ShieldCheck } from "lucide-react";
 import CompanyPanel, { CompanyPanelTags } from "../company-panel/CompanyPanel";
 
-const specialties = [
-    "Backend Java / Go",
-    "Cloud & DevOps",
-    "AI / ML Engineering",
-    "Kiến trúc hệ thống",
-    "Tuyển dụng quản lý kỹ thuật",
-    "Đánh giá năng lực",
-];
-
-function RecruitmentExpertise() {
+function RecruitmentExpertise({ skills }: { skills: string[] }) {
     return (
         <CompanyPanel
             title="Chuyên môn tuyển dụng"
             icon={<ShieldCheck size={20} />}
         >
-            <p>
-                Tìm kiếm nhân sự kỹ thuật cấp cao cho đội ngũ sản phẩm và hạ tầng.
-                Phối hợp với quản lý kỹ thuật để xây dựng tiêu chí đánh giá,
-                phỏng vấn chuyên môn và theo sát ứng viên đến ngày nhận việc.
-            </p>
-            <CompanyPanelTags items={specialties} />
+            <p>{skills.length ? "Kỹ năng yêu cầu trong các tin đang mở." : "Chưa có dữ liệu kỹ năng từ tin tuyển dụng."}</p>
+            {skills.length > 0 && <CompanyPanelTags items={skills} />}
         </CompanyPanel>
     );
 }
