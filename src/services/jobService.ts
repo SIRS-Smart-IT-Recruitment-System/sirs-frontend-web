@@ -1,4 +1,4 @@
-import { skillsInText } from "../features/jobs/jobSkills";
+import { skillsInText } from "../features/company/jobs/jobSkills";
 import api from "./api";
 import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS, jobDeadlineISO } from "../constants/jobPreviewData";
 import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";

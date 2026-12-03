@@ -6,7 +6,7 @@ import {
     useNavigate,
 } from "react-router-dom";
 
-import { Bell, ChevronDown, CircleHelp, UserRound, LogOut } from "lucide-react";
+import { Bell, UserRound, LogOut } from "lucide-react";
 
 import { ROUTES } from "../../../routers/routePaths.ts";
 import { navigation } from "../../../constants/navigation";
@@ -47,7 +47,6 @@ function Header({
 }: HeaderProps) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const [showHelp, setShowHelp] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
     const [showAccount, setShowAccount] = useState(false);
     const accountArea = useRef<HTMLDivElement>(null);
@@ -70,12 +69,12 @@ function Header({
     }, [showAccount]);
 
     const { profile, userRole, defaultUserName } = HEADER_CONFIG[role];
-    const displayName = accountName?.trim() || (role === "company" && localStorage.getItem("accountEmail")) || getLoginName() || defaultUserName;
+    const displayName = accountName?.trim() || getLoginName() || defaultUserName;
     const currentPage = [...detailPages, ...navigation[role]].find(
         (item) => matchPath(item.path, pathname)
     );
     const pageTitle = matchPath(profile.path, pathname)
-        ? (role === "company" ? "Hồ sơ nhà tuyển dụng" : profile.title)
+        ? profile.title
         : currentPage?.label;
 
     // Xử lý mở Modal đăng xuất
@@ -126,11 +125,6 @@ function Header({
             </nav>
             <div className={styles.headerRight}>
                 <span className={styles.language} title="Tiếng Việt">VI</span>
-                {role === "company" && (
-                    <button type="button" className={styles.helpButton} title="Trợ giúp" onClick={() => setShowHelp(true)}>
-                        <CircleHelp size={20} />
-                    </button>
-                )}
                 <button
                     type="button"
                     className={styles.iconButton}
@@ -161,7 +155,7 @@ function Header({
                     <button
                         type="button"
                         ref={accountButton}
-                        className={role === "company" ? styles.companyAccount : styles.avatarButton}
+                        className={styles.avatarButton}
                         onClick={(event) => {
                             event.currentTarget.focus({ preventScroll: true });
                             setShowAccount((open) => !open);
@@ -171,9 +165,6 @@ function Header({
                         aria-expanded={showAccount}
                         aria-controls={showAccount ? accountPanel : undefined}
                     >
-                        {role === "company" && (
-                            <span className={styles.accountText}><strong>{displayName}</strong><small>{userRole}</small></span>
-                        )}
                         <Avatar
                             key={avatarUrl}
                             name={displayName}
@@ -181,7 +172,6 @@ function Header({
                             className={styles.avatar}
                             size="sm"
                         />
-                        {role === "company" && <ChevronDown size={16} aria-hidden="true" />}
                     </button>
 
                     {showAccount && (
@@ -216,9 +206,6 @@ function Header({
                 </div>
             </div>
 
-            <Modal isOpen={showHelp} onClose={() => setShowHelp(false)} title="Trợ giúp">
-                <p>Vào Quản lý ứng viên để xem hồ sơ đã nộp hoặc đối sánh Git. Trong Lịch phỏng vấn, chọn Xem chi tiết để xem thông tin và đánh giá của từng lịch.</p>
-            </Modal>
             <Modal
                 isOpen={showNotifications}
                 onClose={() => setShowNotifications(false)}

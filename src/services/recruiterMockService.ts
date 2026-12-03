@@ -1,6 +1,6 @@
 import { gitAnalysisService, type VerifiedCandidate } from "./gitAnalysisService";
 import { jobService, type CompanyJobItem } from "./jobService";
-import { canonicalSkill, skillsInText } from "../features/jobs/jobSkills";
+import { canonicalSkill, skillsInText } from "../features/company/jobs/jobSkills";
 import type { Application, RecruitmentData } from "../types/recruitmentTypes";
 
 type CandidateProfile = Omit<Application, "job" | "matchedJobTitle" | "matchScore" | "isRelevant" | "matchedSkills" | "missingSkills">;
