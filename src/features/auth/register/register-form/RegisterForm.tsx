@@ -2,20 +2,28 @@ import styles from "./RegisterForm.module.css";
 import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import SocialLogin from "../../social-login/SocialLogin.tsx";
+import PhoneAuthForm from "../../phone-auth/PhoneAuthForm.tsx";
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
 import { checkEmailExists } from "../../../../services/authService.ts";
 import type { CheckEmailResult } from "../../../../services/authService.ts";
+import type { AuthResponse } from "../../../../types/authTypes.ts";
 
 interface RegisterFormProps {
     onLogin: () => void;
     onContinue: (email: string, password: string) => void;
+    onPhoneRegisterSuccess?: (account: AuthResponse) => void | Promise<void>;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_DUPLICATE_MESSAGE = "Email này đã được sử dụng";
 
-const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
+const RegisterForm = ({
+    onLogin,
+    onContinue,
+    onPhoneRegisterSuccess,
+}: RegisterFormProps) => {
+    const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -167,6 +175,33 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                 </p>
             </div>
 
+            <div className={styles.methodTabs} role="tablist" aria-label="Phương thức đăng ký">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "email"}
+                    className={`${styles.methodTab} ${authMethod === "email" ? styles.methodTabActive : ""}`}
+                    onClick={() => setAuthMethod("email")}
+                >
+                    Email
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "phone"}
+                    className={`${styles.methodTab} ${authMethod === "phone" ? styles.methodTabActive : ""}`}
+                    onClick={() => setAuthMethod("phone")}
+                >
+                    Số điện thoại (OTP)
+                </button>
+            </div>
+
+            {authMethod === "phone" ? (
+                <PhoneAuthForm
+                    mode="register"
+                    onSuccess={(account) => onPhoneRegisterSuccess?.(account)}
+                />
+            ) : (
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -239,6 +274,7 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                     {isChecking ? "Đang kiểm tra..." : "Tiếp tục"}
                 </Button>
             </form>
+            )}
 
             <div className={styles.loginLink}>
                 Đã có tài khoản?

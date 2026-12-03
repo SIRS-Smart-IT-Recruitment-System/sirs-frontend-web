@@ -1,0 +1,95 @@
+.phoneAuth {
+    display: grid;
+    gap: 14px;
+}
+
+.rolePicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.roleLabel {
+    font-size: var(--font-size-label);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.roleTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex: 1;
+}
+
+.roleTab {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.roleTab:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.roleTabActive {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-surface-secondary);
+}
+
+.phoneRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.sendOtpBtn {
+    height: 44px;
+    padding: 0 14px;
+    white-space: nowrap;
+    border-radius: 10px;
+}
+
+.status {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: var(--font-size-label);
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+
+.error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-label);
+}
+
+.submitButton {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+    .phoneRow {
+        grid-template-columns: 1fr;
+    }
+
+    .sendOtpBtn {
+        width: 100%;
+    }
+}

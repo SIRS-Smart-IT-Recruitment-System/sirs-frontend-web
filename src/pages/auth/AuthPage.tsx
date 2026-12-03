@@ -13,8 +13,14 @@ import { hasOAuthCallbackParams } from "../../features/auth/social-login/socialO
 import Toast from "../../components/common/toast/Toast";
 import SocialLoginCallback from "./SocialLoginCallback";
 import { register, saveSession } from "../../services/authService";
-import { createCandidateProfile } from "../../services/candidateProfileService";
-import { createCompanyProfile } from "../../services/companyProfileService";
+import {
+    createCandidateProfile,
+    getCandidateProfile,
+} from "../../services/candidateProfileService";
+import {
+    createCompanyProfile,
+    getCompanyProfile,
+} from "../../services/companyProfileService";
 
 import type {
     AuthResponse,
@@ -85,6 +91,35 @@ function AuthPageContent({ mode }: AuthPageProps) {
     const handleLoginSuccess = (loginResult: AuthResponse) => {
         const dashboard = getDashboardPath(loginResult.role);
         navigate(dashboard ?? ROUTES.HOME, { replace: true });
+    };
+
+    const handlePhoneRegisterSuccess = async (result: AuthResponse) => {
+        const dashboard = getDashboardPath(result.role);
+        if (!dashboard) {
+            navigate(ROUTES.HOME, { replace: true });
+            return;
+        }
+        const normalized = result.role.toUpperCase();
+        try {
+            if (normalized === ROLE.CANDIDATE) {
+                await getCandidateProfile();
+            } else if (normalized === ROLE.RECRUITER) {
+                await getCompanyProfile();
+            }
+            navigate(dashboard, { replace: true });
+        } catch (error) {
+            if (axios.isAxiosError(error) && error.response?.status === 404) {
+                if (normalized === ROLE.CANDIDATE) {
+                    navigate(ROUTES.CANDIDATE.PROFILE, { replace: true });
+                    return;
+                }
+                if (normalized === ROLE.RECRUITER) {
+                    navigate(ROUTES.RECRUITER.PROFILE, { replace: true });
+                    return;
+                }
+            }
+            navigate(dashboard, { replace: true });
+        }
     };
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate
@@ -249,6 +284,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
             {currentPage === "register" && (
                 <RegisterForm
                     onLogin={() => navigate(ROUTES.LOGIN)}
+                    onPhoneRegisterSuccess={handlePhoneRegisterSuccess}
                     onContinue={(email, password) => {
                         setRegisterData({
                             email,

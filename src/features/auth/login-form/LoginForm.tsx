@@ -4,6 +4,7 @@ import { Mail, Lock, ArrowRight } from "lucide-react";
 
 import { Button, Input, Checkbox, Toast } from "../../../components/common";
 import SocialLogin from "../social-login/SocialLogin.tsx";
+import PhoneAuthForm from "../phone-auth/PhoneAuthForm.tsx";
 import { login, saveSession } from "../../../services/authService.ts";
 import type { AuthResponse, LoginRequest } from "../../../types/authTypes.ts";
 import styles from "./LoginForm.module.css";
@@ -20,6 +21,7 @@ const LoginForm = ({
     onLoginSuccess,
 }: LoginFormProps) => {
     const savedEmail = localStorage.getItem("rememberedEmail") || "";
+    const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
     const [email, setEmail] = useState(savedEmail);
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
@@ -151,6 +153,30 @@ const LoginForm = ({
                 </p>
             </div>
 
+            <div className={styles.methodTabs} role="tablist" aria-label="Phương thức đăng nhập">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "email"}
+                    className={`${styles.methodTab} ${authMethod === "email" ? styles.methodTabActive : ""}`}
+                    onClick={() => setAuthMethod("email")}
+                >
+                    Email
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "phone"}
+                    className={`${styles.methodTab} ${authMethod === "phone" ? styles.methodTabActive : ""}`}
+                    onClick={() => setAuthMethod("phone")}
+                >
+                    Số điện thoại (OTP)
+                </button>
+            </div>
+
+            {authMethod === "phone" ? (
+                <PhoneAuthForm mode="login" onSuccess={onLoginSuccess} />
+            ) : (
             <form onSubmit={(e) => {
                 e.preventDefault();
                 handleContinue();
@@ -229,6 +255,7 @@ const LoginForm = ({
                 </Button>
 
             </form>
+            )}
 
             <div className={styles.registerLink}>
                 Chưa có tài khoản?
