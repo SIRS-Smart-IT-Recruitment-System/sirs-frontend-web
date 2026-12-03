@@ -239,3 +239,17 @@ export const COMPANY_JOB_PREVIEW_ITEMS: JobPreview[] = [
         applicants: 31,
     },
 ];
+
+export const stageLabels = ["Sàng lọc", "Đánh giá", "Phỏng vấn", "Đề nghị"];
+export const stageCountsByJob: Partial<Record<string, number[]>> = {
+    "preview-frontend": [10, 4, 3, 1],
+    "preview-backend": [7, 3, 2, 0],
+};
+
+export function jobDeadlineISO(value: string): string | undefined {
+    const input = value.trim();
+    const iso = input.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return undefined;
+    const date = new Date(iso + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso) ? iso : undefined;
+}

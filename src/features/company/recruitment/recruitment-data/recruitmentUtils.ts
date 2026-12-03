@@ -1,4 +1,8 @@
-import type { Application, RecruitmentData, SampleStage } from "../../../../types/recruitmentTypes";
+import type { Application, Interview, RecruitmentData, SampleStage } from "../../../../types/recruitmentTypes";
+
+export function canChangeInterview(meeting: Interview) {
+    return meeting.status !== "Đã hủy" && !meeting.evaluations?.length;
+}
 
 export function dayKey(offset = 0) {
     const ict = new Date(Date.now() + 7 * 3600000);
@@ -7,7 +11,7 @@ export function dayKey(offset = 0) {
 }
 
 export function displayDate(value: string) {
-    return value.split("-").reverse().join("/");
+    return value ? value.split("-").reverse().join("/") : "—";
 }
 
 export function searchable(value: string) {

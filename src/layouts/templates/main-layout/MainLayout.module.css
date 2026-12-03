@@ -77,3 +77,14 @@
         padding-bottom: calc(70px + env(safe-area-inset-bottom));
     }
 }
+
+.layout[data-role="company"] {
+    --color-primary: #1556ad;
+    --color-primary-hover: #003f87;
+    --color-border-light: #e2e5ef;
+    --control-height: 38px;
+    background: #faf8ff;
+}
+@media (min-width: 981px) {
+    .layout[data-role="company"] .contentArea { padding: clamp(20px, 2.1vw, 32px); }
+}

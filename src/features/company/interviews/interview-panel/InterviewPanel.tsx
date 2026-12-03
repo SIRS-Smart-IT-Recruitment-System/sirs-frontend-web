@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, Button } from "../../../../components/common";
 import { ROUTES } from "../../../../routers/routePaths";
-import { displayDate } from "../../recruitment/recruitment-data/recruitmentUtils";
+import { canChangeInterview, displayDate } from "../../recruitment/recruitment-data/recruitmentUtils";
 import type { Application, Interview } from "../../../../types/recruitmentTypes";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
 import { Status, Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./InterviewPanel.module.css";
 
 export default function InterviewPanel({
     item,
@@ -17,12 +16,13 @@ export default function InterviewPanel({
     onCancelled,
 }: {
     item: Interview;
-    applicant: Application;
+    applicant: Pick<Application, "id" | "name" | "job">;
     onClose: () => void;
     onEdit: () => void;
     onCancelled: () => void;
 }) {
-    const { data, save } = useRecruitment();
+    const { data, save, pipeline } = useRecruitment();
+    const submitted = pipeline.enabled && pipeline.submissions.some(a => a.id === applicant.id);
     const [confirm, setConfirm] = useState(false);
     const [error, setError] = useState("");
     function cancel() {
@@ -63,7 +63,7 @@ export default function InterviewPanel({
                             </div>
                         </div>
                     ) : (
-                        item.status !== "Đã hủy" && (
+                        canChangeInterview(item) && (
                             <>
                                 <Button variant="outline" onClick={() => setConfirm(true)}>
                                     Hủy lịch hẹn
@@ -79,15 +79,14 @@ export default function InterviewPanel({
                 <Avatar name={applicant.name} size="lg" />
                 <div>
                     <h2>{applicant.name}</h2>
-                    <p>{applicant.job}</p>
+                    <p>{item.jobAtScheduling ?? applicant.job}</p>
                 </div>
             </div>
-            <p>{applicant.email}</p>
             <Link
                 className={s.textButton}
-                to={ROUTES.RECRUITER.CANDIDATES + "?detail=" + encodeURIComponent(applicant.id)}
+                to={ROUTES.RECRUITER.CANDIDATES + (submitted ? "?tab=submitted&submission=" : "?detail=") + encodeURIComponent(applicant.id)}
             >
-                Xem hồ sơ ứng tuyển →
+                {submitted ? "Xem đơn ứng tuyển →" : "Xem hồ sơ Git →"}
             </Link>
             <section className={s.inset}>
                 <h3>{item.round}</h3>
@@ -121,9 +120,19 @@ export default function InterviewPanel({
                     <p key={p}>{p}</p>
                 ))}
             </section>
+            <section className={s.inset}>
+                <h3>Kết quả đánh giá phỏng vấn</h3>
+                {item.evaluations?.length ? item.evaluations.map((evaluation, index) => (
+                    <dl key={index} className={s.details}>
+                        <dt>Điểm đánh giá</dt><dd>{evaluation.score}</dd>
+                        <dt>Nhận xét</dt><dd className={s.notes}>{evaluation.comments || "—"}</dd>
+                        <dt>Thời điểm nộp</dt><dd>{new Date(evaluation.submittedAt).toLocaleString("vi-VN", {timeZone:"Asia/Ho_Chi_Minh"})} (GMT+7)</dd>
+                    </dl>
+                )) : <p>{submitted ? "Chưa có phiếu đánh giá cho lịch mẫu này." : "Chưa kết nối dịch vụ phiếu đánh giá."}</p>}
+            </section>
             <section>
                 <h3>Ghi chú</h3>
-                <p className={styles.notes}>{item.notes || "Chưa có ghi chú."}</p>
+                <p className={s.notes}>{item.notes || "Chưa có ghi chú."}</p>
             </section>
         </Surface>
     );

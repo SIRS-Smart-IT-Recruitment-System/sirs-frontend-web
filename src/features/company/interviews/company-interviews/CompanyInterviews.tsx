@@ -1,37 +1,47 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { CalendarDays, CalendarPlus, Clock, MapPin, UsersRound, Video, CheckCheck } from "lucide-react";
-import { Avatar, Button, Dropdown } from "../../../../components/common";
-import { ROUTES } from "../../../../routers/routePaths";
+import { useSearchParams } from "react-router-dom";
+import { CalendarDays, CalendarPlus, MapPin, UsersRound, Video } from "lucide-react";
+import { Avatar, Button } from "../../../../components/common";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
-import { dayKey, displayDate, searchable, upcomingInterviews } from "../../recruitment/recruitment-data/recruitmentUtils";
-import { Empty, Metric, SearchField, Status } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import { canChangeInterview, dayKey, displayDate, searchable, upcomingInterviews } from "../../recruitment/recruitment-data/recruitmentUtils";
+import { Empty, SearchField, Status } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import InterviewPanel from "../interview-panel/InterviewPanel";
+import PipelineSource from "../../recruitment/recruitment-ui/PipelineSource";
 import InterviewForm from "../interview-form/InterviewForm";
+import c from "../../recruitment/recruitment-ui/Console.module.css";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./CompanyInterviews.module.css";
 
 export default function CompanyInterviews() {
-    const { data } = useRecruitment();
+    const { data, pipeline, directoryState } = useRecruitment();
     const [params, setParams] = useSearchParams();
     const [message, setMessage] = useState("");
     const [query, setQuery] = useState("");
     const [period, setPeriod] = useState("");
+    function changePeriod(value: string) {
+        setPeriod(value);
+        setWeekStart("");
+    }
+    const [round, setRound] = useState("");
+    const [calendarView, setCalendarView] = useState(false);
+    const [weekStart, setWeekStart] = useState("");
     const [format, setFormat] = useState("");
     const [status, setStatus] = useState("");
     const [from, setFrom] = useState("");
     const [to, setTo] = useState("");
     const today = dayKey();
-    const applicants = new Map(data.applications.map((a) => [a.id, a]));
+    const applicants = new Map([...(pipeline.enabled ? pipeline.submissions : []), ...data.applications].map((a) => [a.id, a]));
     const detail = data.interviews.find((m) => m.id === params.get("detail"));
-    const editing = data.interviews.find((m) => m.id === params.get("edit") && m.status !== "Đã hủy");
+    const editing = data.interviews.find((m) => m.id === params.get("edit") && canChangeInterview(m));
     const schedule = params.get("schedule");
     const create =
-        schedule === "new" ||
+        (schedule === "new" && [...applicants.values()].some(a => a.stage !== "Đã từ chối")) ||
         (schedule && applicants.has(schedule) && applicants.get(schedule)?.stage !== "Đã từ chối");
-    const canCreate = data.applications.some((a) => a.stage !== "Đã từ chối");
+    const canCreate = [...applicants.values()].some((a) => a.stage !== "Đã từ chối");
     const active = data.interviews.filter((m) => m.status !== "Đã hủy");
     const confirmed = active.filter((m) => m.status === "Đã xác nhận").length;
+    const futureMeetings = upcomingInterviews(data);
+    const futureIds = new Set(futureMeetings.map(m => m.id));
+    const upcoming = futureMeetings.filter(m => m.date <= dayKey(6));
     const periods: Record<string, [string, string]> = {
         today: [today, today],
         tomorrow: [dayKey(1), dayKey(1)],
@@ -44,7 +54,10 @@ export default function CompanyInterviews() {
             const a = applicants.get(m.applicationId);
             return (
                 a &&
-                searchable([a.name, a.job, m.round, ...m.panel].join(" ")).includes(searchable(query)) &&
+                searchable([a.name, m.jobAtScheduling ?? a.job, m.round, ...m.panel].join(" ")).includes(searchable(query)) &&
+                (!round || m.round === round) &&
+                (period !== "month" || m.date.slice(0, 7) === today.slice(0, 7)) &&
+                (period !== "past" || (m.status !== "Đã hủy" && !futureIds.has(m.id))) &&
                 (!format || m.format === format) &&
                 (!status || m.status === status) &&
                 (!range || ((!range[0] || m.date >= range[0]) && (!range[1] || m.date <= range[1])))
@@ -52,8 +65,19 @@ export default function CompanyInterviews() {
         })
         .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
     const dates = [...new Set(rows.map((r) => r.date))];
+    function shiftDate(date: string, offset: number) {
+        const result = new Date(date + "T00:00:00Z");
+        result.setUTCDate(result.getUTCDate() + offset);
+        return result.toISOString().slice(0, 10);
+    }
+    const firstDate = weekStart || dates[0] || today;
+    const weekday = new Date(firstDate + "T00:00:00Z").getUTCDay();
+    const monday = shiftDate(firstDate, -(weekday + 6) % 7);
+    const weekDates = Array.from({length: 7}, (_, i) => shiftDate(monday, i));
     function reset() {
+        setWeekStart("");
         setQuery("");
+        setRound("");
         setFormat("");
         setStatus("");
         setPeriod("");
@@ -77,92 +101,67 @@ export default function CompanyInterviews() {
             <div className={s.heading}>
                 <div>
                     <h1>Lịch phỏng vấn</h1>
-                    <p>Theo dõi lịch hẹn và phân công người phỏng vấn.</p>
+                    <p>Lịch hẹn lưu trong phiên trình duyệt · Giờ Việt Nam (GMT+7).</p>
                 </div>
-                {canCreate ? (
-                    <Button onClick={() => open({ schedule: "new" })}>
-                        <CalendarPlus size={18} />
-                        Lên lịch phỏng vấn
-                    </Button>
-                ) : (
-                    <Link className={s.primaryLink} to={ROUTES.RECRUITER.CANDIDATES}>
-                        <UsersRound size={18} />
-                        Xem ứng viên để lên lịch
-                    </Link>
-                )}
+                <Button disabled={!canCreate} onClick={() => open({ schedule: "new" })}>
+                    <CalendarPlus size={18} />
+                    Lên lịch phỏng vấn
+                </Button>
             </div>
+            <PipelineSource />
             {message && (
                 <p className={s.success} role="status">
                     {message}
                 </p>
             )}
-            <section className={s.metrics}>
-                <Metric
-                    label="Lịch hôm nay"
-                    icon={Clock}
-                    value={active.filter((m) => m.date === today).length}
-                    hint={displayDate(today) + " · GMT+7"}
-                />
-                <Metric
-                    label="Lịch sắp tới"
-                    icon={CalendarDays}
-                    value={upcomingInterviews(data).filter((m) => m.date <= dayKey(6)).length}
-                    hint="Trong 7 ngày tới"
-                />
-                <Metric
-                    label="Tỷ lệ xác nhận"
-                    icon={CheckCheck}
-                    value={active.length ? Math.round((confirmed * 100) / active.length) + "%" : "—"}
-                    hint="Trên các lịch chưa hủy"
-                />
-                <Metric
-                    label="Hội đồng phỏng vấn"
-                    icon={UsersRound}
-                    value={data.interviewers.length}
-                    hint="Người trong danh sách mẫu"
-                />
-            </section>
-            <section className={s.card}>
-                <div className={s.toolbar}>
+            {(directoryState === "ready" || data.interviews.length > 0) && <div className={c.strip}>
+                <b>{active.filter(m => m.date === today).length} lịch hôm nay</b> ·
+                <span>{upcoming.length} lịch trong 7 ngày tới</span> ·
+                <span>Tỷ lệ xác nhận {active.length ? Math.round(confirmed * 100 / active.length) + "%" : "—"}</span>
+            </div>}
+            {data.interviews.length > 0 && <section className={c.filters}>
+                <div className={s.segmented}>
+                    {[["", "Tất cả"], ["today", "Hôm nay"], ["week", "7 ngày tới"], ["month", "Tháng này"], ["past", "Đã qua"]].map(([id, label]) =>
+                        <button key={id} aria-pressed={period === id} onClick={() => changePeriod(id)}>{label}</button>)}
+                </div>
+                <div className={c.tools}>
                     <SearchField
                         label="Tìm ứng viên, vị trí, người phỏng vấn"
                         value={query}
                         onChange={setQuery}
                     />
-                    <Dropdown
-                        compact
-                        aria-label="Thời gian"
-                        value={period}
-                        onValueChange={setPeriod}
-                        placeholder="Mọi thời điểm"
-                        options={[
-                            { value: "today", label: "Hôm nay" },
-                            { value: "tomorrow", label: "Ngày mai" },
-                            { value: "week", label: "7 ngày tới" },
-                            { value: "custom", label: "Tùy chỉnh" },
-                        ]}
-                    />
-                    <Dropdown
-                        compact
-                        aria-label="Hình thức"
-                        value={format}
-                        onValueChange={setFormat}
-                        placeholder="Mọi hình thức"
-                        options={["Trực tuyến", "Tại văn phòng"].map((value) => ({ label: value, value }))}
-                    />
-                    <Dropdown
-                        compact
+                    <select aria-label="Thời gian" value={period} onChange={(e) => changePeriod(e.target.value)}>
+                        <option value="">Mọi thời điểm</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="tomorrow">Ngày mai</option>
+                        <option value="week">7 ngày tới</option>
+                        <option value="month">Tháng này</option><option value="past">Đã qua</option>
+                        <option value="custom">Tùy chỉnh</option>
+                    </select>
+                    <select aria-label="Hình thức" value={format} onChange={(e) => setFormat(e.target.value)}>
+                        <option value="">Mọi hình thức</option>
+                        <option>Trực tuyến</option>
+                        <option>Tại văn phòng</option>
+                    </select>
+                    <select
                         aria-label="Trạng thái"
                         value={status}
-                        onValueChange={setStatus}
-                        placeholder="Mọi trạng thái"
-                        options={["Đã xác nhận", "Chờ xác nhận", "Đã hủy"].map((value) => ({ label: value, value }))}
-                    />
+                        onChange={(e) => setStatus(e.target.value)}
+                    >
+                        <option value="">Mọi trạng thái</option>
+                        <option>Đã xác nhận</option>
+                        <option>Chờ xác nhận</option>
+                        <option>Đã hủy</option>
+                    </select>
+                    <select aria-label="Vòng phỏng vấn" value={round} onChange={e => setRound(e.target.value)}>
+                        <option value="">Tất cả vòng</option>{[...new Set(data.interviews.map(m => m.round))].map(r => <option key={r}>{r}</option>)}
+                    </select>
+                    <button className={s.textButton} aria-pressed={calendarView} onClick={() => { setCalendarView(!calendarView); setWeekStart(""); }}>{calendarView ? "Xem danh sách" : "Xem lịch tuần"}</button>
                     <button className={s.textButton} onClick={reset}>
                         Xóa bộ lọc
                     </button>
                     {period === "custom" && (
-                        <div className={s.actions}>
+                        <div className={s.dateRange}>
                             <label>
                                 Từ ngày{" "}
                                 <input
@@ -186,9 +185,20 @@ export default function CompanyInterviews() {
                         </div>
                     )}
                 </div>
-            </section>
-            {dates.map((date) => (
-                <section key={date} className={styles.agenda}>
+            </section>}
+            <div className={c.split}><div className={c.stream}>
+            {calendarView && rows.length > 0 && <section className={c.record} aria-label="Lịch tuần">
+                <header className={c.foot}><button className={s.textButton} onClick={() => setWeekStart(shiftDate(monday, -7))}>← Tuần trước</button>
+                    <strong>{displayDate(monday)} – {displayDate(weekDates[6])}</strong>
+                    <button className={s.textButton} onClick={() => setWeekStart(shiftDate(monday, 7))}>Tuần sau →</button></header>
+                {weekDates.map(date => <div className={c.calendarDay} key={date}><strong>{displayDate(date)}</strong>
+                    <div>{rows.filter(m => m.date === date).map(m =>
+                        <button key={m.id} className={c.slot} onClick={() => open({ detail: m.id })}>
+                            {m.start} – {m.end} · {applicants.get(m.applicationId)?.name} · {m.round}
+                        </button>)}{!dates.includes(date) && <small>Trống</small>}</div></div>)}
+            </section>}
+            {!calendarView && dates.map((date) => (
+                <section key={date} className={s.agenda}>
                     <header>
                         <CalendarDays size={19} />
                         <h2>
@@ -202,55 +212,40 @@ export default function CompanyInterviews() {
                         .map((m) => {
                             const a = applicants.get(m.applicationId)!;
                             return (
-                                <article className={styles.meeting} key={m.id}>
-                                    <div className={s.time}>
-                                        <b>{m.start}</b>
-                                        <small>{m.end}</small>
-                                    </div>
-                                    <div className={styles.meetingBody}>
-                                        <div className={s.identity}>
-                                            <Avatar name={a.name} />
-                                            <div>
-                                                <h3>{a.name}</h3>
-                                                <small>{a.job}</small>
-                                            </div>
-                                        </div>
-                                        <strong>{m.round}</strong>
-                                        <p>
-                                            <UsersRound size={15} />
-                                            {m.panel.join(", ")}
-                                        </p>
-                                        <p>
-                                            {m.format === "Trực tuyến" ? (
-                                                <Video size={15} />
-                                            ) : (
-                                                <MapPin size={15} />
-                                            )}
-                                            {m.format}
-                                            {m.format === "Tại văn phòng" && m.location && " · " + m.location}
-                                        </p>
-                                    </div>
-                                    <div className={styles.meetingActions}>
+                                <article className={c.record} key={m.id}>
+                                    <div className={c.body}><div className={c.row}>
+                                        <strong className={c.pill}>{m.start} – {m.end}</strong>
                                         <Status value={m.status} />
-                                        <button
-                                            className={s.textButton}
-                                            onClick={() => open({ detail: m.id })}
-                                        >
-                                            Xem chi tiết →
-                                        </button>
                                     </div>
+                                    <div className={c.strip}><Avatar size="sm" name={a.name} /><strong>{a.name}</strong><span>{m.jobAtScheduling ?? a.job} · {m.round}</span></div>
+                                    <div className={c.strip}>
+                                        {m.format === "Trực tuyến" ? <Video size={15} /> : <MapPin size={15} />}
+                                        <span>{m.format}{m.format === "Tại văn phòng" && m.location && " · " + m.location}</span>
+                                    </div></div>
+                                    <footer className={c.foot}>
+                                        <small><UsersRound size={14} /> {m.panel.join(", ")}</small>
+                                        <button className={s.textButton} onClick={() => open({ detail: m.id })}>Xem chi tiết →</button>
+                                    </footer>
                                 </article>
                             );
                         })}
                 </section>
             ))}
-            {!rows.length && (
-                <Empty
-                    title={data.interviews.length ? "Không có lịch phù hợp" : "Chưa có lịch phỏng vấn"}
-                    filtered={!!data.interviews.length}
-                    onReset={reset}
-                />
-            )}
+            {!data.interviews.length && directoryState === "loading" && <p role="status">Đang tải lịch trong phiên…</p>}
+            {!data.interviews.length && directoryState === "ready" ? (
+                <section className={s.state}>
+                    <CalendarDays size={32} />
+                    <h2>Chưa có lịch phỏng vấn</h2>
+                    <p>{canCreate ? "Chọn ứng viên và khung giờ để tạo lịch hẹn đầu tiên." : "Cần có hồ sơ ứng viên để lên lịch phỏng vấn."}</p>
+                    {canCreate && <button className={s.textButton} onClick={() => open({ schedule: "new" })}>Tạo lịch hẹn đầu tiên →</button>}
+                </section>
+            ) : data.interviews.length > 0 && !rows.length && <Empty title="Không có lịch phù hợp" filtered onReset={reset} />}
+            </div><aside className={c.inspector}>
+                <h2><UsersRound size={17} /> Hội đồng phỏng vấn</h2>
+                <small>{data.interviewers.length} người trong danh sách mẫu · Lịch 7 ngày tới</small>
+                <dl className={c.info}>{data.interviewers.map(person =>
+                    <div key={person}><dt>{person}</dt><dd>{upcoming.filter(m => m.panel.includes(person)).length} lịch</dd></div>)}</dl>
+            </aside></div>
             {detail && applicants.has(detail.applicationId) && (
                 <InterviewPanel
                     key={detail.id}

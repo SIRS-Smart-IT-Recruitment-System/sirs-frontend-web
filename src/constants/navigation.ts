@@ -51,7 +51,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: LayoutDashboard,
         },
         {
-            label: "Quản lý tin tuyển dụng",
+            label: "Quản lý tuyển dụng",
             path: ROUTES.RECRUITER.JOBS,
             icon: BriefcaseBusiness,
         },
@@ -61,10 +61,11 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: CalendarDays,
         },
         {
-            label: "Ứng viên phù hợp",
+            label: "Quản lý ứng viên",
             path: ROUTES.RECRUITER.CANDIDATES,
             icon: Users,
         },
+        { label: "Hồ sơ nhà tuyển dụng", path: ROUTES.RECRUITER.PROFILE, icon: Building2 },
     ],
 
     admin: [

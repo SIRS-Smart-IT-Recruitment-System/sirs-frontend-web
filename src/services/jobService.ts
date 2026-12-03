@@ -1,5 +1,6 @@
+import { skillsInText } from "../features/jobs/jobSkills";
 import api from "./api";
-import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS } from "../constants/jobPreviewData";
+import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS, jobDeadlineISO } from "../constants/jobPreviewData";
 import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";
 import type {
     JobDetailResult,
@@ -238,36 +239,9 @@ export function extractSkillsFromJob(job: Pick<JobPreview, "title" | "category" 
         job.description || "",
     ].join(" ").toLowerCase();
 
-    const skillCatalog = [
-        { name: "Java", keywords: ["java", "spring", "spring boot", "hibernate"] },
-        { name: "Spring Boot", keywords: ["spring boot", "spring-boot", "spring"] },
-        { name: "React", keywords: ["react", "reactjs", "react.js"] },
-        { name: "TypeScript", keywords: ["typescript", "ts"] },
-        { name: "JavaScript", keywords: ["javascript", "js", "ecmascript"] },
-        { name: "Node.js", keywords: ["node", "nodejs", "node.js", "express"] },
-        { name: "Python", keywords: ["python", "django", "fastapi", "flask"] },
-        { name: "PostgreSQL", keywords: ["postgres", "postgresql", "sql"] },
-        { name: "Docker", keywords: ["docker", "container", "containerization"] },
-        { name: "Kubernetes", keywords: ["k8s", "kubernetes"] },
-        { name: "Git", keywords: ["git", "github", "gitlab"] },
-        { name: "REST API", keywords: ["rest", "api", "restful"] },
-        { name: "UI/UX", keywords: ["ui", "ux", "figma", "design", "wireframe"] },
-        { name: "QA / Testing", keywords: ["qa", "qc", "tester", "test case", "testing", "automation test"] },
-        { name: "C++", keywords: ["c++", "cpp"] },
-        { name: "Go", keywords: ["golang", "go"] },
-        { name: "PHP", keywords: ["php", "laravel"] },
-    ];
+    const detected = skillsInText(text);
 
-    const detected: string[] = [];
-    for (const item of skillCatalog) {
-        if (item.keywords.some((kw) => text.includes(kw))) {
-            detected.push(item.name);
-        }
-    }
-
-    if (detected.length === 0) {
-        if (job.category) detected.push(job.category);
-    }
+    if (!detected.length && job.category) detected.push(job.category);
     return detected;
 }
 
@@ -304,6 +278,27 @@ function parseSalaryNumbers(salaryStr: string): { min: number; max: number } {
         min: parseInt(matches[0], 10),
         max: parseInt(matches[1], 10),
     };
+}
+
+function localJobCatalog(stored: JobPreview[]) {
+    const jobs = stored
+        .filter((j) => j.status === "Đang mở")
+        .map((j) => ({
+            id: j.id,
+            title: j.title,
+            category: j.category,
+            requiredSkills: extractSkillsFromJob(j),
+            location: j.location,
+            level: j.level,
+            status: "OPEN",
+        }));
+    return { jobs, source: "Danh sách trong phiên, có thể gồm tin mẫu" };
+}
+
+export function isSessionJob(job: JobPreview) {
+    if (job.source) return job.source === "session";
+    // Earlier versions generated local IDs from Date.now().
+    return COMPANY_JOB_PREVIEW_ITEMS.some(sample => sample.id === job.id) || /^job-\d{13}$/.test(job.id);
 }
 
 export const jobService = {
@@ -410,48 +405,37 @@ export const jobService = {
 
     saveStoredJobs(jobs: JobPreview[]) {
         sessionStorage.setItem("sirs.company.jobs.raw.v1", JSON.stringify(jobs));
-        const activeItems = jobs
-            .filter((j) => j.status === "Đang mở")
-            .map((j) => ({
-                id: j.id,
-                title: j.title,
-                category: j.category,
-                requiredSkills: extractSkillsFromJob(j),
-                location: j.location,
-                level: j.level,
-                status: "OPEN",
-            }));
-        sessionStorage.setItem("sirs.company.jobs.v1", JSON.stringify(activeItems));
-        sessionStorage.removeItem("sirs.recruiter.live.candidates.v2");
     },
 
     async getCompanyJobs(): Promise<CompanyJobItem[]> {
+        return (await this.getMatchingJobCatalog()).jobs;
+    },
+
+    async getMatchingJobCatalog(): Promise<{ jobs: CompanyJobItem[]; source: string; companyTotal?: number }> {
         // 1. Check local session storage if recruiter created or edited jobs in CompanyJobsPage
-        const localSaved = sessionStorage.getItem("sirs.company.jobs.v1");
-        if (localSaved) {
-            try {
-                const parsed = JSON.parse(localSaved);
-                if (Array.isArray(parsed)) {
-                    return parsed;
-                }
-            } catch {
-                sessionStorage.removeItem("sirs.company.jobs.v1");
-            }
+        if (sessionStorage.getItem("sirs.company.jobs.raw.v1")) {
+            return localJobCatalog(this.getStoredJobs());
         }
 
         // 2. Try fetching from company jobs endpoint
         try {
             const res = await api.get("/api/v1/company/jobs");
-            if (res.data?.content && Array.isArray(res.data.content) && res.data.content.length > 0) {
-                return res.data.content.map((j: any) => ({
+            if (res.data?.content && Array.isArray(res.data.content)) {
+                const jobs: CompanyJobItem[] = res.data.content.map((j: any) => ({
                     id: j.id,
                     title: j.title,
                     category: j.category || "Công nghệ thông tin",
-                    requiredSkills: j.requiredSkills?.length ? j.requiredSkills : extractSkillsFromJob({ title: j.title, category: j.category, requirements: j.requirements || [], description: j.description || "" }),
+                    requiredSkills: j.requiredSkills?.length ? j.requiredSkills : extractSkillsFromJob({ title: j.title, category: j.category, requirements: Array.isArray(j.requirements) ? j.requirements : [j.requirements || ""], description: j.description || "" }),
                     location: j.location || "Việt Nam",
                     level: j.experienceLevel || j.level || "Middle",
                     status: j.status || "OPEN",
                 }));
+                const total = res.data.totalElements;
+                return {
+                    jobs: jobs.filter(job => job.status === "OPEN" || job.status === "Đang mở"),
+                    source: "Tin doanh nghiệp",
+                    companyTotal: Number.isSafeInteger(total) && total >= jobs.length ? total : undefined,
+                };
             }
         } catch {
             // Silently fall back to preview or public jobs
@@ -461,43 +445,32 @@ export const jobService = {
         try {
             const res = await api.get("/api/v1/jobs");
             if (res.data?.content && Array.isArray(res.data.content) && res.data.content.length > 0) {
-                return res.data.content.map((j: any) => ({
+                const jobs: CompanyJobItem[] = res.data.content.map((j: any) => ({
                     id: j.id,
                     title: j.title,
                     category: j.category || "Công nghệ thông tin",
-                    requiredSkills: j.requiredSkills?.length ? j.requiredSkills : extractSkillsFromJob({ title: j.title, category: j.category, requirements: j.requirements || [], description: j.description || "" }),
+                    requiredSkills: j.requiredSkills?.length ? j.requiredSkills : extractSkillsFromJob({ title: j.title, category: j.category, requirements: Array.isArray(j.requirements) ? j.requirements : [j.requirements || ""], description: j.description || "" }),
                     location: j.location || "Việt Nam",
                     level: j.experienceLevel || j.level || "Middle",
                     status: j.status || "OPEN",
                 }));
+                return { jobs: jobs.filter(job => job.status === "OPEN" || job.status === "Đang mở"), source: "Tin công khai" };
             }
         } catch {
             // Silently fall back to company preview items
         }
 
         // 4. Default to stored / preset jobs
-        const stored = this.getStoredJobs();
-        return stored
-            .filter((j) => j.status === "Đang mở")
-            .map((j) => ({
-                id: j.id,
-                title: j.title,
-                category: j.category,
-                requiredSkills: extractSkillsFromJob(j),
-                location: j.location,
-                level: j.level,
-                status: "OPEN",
-            }));
+        return localJobCatalog(this.getStoredJobs());
     },
 
     async createJob(draft: JobDraft): Promise<JobPreview> {
         const skills = extractSkillsFromJob(draft);
         const { min, max } = parseSalaryNumbers(draft.salary);
-        const deadlineDate = draft.deadline && draft.deadline.includes("-")
-            ? draft.deadline
-            : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+        const deadlineDate = jobDeadlineISO(draft.deadline) ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
         let createdId = `job-${Date.now()}`;
+        let source: JobPreview["source"] = "session";
 
         // Attempt real backend call to sirs-job-service
         try {
@@ -520,6 +493,7 @@ export const jobService = {
             const response = await api.post("/api/v1/company/jobs", payload);
             if (response.data?.id) {
                 createdId = response.data.id;
+                source = "server";
             }
         } catch (err) {
             console.warn("Backend job-service API call encountered error, persisting locally:", err);
@@ -527,6 +501,7 @@ export const jobService = {
 
         const newJob: JobPreview = {
             id: createdId,
+            source,
             title: draft.title,
             company: "Công ty của bạn",
             initials: draft.title.slice(0, 2).toUpperCase(),
@@ -539,7 +514,7 @@ export const jobService = {
             category: draft.category || "Công nghệ thông tin",
             postedAt: "Vừa đăng",
             postedDaysAgo: 0,
-            deadline: draft.deadline || "30 ngày tới",
+            deadline: draft.deadline || deadlineDate,
             applicants: 0,
             description: draft.description || `Tuyển dụng ${draft.title}`,
             requirements: draft.requirements,
@@ -555,8 +530,10 @@ export const jobService = {
     },
 
     async updateJob(id: string, draft: JobDraft): Promise<JobPreview> {
-        try {
-            const { min, max } = parseSalaryNumbers(draft.salary);
+        const existing = this.getStoredJobs().find(job => job.id === id);
+        if (!existing) throw new Error("Không tìm thấy tin cần cập nhật.");
+        const { min, max } = parseSalaryNumbers(draft.salary);
+        if (!isSessionJob(existing)) {
             const skills = extractSkillsFromJob(draft);
             const payload = {
                 title: draft.title,
@@ -569,25 +546,14 @@ export const jobService = {
                 salaryMin: min * 1000000,
                 salaryMax: max * 1000000,
                 requiredSkills: skills,
+                deadline: jobDeadlineISO(draft.deadline),
             };
             await api.put(`/api/v1/company/jobs/${id}`, payload);
-        } catch (err) {
-            console.warn("Backend update error, saving locally:", err);
         }
 
         const currentJobs = this.getStoredJobs();
-        const existing = currentJobs.find((j) => j.id === id);
-        const { min, max } = parseSalaryNumbers(draft.salary);
-
         const updatedJob: JobPreview = {
-            ...(existing || {
-                id,
-                company: "Công ty của bạn",
-                initials: "CT",
-                postedAt: "Hôm nay",
-                applicants: 0,
-                status: "Đang mở",
-            }),
+            ...existing,
             ...draft,
             salaryMin: min,
             salaryMax: max,
@@ -598,26 +564,19 @@ export const jobService = {
         return updatedJob;
     },
 
-    async closeJob(id: string): Promise<void> {
-        try {
-            await api.delete(`/api/v1/company/jobs/${id}`);
-        } catch (err) {
-            console.warn("Backend close error, saving locally:", err);
-        }
-
-        const currentJobs = this.getStoredJobs();
-        const updated = currentJobs.map((j) => {
-            if (j.id === id) {
-                const nextStatus: JobPreview["status"] = j.status === "Đang mở" ? "Đã đóng" : "Đang mở";
-                return { ...j, status: nextStatus };
-            }
-            return j;
-        });
+    async setJobStatus(job: JobPreview, status: JobPreview["status"]): Promise<void> {
+        if (!isSessionJob(job)) throw new Error("Chưa có API đổi trạng thái tin đã đăng.");
+        const updated = this.getStoredJobs().map((current) =>
+            current.id === job.id ? { ...current, status } : current
+        );
         this.saveStoredJobs(updated);
     },
 
     async deleteJob(id: string): Promise<void> {
         const currentJobs = this.getStoredJobs();
+        const job = currentJobs.find(item => item.id === id);
+        if (!job) return;
+        if (!isSessionJob(job)) throw new Error("Chưa có API xóa tin đã đăng.");
         const updated = currentJobs.filter((j) => j.id !== id);
         this.saveStoredJobs(updated);
     },

@@ -1,373 +1,156 @@
-import { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
-import { ArrowRight, CheckCircle2, ListChecks, Sparkles, ShieldCheck, Briefcase } from "lucide-react";
-import { Avatar, Dropdown, Pagination } from "../../../../components/common";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CalendarPlus, UserSearch } from "lucide-react";
+import { ROUTES } from "../../../../routers/routePaths";
+import { Avatar, Pagination } from "../../../../components/common";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
 import { displayDate, searchable } from "../../recruitment/recruitment-data/recruitmentUtils";
-import { Empty, Metric, SearchField } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import { type Application } from "../../../../types/recruitmentTypes";
+import { Empty, SearchField } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import SubmittedApplications from "../submitted-applications/SubmittedApplications";
 import ApplicationPanel from "../application-panel/ApplicationPanel";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./CandidateMatches.module.css";
+import c from "../../recruitment/recruitment-ui/Console.module.css";
+
+const groups = [
+    { id: "all", label: "Tất cả hồ sơ", includes: () => true },
+    { id: "matched", label: "Phù hợp", includes: (a: Application) => a.isRelevant },
+    { id: "high", label: "Khớp từ 75%", includes: (a: Application) => a.matchScore >= 75 },
+    { id: "pending", label: "Git đang phân tích", includes: (a: Application) => a.gitReport.state === "processing" },
+    { id: "git", label: "Đã thẩm định Git", includes: (a: Application) => a.gitReport.state === "available" },
+] as const;
+const gitScore = (a: Application) => a.gitReport.state === "available" ? a.gitReport.score : -1;
 
 export default function CandidateMatches() {
-    const { data } = useRecruitment();
     const [params, setParams] = useSearchParams();
-    const [query, setQuery] = useState("");
-    const [job, setJob] = useState("");
-    const [stage, setStage] = useState("matched");
-    const [ascending, setAscending] = useState(false);
+    const { directoryState, retryDirectory } = useRecruitment();
+    const matched = params.get("tab") === "matched" || params.has("detail") || params.has("job") || params.has("q");
+    return <>
+        <header className={s.heading}><h1>Quản lý ứng viên</h1></header>
+        <nav aria-label="Loại danh sách ứng viên" className={s.segmented}>
+            <button aria-pressed={!matched} onClick={() => setParams({tab:"submitted"})}>Đã ứng tuyển</button>
+            <button aria-pressed={matched} onClick={() => setParams({tab:"matched"})}>Ứng viên phù hợp</button>
+        </nav>
+        {!matched && <SubmittedApplications />}
+        {matched && directoryState === "ready" && <MatchedCandidates />}
+        {matched && directoryState === "loading" && <p role="status">Đang tải danh sách đối sánh Git…</p>}
+        {matched && directoryState === "error" && <section className={s.state} role="alert">
+            <h2>Không thể tải danh sách đối sánh Git</h2>
+            <button className={s.textButton} onClick={retryDirectory}>Thử lại</button>
+        </section>}
+    </>;
+}
+
+function MatchedCandidates() {
+    const { data: { applications, openJobs, jobSource, interviews } } = useRecruitment();
+    const [params, setParams] = useSearchParams();
+    const query = params.get("q") ?? "";
+    const [focusId, setFocusId] = useState("");
+    function updateParam(key: string, value: string) {
+        setParams(previous => {
+            const next = new URLSearchParams(previous);
+            next.set("tab", "matched");
+            if (value) next.set(key, value); else next.delete(key);
+            return next;
+        }, { replace: true });
+    }
+    const job = params.get("job") ?? "";
+    const [group, setGroup] = useState<typeof groups[number]>(groups[0]);
+    const [order, setOrder] = useState("match");
     const [page, setPage] = useState(1);
+    const [size, setSize] = useState(25);
 
-    const { applications, openJobs } = data;
-    const selected = applications.find((a) => a.id === params.get("detail"));
-
-    // Calculate metrics
-    const matchedList = useMemo(() => {
-        return applications.filter((a) => a.isRelevant && (a.matchScore || 0) > 0);
-    }, [applications]);
-
-    const highMatchList = useMemo(() => {
-        return applications.filter((a) => (a.matchScore || 0) >= 75);
-    }, [applications]);
-
-    const verifiedList = useMemo(() => {
-        return applications.filter(
-            (a): a is typeof a & { gitReport: { state: "available"; score: number } } =>
-                a.gitReport.state === "available"
-        );
-    }, [applications]);
-
-    const avgScore = verifiedList.length
-        ? Math.round(verifiedList.reduce((acc, a) => acc + (a.gitReport.score || 0), 0) / verifiedList.length)
-        : 0;
-
-    // Filter candidate list
-    const filtered = useMemo(() => {
-        return applications
-            .filter((a) => {
-                const matchesJob = !job || a.matchedJobTitle === job || a.job === job;
-                const matchesQuery = searchable(
-                    [a.name, a.email, a.job, a.matchedJobTitle, ...(a.skills || []), ...(a.matchedSkills || [])].join(" ")
-                ).includes(searchable(query));
-
-                let matchesTab = true;
-                if (stage === "matched") {
-                    matchesTab = a.isRelevant && (a.matchScore || 0) > 0;
-                } else if (stage === "high_match") {
-                    matchesTab = (a.matchScore || 0) >= 75;
-                } else if (stage === "verified") {
-                    matchesTab = a.gitReport.state === "available";
-                } else if (stage === "all") {
-                    matchesTab = true;
-                }
-
-                return matchesJob && matchesQuery && matchesTab;
-            })
-            .sort((a, b) => {
-                if (ascending) {
-                    return a.submitted.localeCompare(b.submitted);
-                }
-                // Sort by match score desc, then git score desc
-                const scoreDiff = (b.matchScore || 0) - (a.matchScore || 0);
-                if (scoreDiff !== 0) return scoreDiff;
-                const gitA = a.gitReport.state === "available" ? a.gitReport.score : 0;
-                const gitB = b.gitReport.state === "available" ? b.gitReport.score : 0;
-                return gitB - gitA;
-            });
-    }, [applications, job, query, stage, ascending]);
-
-    const pages = Math.ceil(filtered.length / 5);
-    const current = Math.min(page, Math.max(1, pages));
-    const first = (current - 1) * 5;
-
+    const index = useMemo(() => applications.map(item => ({
+        item, text: searchable([item.name, item.job, item.matchedJobTitle, ...item.skills, ...item.matchedSkills].join(" ")),
+    })), [applications]);
+    const pool = useMemo(() => {
+        const term = searchable(query);
+        return index.filter(({ item, text }) => (!job || item.matchedJobTitle === job || item.job === job) && text.includes(term)).map(entry => entry.item);
+    }, [index, job, query]);
+    const filtered = useMemo(() => pool.filter(group.includes).sort((a, b) =>
+        order === "newest" ? b.submitted.localeCompare(a.submitted)
+            : order === "git" ? gitScore(b) - gitScore(a) : b.matchScore - a.matchScore || gitScore(b) - gitScore(a)
+    ), [pool, group, order]);
+    const pages = Math.ceil(filtered.length / size);
+    const current = Math.min(page, Math.max(pages, 1));
+    const start = (current - 1) * size;
+    const selected = applications.find(a => a.id === params.get("detail"));
     function reset() {
-        setQuery("");
-        setJob("");
-        setStage("matched");
-        setPage(1);
+        setParams({tab:"matched"}); setGroup(groups[0]); setPage(1);
     }
 
-    // Candidate count per job
-    function getJobMatchCount(jobTitle: string): number {
-        return applications.filter(
-            (a) => (a.matchedJobTitle === jobTitle || a.job === jobTitle) && (a.matchScore || 0) > 0
-        ).length;
+    const visible = filtered.slice(start, start + size);
+    const focused = visible.find(a => a.id === focusId) ?? visible[0];
+    const meetingByApplicant = new Map(interviews.filter(m => m.status !== "Đã hủy").map(m => [m.applicationId, m]));
+    function scheduleLink(a: Application) {
+        const meeting = meetingByApplicant.get(a.id);
+        if (!meeting && a.stage === "Đã từ chối") return null;
+        return <Link className={s.primaryLink} to={ROUTES.RECRUITER.INTERVIEWS + "?" + new URLSearchParams(meeting ? {detail: meeting.id} : {schedule: a.id})}>
+            <CalendarPlus size={15} />{meeting ? "Xem lịch hẹn" : "Xếp lịch phỏng vấn"}
+        </Link>;
     }
-
-    return (
-        <>
-            <div className={s.heading}>
-                <div>
-                    <h1>Ứng viên phù hợp</h1>
-                    <p>
-                        Hệ thống tự động đối soát kỹ năng lập trình viên (xác thực qua GitHub) với các vị trí tuyển dụng đang mở của công ty.
-                    </p>
-                </div>
+    const reports = applications.filter(a => a.gitReport.state === "available");
+    return <>
+        <header className={s.heading}><div>
+            <h2>Ứng viên phù hợp</h2>
+            <div className={c.strip}>
+                <b>{applications.filter(a => a.matchScore >= 75).length} hồ sơ khớp cao</b>
+                <span>{openJobs.length} vị trí đang mở</span>
+                <span>Điểm Git TB · {reports.length ? Math.round(reports.reduce((sum, a) => sum + gitScore(a), 0) / reports.length) + "/100" : "—"}</span>
             </div>
-
-            <section className={s.metrics}>
-                <Metric
-                    label="Phù hợp vị trí đang tuyển"
-                    value={matchedList.length}
-                    hint="Khớp kỹ năng với tin tuyển dụng"
-                    icon={Sparkles}
-                />
-                <Metric
-                    label="Tỷ lệ khớp cao (>= 75%)"
-                    value={highMatchList.length}
-                    hint="Đáp ứng sâu tiêu chuẩn kỹ thuật"
-                    icon={CheckCircle2}
-                />
-                <Metric
-                    label="Đã thẩm định Git"
-                    value={verifiedList.length}
-                    hint="Có báo cáo phân tích mã nguồn"
-                    icon={ShieldCheck}
-                />
-                <Metric
-                    label="Điểm Git trung bình"
-                    value={avgScore ? `${avgScore} / 100` : "Chưa có"}
-                    hint="Chỉ số chất lượng lập trình"
-                    icon={ListChecks}
-                />
-            </section>
-
-            <section className={s.card}>
-                <div className={s.toolbar}>
-                    <SearchField
-                        label="Tìm theo tên, GitHub hoặc kỹ năng..."
-                        value={query}
-                        onChange={(v) => {
-                            setQuery(v);
-                            setPage(1);
-                        }}
-                    />
-                    <Dropdown
-                        compact
-                        aria-label="Vị trí tuyển dụng của công ty"
-                        value={job}
-                        onValueChange={(value) => {
-                            setJob(value);
-                            setPage(1);
-                        }}
-                        placeholder={`Tất cả vị trí đang tuyển (${openJobs.length})`}
-                        options={openJobs.map((value) => ({
-                            value,
-                            label: `${value} (${getJobMatchCount(value)} ứng viên phù hợp)`,
-                        }))}
-                    />
-                    <button className={s.textButton} onClick={reset}>
-                        Xóa bộ lọc
-                    </button>
-                </div>
-
-                <div className={styles.tabs}>
-                    {[
-                        { label: `Ứng viên phù hợp (${matchedList.length})`, value: "matched" },
-                        { label: `Khớp cao >= 75% (${highMatchList.length})`, value: "high_match" },
-                        { label: `Đã thẩm định Git (${verifiedList.length})`, value: "verified" },
-                        { label: `Tất cả hồ sơ (${applications.length})`, value: "all" },
-                    ].map((tab) => (
-                        <button
-                            key={tab.value}
-                            aria-pressed={stage === tab.value}
-                            onClick={() => {
-                                setStage(tab.value);
-                                setPage(1);
-                            }}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            <section className={s.card}>
-                <header className={s.cardHead}>
-                    <div>
-                        <h2>Danh sách nhân tài được đối soát</h2>
-                        <small>{filtered.length} hồ sơ hiển thị</small>
-                    </div>
-                    <Dropdown
-                        compact
-                        aria-label="Sắp xếp"
-                        value={ascending ? "asc" : "desc"}
-                        onValueChange={(value) => {
-                            setAscending(value === "asc");
-                            setPage(1);
-                        }}
-                        options={[
-                            { value: "desc", label: "Độ phù hợp cao nhất" },
-                            { value: "asc", label: "Mới nhất theo ngày" },
-                        ]}
-                    />
-                </header>
-
-                {filtered.length ? (
-                    <>
-                        <div className={styles.tableScroll}>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        {[
-                                            "Nhân tài IT",
-                                            "Vị trí tuyển dụng phù hợp",
-                                            "Độ phù hợp kỹ năng",
-                                            "Điểm Git thẩm định",
-                                            "Trạng thái Git",
-                                            "Cập nhật",
-                                            "Thao tác",
-                                        ].map((h) => (
-                                            <th key={h}>{h}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filtered.slice(first, first + 5).map((a) => (
-                                        <tr key={a.id}>
-                                            <td>
-                                                <div className={s.identity}>
-                                                    <Avatar name={a.name} />
-                                                    <div>
-                                                        <strong>{a.name}</strong>
-                                                        <small>{a.email}</small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                                    <strong style={{ fontSize: "13px", color: a.isRelevant ? "#1e293b" : "#94a3b8" }}>
-                                                        {a.matchedJobTitle || a.job}
-                                                    </strong>
-                                                    {a.isRelevant && (
-                                                        <span style={{ fontSize: "11px", color: "#64748b", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                                            <Briefcase size={12} color="#0284c7" /> Tin tuyển dụng đang mở
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div>
-                                                    {a.matchScore > 0 ? (
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-                                                            <span
-                                                                style={{
-                                                                    fontSize: "11px",
-                                                                    fontWeight: 700,
-                                                                    padding: "2px 7px",
-                                                                    borderRadius: "999px",
-                                                                    background: a.matchScore >= 80 ? "#dcfce7" : "#e0f2fe",
-                                                                    color: a.matchScore >= 80 ? "#15803d" : "#0369a1",
-                                                                    border: `1px solid ${a.matchScore >= 80 ? "#bbf7d0" : "#bae6fd"}`,
-                                                                }}
-                                                            >
-                                                                Khớp {a.matchScore}%
-                                                            </span>
-                                                        </div>
-                                                    ) : (
-                                                        <span style={{ fontSize: "11px", color: "#94a3b8" }}>
-                                                            Chưa có vị trí phù hợp
-                                                        </span>
-                                                    )}
-                                                    <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
-                                                        {(a.matchedSkills && a.matchedSkills.length > 0
-                                                            ? a.matchedSkills
-                                                            : a.skills.slice(0, 3)
-                                                        ).map((sk) => (
-                                                            <span
-                                                                key={sk}
-                                                                style={{
-                                                                    fontSize: "11px",
-                                                                    background: a.matchedSkills?.includes(sk) ? "#ecfdf5" : "#f1f5f9",
-                                                                    color: a.matchedSkills?.includes(sk) ? "#065f46" : "#475569",
-                                                                    border: a.matchedSkills?.includes(sk) ? "1px solid #a7f3d0" : "1px solid #e2e8f0",
-                                                                    padding: "1px 6px",
-                                                                    borderRadius: "4px",
-                                                                }}
-                                                            >
-                                                                {a.matchedSkills?.includes(sk) ? `✓ ${sk}` : sk}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                {a.gitReport.state === "available" ? (
-                                                    <span
-                                                        style={{
-                                                            display: "inline-flex",
-                                                            alignItems: "center",
-                                                            gap: "5px",
-                                                            padding: "4px 9px",
-                                                            borderRadius: "999px",
-                                                            background: "#f0fdf4",
-                                                            color: "#166534",
-                                                            fontSize: "12px",
-                                                            fontWeight: 700,
-                                                            border: "1px solid #bbf7d0",
-                                                        }}
-                                                    >
-                                                        <ShieldCheck size={14} color="#16a34a" />
-                                                        {a.gitReport.score} / 100
-                                                    </span>
-                                                ) : (
-                                                    <span style={{ color: "var(--muted)", fontSize: "12px" }}>
-                                                        Chưa thẩm định
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td>
-                                                {a.gitReport.state === "available" ? (
-                                                    <span style={{ color: "#16a34a", fontSize: "12px", fontWeight: 700 }}>
-                                                        ● Đã xác thực
-                                                    </span>
-                                                ) : (
-                                                    <span style={{ color: "var(--muted)", fontSize: "12px" }}>
-                                                        ○ Đang phân tích
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td>{displayDate(a.submitted)}</td>
-                                            <td>
-                                                <button
-                                                    className={s.textButton}
-                                                    onClick={() => setParams({ detail: a.id })}
-                                                >
-                                                    Xem đối soát <ArrowRight size={14} />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        <footer className={s.cardFoot}>
-                            <small>
-                                Hiển thị {first + 1}–{Math.min(first + 5, filtered.length)} trên {filtered.length} nhân tài
-                            </small>
-                            <Pagination currentPage={current} totalPages={pages} onPageChange={setPage} />
-                        </footer>
-                    </>
-                ) : (
-                    <Empty
-                        title={
-                            applications.length
-                                ? "Không tìm thấy ứng viên phù hợp với tiêu chí lọc"
-                                : "Chưa có nhân tài trên mạng lưới"
-                        }
-                        filtered={!!applications.length}
-                        onReset={reset}
-                    />
-                )}
-            </section>
-
-            {selected && (
-                <ApplicationPanel
-                    key={selected.id}
-                    item={selected}
-                    onClose={() => setParams({}, { replace: true })}
-                />
-            )}
-        </>
-    );
+        </div></header>
+        <section className={c.filters} aria-label="Bộ lọc ứng viên">
+            <div className={s.segmented} aria-label="Nhóm hồ sơ">
+                {groups.map(g => <button key={g.id} aria-pressed={group.id === g.id} onClick={() => { setGroup(g); setPage(1); }}>
+                    {g.label} · {pool.filter(g.includes).length}
+                </button>)}
+            </div>
+            <div className={c.tools}>
+                <SearchField label="Tìm tên GitHub, vị trí hoặc kỹ năng" value={query} onChange={v => { updateParam("q", v); setPage(1); }} />
+                <select aria-label="Vị trí tuyển dụng" value={job} onChange={e => { updateParam("job", e.target.value); setPage(1); }}>
+                    <option value="">Tất cả vị trí</option>
+                    {[...new Set([...openJobs, ...(job ? [job] : [])])].map(j => <option key={j}>{j}</option>)}
+                </select>
+                <select aria-label="Sắp xếp" value={order} onChange={e => { setOrder(e.target.value); setPage(1); }}>
+                    <option value="match">Độ phù hợp cao nhất</option><option value="git">Điểm Git cao nhất</option><option value="newest">Mới cập nhật</option>
+                </select>
+                {(query || job || group.id !== "all") && <button className={s.textButton} onClick={reset}>Xóa bộ lọc</button>}
+            </div>
+        </section>
+        {focused ? <div className={c.split}><section className={c.stream} aria-label="Danh sách ứng viên">
+            {visible.map(a => <article className={c.record} key={a.id} data-selected={focused.id === a.id}>
+                <div className={c.body}><div className={c.row}>
+                    <div className={c.person}><Avatar name={a.name} /><div>
+                        <h3><button className={c.titleButton} onClick={() => setFocusId(a.id)} aria-pressed={focused.id === a.id}>{a.name}</button></h3>
+                        <small>{a.matchedJobTitle || a.job}</small>
+                    </div></div>
+                    <div><strong className={c.pill}>{a.isRelevant ? "Khớp " + a.matchScore + "%" : "Chưa khớp"}</strong>
+                    <p className={c.score}>Git · {gitScore(a) >= 0 ? gitScore(a) + "/100" : a.gitReport.state === "processing" ? "Đang phân tích" : "Chưa có"}</p></div>
+                </div><div className={c.chips}>{a.skills.slice(0, 5).map(skill => <span key={skill}>{skill}</span>)}</div></div>
+                <footer className={c.foot}><small>Cập nhật {displayDate(a.submitted)}</small>
+                    <div className={c.tools}>{scheduleLink(a)}
+                    <button className={s.textButton} aria-label={"Xem hồ sơ " + a.name} onClick={() => updateParam("detail", a.id)}>Xem hồ sơ →</button></div>
+                </footer>
+            </article>)}
+            <footer className={c.foot}>
+                <label>Mỗi trang <select aria-label="Hồ sơ mỗi trang" value={size} onChange={e => { setSize(Number(e.target.value)); setPage(1); }}>
+                    {[10, 25, 50].map(n => <option key={n}>{n}</option>)}
+                </select></label>
+                <small aria-live="polite">{start + 1}–{Math.min(start + size, filtered.length)} / {filtered.length} hồ sơ</small>
+                <Pagination currentPage={current} totalPages={pages} onPageChange={setPage} />
+            </footer>
+        </section><aside className={c.inspector} aria-label="Thông tin ứng viên">
+            <h2><UserSearch size={17} /> Thông tin ứng viên</h2>
+            <div className={c.person}><Avatar name={focused.name} /><strong>{focused.name}</strong></div>
+            <dl className={c.info}>
+                <div><dt>Vị trí</dt><dd>{focused.matchedJobTitle || focused.job}</dd></div>
+                <div><dt>Độ phù hợp</dt><dd>{focused.isRelevant ? focused.matchScore + "%" : "—"}</dd></div>
+                <div><dt>Trạng thái hồ sơ</dt><dd>{meetingByApplicant.has(focused.id) ? "Phỏng vấn" : focused.stage}</dd></div>
+                <div><dt>Điểm Git</dt><dd>{gitScore(focused) >= 0 ? gitScore(focused) + "/100" : "—"}</dd></div>
+            </dl>
+            {scheduleLink(focused)}
+            <small>{jobSource ?? "Danh sách vị trí trong phiên"}</small>
+        </aside></div> : <Empty title={applications.length ? "Không có hồ sơ phù hợp bộ lọc" : "Chưa có hồ sơ Git"} filtered={!!applications.length} onReset={reset} />}
+        {selected && <ApplicationPanel key={selected.id} item={selected} onClose={() => updateParam("detail", "")} />}
+    </>;
 }

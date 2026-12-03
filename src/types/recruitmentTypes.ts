@@ -6,14 +6,12 @@ export interface Application {
     id: string;
     candidateId?: string;
     name: string;
-    email: string;
     job: string;
     matchedJobTitle: string;
     matchScore: number; // 0 - 100
     matchedSkills: string[];
     missingSkills: string[];
     isRelevant: boolean;
-    city: string;
     skills: string[];
     cvSummary: string | null;
     gitReport: { state: "available"; score: number } | { state: "processing" | "unavailable" };
@@ -24,6 +22,8 @@ export interface Application {
 export interface Interview {
     id: string;
     applicationId: string;
+    jobAtScheduling?: string;
+    evaluations?: { score: number; comments: string; submittedAt: string }[];
     round: string;
     date: string;
     start: string;
@@ -39,5 +39,7 @@ export interface RecruitmentData {
     applications: Application[];
     interviews: Interview[];
     openJobs: string[];
+    jobSource?: string;
+    companyJobTotal?: number;
     interviewers: string[];
 }

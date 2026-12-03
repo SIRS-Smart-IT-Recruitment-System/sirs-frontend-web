@@ -1,36 +1,37 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
-
-import { Button, Spinner } from "../../../../components/common";
+import { Button } from "../../../../components/common";
 import { ROUTES } from "../../../../routers/routePaths";
-import {
-    loadRecruiterSample,
-    saveRecruiterSample,
-} from "../../../../services/recruiterMockService";
+import { loadRecruiterSample, saveRecruiterSample } from "../../../../services/recruiterMockService";
+import { createPreviewPipeline, emptyPipeline, type PreviewPipeline, type Submission } from "./submissions";
 import type { RecruitmentData } from "../../../../types/recruitmentTypes";
-import type { RecruitmentContext } from "./useRecruitment";
-import sharedStyles from "../recruitment-ui/RecruitmentUI.module.css";
-import styles from "./RecruitmentDataProvider.module.css";
+import type { WorkspaceContext } from "./useRecruitment";
+import styles from "../recruitment-ui/RecruitmentUI.module.css";
 
-const titles = {
-    [ROUTES.RECRUITER.CANDIDATES]: "Ứng viên phù hợp",
-    [ROUTES.RECRUITER.INTERVIEWS]: "Lịch phỏng vấn",
-    [ROUTES.RECRUITER.DASHBOARD]: "Tổng quan tuyển dụng",
+
+const emptyDirectory: RecruitmentData = {
+    applications: [], interviews: [], openJobs: [], interviewers: ["Ban Kỹ Thuật", "Bộ Phận Tuyển Dụng"],
 };
 
-function RecruitmentDataProvider() {
+export default function RecruitmentDataProvider() {
     const { pathname } = useLocation();
     const [sample, setSample] = useState<Awaited<ReturnType<typeof loadRecruiterSample>> | null>(null);
+    const previewKey = "sirs.ats.preview.v1." + (localStorage.getItem("accountEmail") ?? "");
+    const [pipeline, setPipeline] = useState<PreviewPipeline>(() => {
+        try {
+            const cached = JSON.parse(sessionStorage.getItem(previewKey) ?? "null") as PreviewPipeline | null;
+            if (cached && Array.isArray(cached.submissions) && Array.isArray(cached.interviews)) return cached;
+        } catch { /* An invalid preview can be restarted. */ }
+        return emptyPipeline;
+    });
+    const [storageError, setStorageError] = useState("");
     const [error, setError] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
-        void loadRecruiterSample(
-            localStorage.getItem("accessToken") ?? "",
-            controller.signal
-        )
+        loadRecruiterSample(controller.signal)
             .then((result) => {
                 if (!controller.signal.aborted) setSample(result);
             })
@@ -40,67 +41,58 @@ function RecruitmentDataProvider() {
         return () => controller.abort();
     }, [attempt]);
 
-    function save(data: RecruitmentData) {
-        if (!sample) throw new Error("Chưa tải được dữ liệu mẫu.");
-        saveRecruiterSample(sample.key, data);
-        setSample({ ...sample, data });
+    function persist(next: PreviewPipeline) {
+        sessionStorage.setItem(previewKey, JSON.stringify(next));
+        setPipeline(next);
+        setStorageError("");
+    }
+    function setPreviewEnabled(enabled: boolean) {
+        try {
+            persist(enabled && !pipeline.submissions.length ? createPreviewPipeline() : { ...pipeline, enabled });
+        } catch {
+            setStorageError("Không lưu được lựa chọn minh họa trong phiên.");
+        }
     }
 
-    const context: RecruitmentContext | null = sample ? { data: sample.data, save } : null;
-    const title = titles[pathname.replace(/\/$/, "")] || "Tuyển dụng";
+    function review(id: string, stage: Submission["stage"]) {
+        if (!pipeline.enabled) return;
+        persist({ ...pipeline, submissions: pipeline.submissions.map(item => item.id === id ? { ...item, stage } : item) });
+    }
 
+    const base = sample?.data ?? emptyDirectory;
+    const data = pipeline.enabled ? { ...base, interviews: [...base.interviews, ...pipeline.interviews] } : base;
+    function save(updated: RecruitmentData) {
+        const demoIds = new Set(pipeline.submissions.map(item => item.id));
+        const demoMeetings = updated.interviews.filter(m => demoIds.has(m.applicationId));
+        if (pipeline.enabled && (demoMeetings.length !== pipeline.interviews.length ||
+            demoMeetings.some((meeting, index) => meeting !== pipeline.interviews[index]))) {
+            persist({ ...pipeline, interviews: demoMeetings });
+            return;
+        }
+        if (!sample) throw new Error("Chưa tải được danh sách Git.");
+        const next = { ...updated, interviews: updated.interviews.filter(m => !demoIds.has(m.applicationId)) };
+        saveRecruiterSample(sample.key, next);
+        setSample({ ...sample, data: next });
+    }
+    function retryDirectory() {
+        setError(false);
+        setAttempt(n => n + 1);
+    }
+    const context: WorkspaceContext = { retryDirectory, data, save, pipeline, review, setPreviewEnabled, directoryState: sample ? "ready" : error ? "error" : "loading" };
     return (
-        <div className={sharedStyles.page}>
-            {!sample && (
-                <div className={sharedStyles.heading}>
-                    <h1>{title}</h1>
-                </div>
-            )}
-            {error ? (
-                <section
-                    className={sharedStyles.state}
-                    role="alert"
-                >
+        <div className={styles.page}>
+            {error && pathname === ROUTES.RECRUITER.INTERVIEWS && (
+                <section className={styles.state} role="alert">
                     <CircleAlert size={32} />
-                    <h2>Không thể tải dữ liệu tuyển dụng</h2>
+                    <h2>Không thể tải danh sách đối sánh Git</h2>
                     <p>Hãy kiểm tra kết nối và quyền lưu trữ của trình duyệt.</p>
-                    <Button
-                        onClick={() => {
-                            setError(false);
-                            setAttempt((current) => current + 1);
-                        }}
-                    >
+                    <Button onClick={retryDirectory}>
                         Thử lại
                     </Button>
                 </section>
-            ) : context ? (
-                <Outlet context={context} />
-            ) : (
-                <section
-                    className={styles.loading}
-                    aria-busy="true"
-                >
-                    <Spinner label="Đang tải dữ liệu tuyển dụng…" />
-                    <div
-                        className={styles.skeletonCards}
-                        aria-hidden="true"
-                    >
-                        <i />
-                        <i />
-                        <i />
-                    </div>
-                    <div
-                        className={styles.skeletonList}
-                        aria-hidden="true"
-                    >
-                        <i />
-                        <i />
-                        <i />
-                    </div>
-                </section>
             )}
+            {storageError && <p className={styles.error} role="alert">{storageError}</p>}
+            <Outlet context={context} />
         </div>
     );
 }
-
-export default RecruitmentDataProvider;

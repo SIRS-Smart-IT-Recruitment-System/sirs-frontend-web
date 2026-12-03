@@ -9,7 +9,6 @@ import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitmen
 import { Status, Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import GitReportModal from "../git-report-modal/GitReportModal";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./ApplicationPanel.module.css";
 
 export default function ApplicationPanel({ item, onClose }: { item: Application; onClose: () => void }) {
     const { data } = useRecruitment();
@@ -24,9 +23,6 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
             onClose={onClose}
             footer={
                 <div style={{ display: "flex", gap: "10px", width: "100%", justifyContent: "flex-end", flexWrap: "wrap" }}>
-                    <Button variant="secondary" onClick={() => setShowGitModal(true)}>
-                        <ShieldCheck size={16} /> Báo cáo Git chi tiết
-                    </Button>
                     <Link
                         className={s.primaryLink}
                         to={
@@ -46,7 +42,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 <Avatar name={item.name} size="lg" />
                 <div>
                     <h2>{item.name}</h2>
-                    <p style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7", fontWeight: 700 }}>
+                    <p style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7", fontWeight: 600 }}>
                         <Briefcase size={15} /> {item.matchedJobTitle || item.job}
                     </p>
                 </div>
@@ -96,7 +92,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     </div>
 
                     <div style={{ marginBottom: "12px" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 700, color: "#166534", marginBottom: "6px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#166534", marginBottom: "6px" }}>
                             Kỹ năng yêu cầu đã xác thực qua Git:
                         </div>
                         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -106,7 +102,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                                         key={sk}
                                         style={{
                                             fontSize: "12px",
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             background: "#dcfce7",
                                             color: "#14532d",
                                             padding: "2px 8px",
@@ -132,6 +128,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                             : `Ứng viên có kỹ năng nền tảng vững vàng về ${item.matchedSkills.join(", ")}, có khả năng thích ứng tốt với vị trí ${item.matchedJobTitle}.`}
                     </p>
 
+                    <small>Chức năng gửi lời mời ứng tuyển chưa được kết nối.</small>
                 </section>
             ) : (
                 <section className={s.inset} style={{ background: "#f8fafc", border: "1px dashed #cbd5e1" }}>
@@ -142,10 +139,6 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
             )}
 
             <dl className={s.details}>
-                <dt>Email</dt>
-                <dd>{item.email}</dd>
-                <dt>Địa điểm</dt>
-                <dd>{item.city}</dd>
                 <dt>Ngày xác thực Git</dt>
                 <dd>{displayDate(item.submitted)}</dd>
             </dl>
@@ -165,8 +158,8 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 {item.gitReport.state === "available" ? (
                     <>
                         <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "8px" }}>
-                            <b className={styles.score}>{item.gitReport.score}</b>
-                            <span style={{ color: "var(--muted)", fontSize: "14px", fontWeight: 700 }}>/ 100 điểm</span>
+                            <b className={s.score}>{item.gitReport.score}</b>
+                            <span style={{ color: "var(--muted)", fontSize: "14px", fontWeight: 600 }}>/ 100 điểm</span>
                         </div>
                         <progress max={100} value={item.gitReport.score} aria-label="Điểm Git thẩm định" />
                         <Button
@@ -182,14 +175,14 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     <p>
                         {item.gitReport.state === "processing"
                             ? "Báo cáo đang chờ kết quả phân tích từ GitHub."
-                            : "Ứng viên chưa liên kết tài khoản GitHub."}
+                            : "Chưa có điểm thẩm định Git cho hồ sơ này."}
                     </p>
                 )}
             </section>
 
             <section>
                 <h3>Toàn bộ kỹ năng ghi nhận</h3>
-                <div className={styles.tags}>
+                <div className={s.tags}>
                     {item.skills.map((skill) => (
                         <Badge key={skill}>{skill}</Badge>
                     ))}
@@ -209,7 +202,6 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
 
             {showGitModal && (
                 <GitReportModal
-                    isOpen={showGitModal}
                     onClose={() => setShowGitModal(false)}
                     application={item}
                 />
