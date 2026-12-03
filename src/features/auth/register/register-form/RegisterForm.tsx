@@ -13,7 +13,7 @@ interface RegisterFormProps {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DEFAULT_DUPLICATE_MESSAGE = "Email này đã được sử dụng trong hệ thống!";
+const DEFAULT_DUPLICATE_MESSAGE = "Email này đã được sử dụng";
 
 const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
     const [email, setEmail] = useState("");

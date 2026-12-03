@@ -109,7 +109,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
             await createCandidateProfile(candidateData);
 
             // Thông báo đăng ký thành công
-            alert("Đăng ký tài khoản và hồ sơ thành công!");
+            alert("Đăng ký tài khoản và hồ sơ thành công");
 
             // Bước 3: Chuyển đến trang Candidate Profile
             navigate(ROUTES.CANDIDATE.PROFILE);
@@ -129,39 +129,39 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 if (status === 400) {
                     alert(
                         backendMessage ||
-                        "Thông tin đăng ký không hợp lệ!"
+                        "Thông tin đăng ký không hợp lệ"
                     );
                 } else if (status === 401) {
                     alert(
                         backendMessage ||
-                        "Bạn chưa được xác thực. Vui lòng đăng nhập lại!"
+                        "Bạn chưa được xác thực. Vui lòng đăng nhập lại"
                     );
                 } else if (status === 403) {
                     alert(
                         backendMessage ||
-                        "Bạn không có quyền thực hiện thao tác này!"
+                        "Bạn không có quyền thực hiện thao tác này"
                     );
                 } else if (status === 409) {
                     alert(
                         backendMessage ||
-                        "Email hoặc thông tin đã tồn tại!"
+                        "Email hoặc thông tin đã tồn tại"
                     );
                 } else if (status === 500) {
                     alert(
-                        "Máy chủ đang gặp sự cố. Vui lòng thử lại sau!"
+                        "Máy chủ đang gặp sự cố. Vui lòng thử lại sau"
                     );
-                } else if (!error.response) {
+                } else if (error.response) {
                     alert(
-                        "Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng!"
+                        "Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng"
                     );
                 } else {
                     alert(
                         backendMessage ||
-                        "Đăng ký thất bại. Vui lòng thử lại!"
+                        "Đăng ký thất bại. Vui lòng thử lại"
                     );
                 }
             } else {
-                alert("Đã xảy ra lỗi. Vui lòng thử lại!");
+                alert("Đã xảy ra lỗi. Vui lòng thử lại");
             }
 
         } finally {
@@ -191,7 +191,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
             await createCompanyProfile(companyData);
 
             // Thông báo thành công
-            alert("Đăng ký tài khoản và hồ sơ doanh nghiệp thành công!");
+            alert("Đăng ký tài khoản và hồ sơ doanh nghiệp thành công");
 
             // Bước 3: Chuyển hướng sang trang Recruiter Profile
             navigate(ROUTES.RECRUITER.PROFILE);
@@ -204,22 +204,22 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 const backendMessage = error.response?.data?.message;
 
                 if (status === 400) {
-                    alert(backendMessage || "Thông tin đăng ký không hợp lệ!");
+                    alert(backendMessage || "Thông tin đăng ký không hợp lệ");
                 } else if (status === 401) {
-                    alert(backendMessage || "Bạn chưa được xác thực. Vui lòng đăng nhập lại!");
+                    alert(backendMessage || "Bạn chưa được xác thực. Vui lòng đăng nhập lại");
                 } else if (status === 403) {
-                    alert(backendMessage || "Bạn không có quyền thực hiện thao tác này!");
+                    alert(backendMessage || "Bạn không có quyền thực hiện thao tác này");
                 } else if (status === 409) {
-                    alert(backendMessage || "Email hoặc mã số doanh nghiệp đã tồn tại!");
+                    alert(backendMessage || "Email hoặc mã số doanh nghiệp đã tồn tại");
                 } else if (status === 500) {
-                    alert("Máy chủ đang gặp sự cố. Vui lòng thử lại sau!");
-                } else if (!error.response) {
-                    alert("Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng!");
+                    alert("Máy chủ đang gặp sự cố. Vui lòng thử lại sau");
+                } else if (error.response) {
+                    alert("Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng");
                 } else {
-                    alert(backendMessage || "Đăng ký thất bại. Vui lòng thử lại!");
+                    alert(backendMessage || "Đăng ký thất bại. Vui lòng thử lại");
                 }
             } else {
-                alert("Đã xảy ra lỗi. Vui lòng thử lại!");
+                alert("Đã xảy ra lỗi. Vui lòng thử lại");
             }
         } finally {
             setIsRegistering(false);
