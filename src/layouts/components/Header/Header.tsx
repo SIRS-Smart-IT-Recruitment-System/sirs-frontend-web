@@ -15,7 +15,12 @@ import { HEADER_CONFIG } from "../../../constants/headerConfig.ts";
 import Avatar from "../../../components/common/avatar/Avatar";
 import Modal from "../../../components/common/modal/Modal";
 import Button from "../../../components/common/button/Button";
-import { getLoginName, logout } from "../../../services/authService";
+import {
+    getLoginName,
+    getSessionAccountName,
+    getSessionAvatarUrl,
+    logout,
+} from "../../../services/authService";
 
 import styles from "./Header.module.css";
 
@@ -69,7 +74,8 @@ function Header({
     }, [showAccount]);
 
     const { profile, userRole, defaultUserName } = HEADER_CONFIG[role];
-    const displayName = accountName?.trim() || getLoginName() || defaultUserName;
+    const displayName = accountName?.trim() || getSessionAccountName() || getLoginName() || defaultUserName;
+    const resolvedAvatarUrl = avatarUrl?.trim() || getSessionAvatarUrl();
     const currentPage = [...detailPages, ...navigation[role]].find(
         (item) => matchPath(item.path, pathname)
     );
@@ -166,9 +172,9 @@ function Header({
                         aria-controls={showAccount ? accountPanel : undefined}
                     >
                         <Avatar
-                            key={avatarUrl}
+                            key={resolvedAvatarUrl}
                             name={displayName}
-                            src={avatarUrl}
+                            src={resolvedAvatarUrl}
                             className={styles.avatar}
                             size="sm"
                         />

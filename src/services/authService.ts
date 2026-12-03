@@ -29,6 +29,58 @@ export const login = async (data: LoginRequest) => {
 
 export type OAuthRole = "CANDIDATE" | "RECRUITER";
 
+function asHttpUrl(value: unknown): string | undefined {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : undefined;
+}
+
+function asNonBlankString(value: unknown): string | undefined {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    return trimmed || undefined;
+}
+
+function extractAvatarFromRecord(record: Record<string, unknown> | undefined): string | undefined {
+    if (!record) return undefined;
+    const direct = asHttpUrl(record.avatar_url) ?? asHttpUrl(record.picture);
+    if (direct) return direct;
+    const picture = record.picture;
+    if (picture && typeof picture === "object") {
+        const pictureMap = picture as Record<string, unknown>;
+        const data = pictureMap.data;
+        if (data && typeof data === "object") {
+            return asHttpUrl((data as Record<string, unknown>).url);
+        }
+        return asHttpUrl(pictureMap.url);
+    }
+    return undefined;
+}
+
+function extractOAuthProfileMetadata(accessToken: string): {
+    avatarUrl?: string;
+    fullName?: string;
+} {
+    try {
+        const parts = accessToken.split(".");
+        if (parts.length < 2) return {};
+        const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+        const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
+            user_metadata?: Record<string, unknown>;
+        };
+        const meta = payload.user_metadata;
+        return {
+            avatarUrl: extractAvatarFromRecord(meta),
+            fullName: asNonBlankString(meta?.full_name) ?? asNonBlankString(meta?.name),
+        };
+    } catch {
+        return {};
+    }
+}
+
 export async function completeOAuthLogin(
     accessToken: string,
     role?: OAuthRole
@@ -39,7 +91,13 @@ export async function completeOAuthLogin(
         payload,
         { timeout: 25000 }
     );
-    return { ...data, accessToken };
+    const tokenMeta = extractOAuthProfileMetadata(accessToken);
+    return {
+        ...data,
+        accessToken,
+        avatarUrl: asHttpUrl(data.avatarUrl) ?? tokenMeta.avatarUrl,
+        fullName: asNonBlankString(data.fullName) ?? tokenMeta.fullName,
+    };
 }
 
 export function saveSession(account: AuthResponse, email: string) {
@@ -52,6 +110,26 @@ export function saveSession(account: AuthResponse, email: string) {
     localStorage.setItem("accessToken", account.accessToken);
     localStorage.setItem("role", account.role);
     localStorage.setItem("accountEmail", account.email?.trim() || email);
+    const avatarUrl = asHttpUrl(account.avatarUrl);
+    if (avatarUrl) {
+        localStorage.setItem("accountAvatarUrl", avatarUrl);
+    } else {
+        localStorage.removeItem("accountAvatarUrl");
+    }
+    const fullName = asNonBlankString(account.fullName);
+    if (fullName) {
+        localStorage.setItem("accountName", fullName);
+    } else {
+        localStorage.removeItem("accountName");
+    }
+}
+
+export function getSessionAvatarUrl() {
+    return asHttpUrl(localStorage.getItem("accountAvatarUrl"));
+}
+
+export function getSessionAccountName() {
+    return asNonBlankString(localStorage.getItem("accountName"));
 }
 
 export function getLoginName() {
@@ -65,6 +143,8 @@ export const clearSession = (): void => {
     localStorage.removeItem("role");
     localStorage.removeItem("user");
     localStorage.removeItem("accountEmail");
+    localStorage.removeItem("accountAvatarUrl");
+    localStorage.removeItem("accountName");
     clearCandidateProfileCache();
     sessionStorage.clear();
 };

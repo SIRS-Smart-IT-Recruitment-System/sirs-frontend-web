@@ -4,6 +4,7 @@ import Sidebar from "../../components/Sidebar/Sidebar.tsx";
 import Header from "../../components/Header/Header.tsx";
 
 import type { SidebarRole } from "../../../constants/navigation.ts";
+import { getSessionAccountName, getSessionAvatarUrl } from "../../../services/authService.ts";
 import { useCandidateAccount } from "./useCandidateAccount";
 import styles from "./MainLayout.module.css";
 
@@ -29,8 +30,8 @@ function MainLayout({ role }: MainLayoutProps) {
                 <div className={styles.headerArea}>
                     <Header
                         role={role}
-                        accountName={account.profile?.name}
-                        avatarUrl={account.profile?.avatarUrl}
+                        accountName={account.profile?.name?.trim() || getSessionAccountName()}
+                        avatarUrl={account.profile?.avatarUrl?.trim() || getSessionAvatarUrl()}
                     />
                 </div>
 

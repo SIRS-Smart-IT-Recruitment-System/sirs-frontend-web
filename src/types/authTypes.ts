@@ -14,6 +14,9 @@ export interface AuthResponse {
     email: string;
     role: string;
     accessToken: string;
+    provider?: string;
+    avatarUrl?: string;
+    fullName?: string;
 }
 
 // Đồng bộ enum với Backend

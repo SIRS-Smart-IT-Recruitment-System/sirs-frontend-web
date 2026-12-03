@@ -44,6 +44,7 @@ function Avatar({
                     src={src}
                     alt={alt ?? name ?? "Avatar"}
                     className="avatar-img"
+                    referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
                 />
             ) : (

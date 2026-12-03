@@ -10,6 +10,7 @@ import {
     Textarea,
 } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
+import { getSessionAccountName, getSessionAvatarUrl } from "../../../../services/authService";
 import {
     createCandidateProfile,
     updateCandidateProfile,
@@ -30,12 +31,12 @@ interface EditCandidateModalProps {
 
 function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalProps) {
     const [form, setForm] = useState({
-        name: profile?.name ?? "",
+        name: profile?.name ?? getSessionAccountName() ?? "",
         phoneNumber: profile?.phoneNumber ?? "",
         bio: profile?.bio ?? "",
         jobStatus: profile?.jobStatus ?? "",
         cvUrl: profile?.cvUrl ?? "",
-        avatarUrl: profile?.avatarUrl ?? "",
+        avatarUrl: profile?.avatarUrl || getSessionAvatarUrl() || "",
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
