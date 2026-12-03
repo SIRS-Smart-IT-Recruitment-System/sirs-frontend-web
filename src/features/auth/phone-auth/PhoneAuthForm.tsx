@@ -97,7 +97,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
         if (!PHONE_INPUT_REGEX.test(normalizedInputPhone)) {
             setFieldErrors((prev) => ({
                 ...prev,
-                phone: "Số điện thoại không đúng định dạng (vd: 0912345678 hoặc +84912345678)",
+                phone: "Số điện thoại không đúng định dạng",
             }));
             return;
         }
@@ -242,7 +242,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                     inputMode="tel"
                     autoComplete="tel"
                     label="Số điện thoại"
-                    placeholder="0912345678 hoặc +84912345678"
+                    placeholder="Nhập số điện thoại của bạn"
                     leftIcon={<Phone size={18} />}
                     value={phone}
                     onChange={(e) => {
