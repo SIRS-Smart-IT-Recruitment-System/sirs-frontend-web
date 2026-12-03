@@ -5,7 +5,6 @@ import {
     CalendarDays,
     CircleDollarSign,
     MapPin,
-    Sparkles,
 } from "lucide-react";
 
 import Button from "../../../../components/common/button/Button";
@@ -13,6 +12,7 @@ import Input from "../../../../components/common/input/Input";
 import Modal from "../../../../components/common/modal/Modal";
 import Dropdown from "../../../../components/common/dropdown/Dropdown";
 import Textarea from "../../../../components/common/textarea/Textarea";
+import { jobDeadlineISO } from "../../../../constants/jobPreviewData";
 import type { JobPreview } from "../../../../types/jobTypes";
 
 import styles from "./JobFormModal.module.css";
@@ -35,7 +35,7 @@ interface JobFormModalProps {
     isOpen: boolean;
     job?: JobPreview | null;
     onClose: () => void;
-    onSave: (draft: JobDraft) => void;
+    onSave: (draft: JobDraft) => Promise<void>;
 }
 
 const emptyDraft: JobDraft = {
@@ -101,6 +101,8 @@ function JobFormModal({
     );
     const [error, setError] = useState("");
 
+    const [saving, setSaving] = useState(false);
+
     const updateDraft = (
         event: ChangeEvent<
             HTMLInputElement | HTMLTextAreaElement
@@ -115,48 +117,67 @@ function JobFormModal({
         }));
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (saving) return;
 
         if (!draft.title.trim()) {
             setError("Vui lòng nhập tiêu đề tin tuyển dụng.");
             return;
         }
 
-        onSave({
-            ...draft,
-            requirements: requirementsText
-                .split("\n")
-                .map((item) => item.trim())
-                .filter(Boolean),
-            benefits: benefitsText
-                .split("\n")
-                .map((item) => item.trim())
-                .filter(Boolean),
-        });
+        if (draft.deadline && draft.deadline !== job?.deadline && !jobDeadlineISO(draft.deadline)) {
+            setError("Nhập hạn nộp hợp lệ theo dạng DD/MM/YYYY hoặc YYYY-MM-DD.");
+            return;
+        }
+
+        setSaving(true);
+        setError("");
+        try {
+            await onSave({
+                ...draft,
+                requirements: requirementsText
+                    .split("\n")
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                benefits: benefitsText
+                    .split("\n")
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+            });
+        } catch {
+            setError("Không lưu được tin tuyển dụng. Vui lòng thử lại.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
         <Modal
             isOpen={isOpen}
-            onClose={onClose}
+            onClose={() => { if (!saving) onClose(); }}
             title={job ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới"}
             footer={(
-                <div className={styles.formFooter}>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={onClose}
-                    >
-                        Hủy
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="company-job-form"
-                    >
-                        {job ? "Lưu thay đổi" : "Đăng tin tuyển dụng"}
-                    </Button>
-                </div>
+                <>
+                    {error && <p className={styles.saveError} role="alert">{error}</p>}
+                    <div className={styles.formFooter}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={saving}
+                            onClick={onClose}
+                        >
+                            Hủy
+                        </Button>
+                        <Button
+                            type="submit"
+                            loading={saving}
+                            form="company-job-form"
+                        >
+                            {saving ? "Đang lưu…" : job ? "Lưu thay đổi" : "Đăng tin tuyển dụng"}
+                        </Button>
+                    </div>
+                </>
             )}
         >
             <form
@@ -164,29 +185,6 @@ function JobFormModal({
                 className={styles.jobForm}
                 onSubmit={handleSubmit}
             >
-                <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    background: "#f0fdf4",
-                    border: "1px solid #bbf7d0",
-                    borderRadius: "8px",
-                    padding: "10px 14px",
-                    fontSize: "13px",
-                    color: "#166534"
-                }}>
-                    <Sparkles size={16} color="#16a34a" />
-                    <span>
-                        Tin tuyển dụng sẽ được hệ thống SIRS tự động đối soát kỹ năng qua GitHub để gợi ý ứng viên phù hợp nhất.
-                    </span>
-                </div>
-
-                {error && (
-                    <div style={{ color: "#ef4444", fontSize: "13px", fontWeight: 700 }}>
-                        {error}
-                    </div>
-                )}
-
                 <Input
                     label="Tiêu đề tin tuyển dụng *"
                     name="title"

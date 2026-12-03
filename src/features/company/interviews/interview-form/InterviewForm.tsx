@@ -1,12 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Button, Dropdown } from "../../../../components/common";
+import { Button } from "../../../../components/common";
 import { dayKey } from "../../recruitment/recruitment-data/recruitmentUtils";
 import type { Interview } from "../../../../types/recruitmentTypes";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
 import { Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./InterviewForm.module.css";
 
 interface Props {
     initial?: Interview;
@@ -16,7 +15,8 @@ interface Props {
 }
 
 export default function InterviewForm({ initial, applicationId, onClose, onSaved }: Props) {
-    const { data, save } = useRecruitment();
+    const { data, save, pipeline } = useRecruitment();
+    const applicants = [...(pipeline.enabled ? pipeline.submissions : []), ...data.applications];
     const [draft, setDraft] = useState<Omit<Interview, "id" | "status">>(
         initial ?? {
             applicationId: applicationId ?? "",
@@ -37,10 +37,6 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
     }
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (!draft.applicationId) {
-            setError("Chọn hồ sơ ứng viên trước khi lưu lịch phỏng vấn.");
-            return;
-        }
         if (draft.end <= draft.start) {
             setError("Giờ kết thúc phải sau giờ bắt đầu.");
             return;
@@ -55,6 +51,7 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
         }
         const item: Interview = {
             ...draft,
+            jobAtScheduling: initial?.jobAtScheduling ?? applicants.find(a => a.id === draft.applicationId)?.job,
             round: draft.round.trim(),
             location: draft.location.trim(),
             notes: draft.notes.trim(),
@@ -92,26 +89,27 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                 </>
             }
         >
-            <form id="interview-form" className={styles.form} onSubmit={submit}>
+            <form id="interview-form" className={s.form} onSubmit={submit}>
                 <fieldset>
                     <legend>Thông tin ứng viên</legend>
-                    {initial ? (
-                        <div>
-                            <strong>Hồ sơ ứng tuyển</strong>
-                            <p>{data.applications.find((item) => item.id === draft.applicationId)?.name ?? "Ứng viên"}</p>
-                        </div>
-                    ) : (
-                        <Dropdown
-                            label="Hồ sơ ứng tuyển"
+                    <label>
+                        Hồ sơ ứng tuyển
+                        <select
                             required
+                            disabled={!!initial}
                             value={draft.applicationId}
-                            onValueChange={(value) => field("applicationId", value)}
-                            placeholder="Chọn hồ sơ"
-                            options={data.applications
-                                .filter((item) => item.stage !== "Đã từ chối")
-                                .map((item) => ({ value: item.id, label: `${item.name} · ${item.job}` }))}
-                        />
-                    )}
+                            onChange={(e) => field("applicationId", e.target.value)}
+                        >
+                            <option value="">Chọn hồ sơ</option>
+                            {applicants
+                                .filter((a) => a.stage !== "Đã từ chối" || a.id === initial?.applicationId)
+                                .map((a) => (
+                                    <option value={a.id} key={a.id}>
+                                        {a.name} · {a.job} · {"cv" in a ? "Đơn ứng tuyển mẫu" : "Đối sánh Git"}
+                                    </option>
+                                ))}
+                        </select>
+                    </label>
                     <label>
                         Vòng phỏng vấn
                         <input
@@ -125,7 +123,7 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                 </fieldset>
                 <fieldset>
                     <legend>Thời gian và hình thức</legend>
-                    <div className={styles.timeFields}>
+                    <div className={s.timeFields}>
                         <label>
                             Ngày (GMT+7)
                             <input
@@ -155,19 +153,23 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                             />
                         </label>
                     </div>
-                    <Dropdown
-                        label="Hình thức"
-                        value={draft.format}
-                        onValueChange={(value) => {
-                            setError("");
-                            setDraft((current) => ({
-                                ...current,
-                                format: value as Interview["format"],
-                                location: "",
-                            }));
-                        }}
-                        options={["Trực tuyến", "Tại văn phòng"].map((value) => ({ label: value, value }))}
-                    />
+                    <label>
+                        Hình thức
+                        <select
+                            value={draft.format}
+                            onChange={(e) => {
+                                setError("");
+                                setDraft({
+                                    ...draft,
+                                    format: e.target.value as Interview["format"],
+                                    location: "",
+                                });
+                            }}
+                        >
+                            <option>Trực tuyến</option>
+                            <option>Tại văn phòng</option>
+                        </select>
+                    </label>
                     <label>
                         {draft.format === "Trực tuyến" ? "Liên kết họp (nếu có)" : "Địa điểm"}
                         <input
@@ -181,7 +183,7 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                 </fieldset>
                 <fieldset>
                     <legend>Người phỏng vấn</legend>
-                    <div className={styles.checks}>
+                    <div className={s.checks}>
                         {data.interviewers.map((person) => (
                             <label key={person}>
                                 <input
@@ -205,7 +207,7 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                     Ghi chú
                     <textarea rows={3} value={draft.notes} onChange={(e) => field("notes", e.target.value)} />
                 </label>
-                <p className={styles.notice}>
+                <p className={s.notice}>
                     Lịch mẫu lưu trong tab này. Google Calendar, Google Meet và gửi thư mời chưa kết nối.
                 </p>
             </form>

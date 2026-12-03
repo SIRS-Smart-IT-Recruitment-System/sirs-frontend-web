@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
-import { useLocation, useMatch, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-    ArrowUpRight,
     BriefcaseBusiness,
     CirclePlus,
-    Eye,
     FileText,
+    Eye,
     Pencil,
     Power,
     Search,
@@ -15,19 +13,20 @@ import {
     CheckCircle2,
 } from "lucide-react";
 
-import Badge from "../../../components/common/badge/Badge.tsx";
-import Button from "../../../components/common/button/Button.tsx";
-import Dropdown from "../../../components/common/dropdown/Dropdown";
-import Input from "../../../components/common/input/Input.tsx";
-import Modal from "../../../components/common/modal/Modal.tsx";
-import JobFormModal from "../../../features/company/jobs/job-form-modal/JobFormModal.tsx";
-import type { JobDraft } from "../../../features/company/jobs/job-form-modal/JobFormModal.tsx";
-import JobsPreviewLayout from "../../../components/shared/jobs/jobs-preview-layout/JobsPreviewLayout";
-import JobEmptyState from "../../../components/shared/jobs/job-empty-state/JobEmptyState";
 import { ROUTES } from "../../../routers/routePaths";
-import type { JobPreview } from "../../../types/jobTypes";
-import { jobService } from "../../../services/jobService";
+import c from "../../../features/company/recruitment/recruitment-ui/Console.module.css";
+import Badge from "../../../components/common/badge/Badge";
+import Button from "../../../components/common/button/Button";
+import Input from "../../../components/common/input/Input";
+import Modal from "../../../components/common/modal/Modal";
+import JobFormModal from "../../../features/company/jobs/job-form-modal/JobFormModal";
+import type { JobDraft } from "../../../features/company/jobs/job-form-modal/JobFormModal";
+import { COMPANY_JOB_PREVIEW_ITEMS, stageCountsByJob, stageLabels } from "../../../constants/jobPreviewData";
+import { type JobPreview } from "../../../types/jobTypes";
+import { isSessionJob, jobService } from "../../../services/jobService";
 
+import s from "../../../features/company/recruitment/recruitment-ui/RecruitmentUI.module.css";
+import { searchable } from "../../../features/company/recruitment/recruitment-data/recruitmentUtils";
 import styles from "./CompanyJobsPage.module.css";
 
 type JobTab = "Tất cả tin" | "Đang mở" | "Đã đóng" | "Bản nháp";
@@ -42,40 +41,36 @@ const tabs: JobTab[] = [
 function CompanyJobsPage() {
     const location = useLocation();
     const navigate = useNavigate();
-    const isCreateRoute = Boolean(useMatch(ROUTES.RECRUITER.JOB_CREATE));
 
     const [jobs, setJobs] = useState<JobPreview[]>(() => jobService.getStoredJobs());
     const [activeTab, setActiveTab] = useState<JobTab>("Tất cả tin");
+    const [category, setCategory] = useState("");
+    const [sort, setSort] = useState("default");
+    const [focusId, setFocusId] = useState("");
     const [search, setSearch] = useState("");
-    const [dateOrder, setDateOrder] = useState("newest");
     const [editingJob, setEditingJob] = useState<JobPreview | null>(null);
     const [deletingJob, setDeletingJob] = useState<JobPreview | null>(null);
     const [notice, setNotice] = useState("");
+    const [statusError, setStatusError] = useState("");
+    const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [formSession, setFormSession] = useState(0);
 
-    const formOpen = isCreateRoute || Boolean(editingJob);
+    const formOpen =
+        location.pathname === "/company/jobs/create" || Boolean(editingJob);
 
     const visibleJobs = useMemo(() => {
-        const matching = jobs.filter((job) => {
+        return jobs.filter((job) => {
             const matchesTab =
                 activeTab === "Tất cả tin" || job.status === activeTab;
-            const searchText = `${job.title} ${job.category}`
-                .toLocaleLowerCase("vi");
+            const searchText = searchable([job.title, job.category, job.location, ...job.requirements].join(" "));
             const matchesSearch =
                 !search.trim() ||
-                searchText.includes(search.trim().toLocaleLowerCase("vi"));
+                searchText.includes(searchable(search));
 
-            return matchesTab && matchesSearch;
-        });
-        return matching.sort((first, second) => {
-            const a = first.postedDaysAgo;
-            const b = second.postedDaysAgo;
-            if (a === undefined || b === undefined) {
-                return Number(a === undefined) - Number(b === undefined);
-            }
-            return dateOrder === "oldest" ? b - a : a - b;
-        });
-    }, [activeTab, dateOrder, jobs, search]);
+            return matchesTab && matchesSearch && (!category || job.category === category);
+        }).sort((a, b) => sort === "applicants" ? b.applicants - a.applicants : sort === "title" ? a.title.localeCompare(b.title, "vi") : 0);
+    }, [activeTab, jobs, search, category, sort]);
+    const focused = visibleJobs.find(job => job.id === focusId) ?? visibleJobs[0];
 
     const counts = useMemo(() => ({
         "Tất cả tin": jobs.length,
@@ -87,59 +82,46 @@ function CompanyJobsPage() {
     const handleOpenCreateForm = () => {
         setEditingJob(null);
         setFormSession((currentSession) => currentSession + 1);
-        navigate(ROUTES.RECRUITER.JOB_CREATE, {
-            state: { fromJobList: true },
-        });
+        navigate("/company/jobs/create");
     };
 
     const handleCloseForm = () => {
         setEditingJob(null);
 
-        if (!isCreateRoute) return;
-
-        if (location.state?.fromJobList === true) {
-            navigate(-1);
-        } else {
-            navigate(ROUTES.RECRUITER.JOBS, { replace: true });
+        if (location.pathname === "/company/jobs/create") {
+            navigate("/company/jobs");
         }
     };
 
     const handleSaveJob = async (draft: JobDraft) => {
-        try {
-            if (editingJob) {
-                const updated = await jobService.updateJob(editingJob.id, draft);
-                setJobs((current) => current.map((j) => (j.id === updated.id ? updated : j)));
-                setNotice(`Đã cập nhật tin tuyển dụng "${draft.title}" thành công.`);
-            } else {
-                const created = await jobService.createJob(draft);
-                setJobs((current) => [created, ...current]);
-                setActiveTab("Đang mở");
-                setNotice(`Đã đăng tin tuyển dụng "${draft.title}" thành công! Vị trí đã sẵn sàng để đối soát nhân tài Git.`);
-            }
-        } catch (error) {
-            console.error("Lỗi khi lưu tin tuyển dụng:", error);
-            setNotice("Có lỗi xảy ra khi lưu tin tuyển dụng. Vui lòng thử lại.");
+        if (editingJob) {
+            const updated = await jobService.updateJob(editingJob.id, draft);
+            setJobs((current) => current.map((j) => (j.id === updated.id ? updated : j)));
+            setNotice(`Đã cập nhật “${draft.title}” trong danh sách của phiên này.`);
+        } else {
+            const created = await jobService.createJob(draft);
+            setJobs((current) => [created, ...current]);
+            setActiveTab("Đang mở");
+            setNotice(`Đã lưu “${draft.title}” vào danh sách của phiên này.`);
         }
-
         handleCloseForm();
     };
 
     const handleToggleStatus = async (job: JobPreview) => {
-        await jobService.closeJob(job.id);
-        const nextStatus: JobPreview["status"] =
-            job.status === "Đang mở" ? "Đã đóng" : "Đang mở";
-
-        setJobs((currentJobs) => currentJobs.map((currentJob) => {
-            if (currentJob.id !== job.id) {
-                return currentJob;
-            }
-
-            return {
-                ...currentJob,
-                status: nextStatus,
-            };
-        }));
-        setNotice(`Đã chuyển trạng thái tin "${job.title}" thành “${nextStatus}”.`);
+        if (updatingId) return;
+        const status = job.status === "Đang mở" ? "Đã đóng" : "Đang mở";
+        setStatusError("");
+        setNotice("");
+        setUpdatingId(job.id);
+        try {
+            await jobService.setJobStatus(job, status);
+            setJobs((items) => items.map(item => item.id === job.id ? { ...item, status } : item));
+            setNotice(`Đã chuyển “${job.title}” thành “${status}” trong phiên này.`);
+        } catch {
+            setStatusError("Không lưu được trạng thái tin. Hãy thử lại.");
+        } finally {
+            setUpdatingId(null);
+        }
     };
 
     const handleDeleteJob = async () => {
@@ -162,86 +144,50 @@ function CompanyJobsPage() {
 
     return (
         <>
-            <JobsPreviewLayout showPreviewNotice={false}>
-                <section className={styles.companyJobsHero}>
+            <div className={s.page}>
+                <header className={s.heading}>
                     <div>
-                        <span className={styles.eyebrow}>
-                            <BriefcaseBusiness size={15} />
-                            KHÔNG GIAN TUYỂN DỤNG DOANH NGHIỆP
-                        </span>
-                        <h1>
-                            Quản lý & Đăng tin tuyển dụng
-                        </h1>
-                        <p>
-                            Đăng tin tuyển dụng mới và tự động kết nối với các ứng viên phù hợp đã thẩm định năng lực qua SIRS Git Engine.
-                        </p>
+                        <h1>Quản lý tuyển dụng</h1>
+                        <p>Đăng tin, theo dõi hồ sơ và cập nhật trạng thái từng vị trí.</p>
                     </div>
-
+                    <div className={c.tools}>
+                    <Link className={s.textButton} to={ROUTES.RECRUITER.DASHBOARD}>Tổng quan tuyển dụng →</Link>
                     <Button
                         type="button"
                         onClick={handleOpenCreateForm}
                     >
                         <CirclePlus size={17} />
                         Đăng tin tuyển dụng mới
-                    </Button>
-                </section>
-
-                <section
-                    className={styles.summaryGrid}
-                    aria-label="Tổng quan tin tuyển dụng"
-                >
-                    <SummaryCard
-                        icon={<FileText size={19} />}
-                        iconClassName={styles.summaryBlue}
-                        label="Tổng tin tuyển dụng"
-                        value={jobs.length}
-                        detail="Vị trí tuyển dụng"
-                    />
-                    <SummaryCard
-                        icon={<Eye size={19} />}
-                        iconClassName={styles.summaryGreen}
-                        label="Đang mở tuyển"
-                        value={counts["Đang mở"]}
-                        detail="Sẵn sàng nhận hồ sơ & đối soát"
-                    />
-                    <SummaryCard
-                        icon={<Users size={19} />}
-                        iconClassName={styles.summaryViolet}
-                        label="Lượt quan tâm"
-                        value={jobs.reduce(
-                            (total, job) => total + (job.applicants || 0),
-                            0
-                        )}
-                        detail="Lập trình viên quan tâm"
-                    />
-                </section>
-
-                <section className={styles.managementPanel}>
-                    <div className={styles.panelTitleRow}>
-                        <div>
-                            <span className={styles.sectionKicker}>
-                                DANH SÁCH
-                            </span>
-                            <h2>
-                                Tin tuyển dụng của doanh nghiệp
-                            </h2>
+                    </Button></div>
+                </header>
+                <section className={styles.summaryGrid} aria-label="Tổng quan tin tuyển dụng">
+                    {[
+                        { label: "Tổng tin tuyển dụng", count: jobs.length, icon: FileText, color: styles.summaryBlue },
+                        { label: "Đang mở tuyển", count: counts["Đang mở"], icon: Eye, color: styles.summaryGreen },
+                        { label: "Lượt ứng tuyển", count: jobs.reduce((total, job) => total + job.applicants, 0), icon: Users, color: styles.summaryViolet },
+                    ].map(({ label, count, icon: Icon, color }) => (
+                        <div className={styles.summaryCard} key={label}>
+                            <span className={`${styles.summaryIcon} ${color}`}><Icon size={19} aria-hidden="true" /></span>
+                            <span className={styles.summaryLabel}>{label}</span>
+                            <strong>{String(count).padStart(2, "0")}</strong>
                         </div>
-                        <span className={styles.previewCount}>
-                            {visibleJobs.length} tin
-                        </span>
+                    ))}
+                </section>
+                <section className={c.filters}>
+                    <div className={styles.panelTitleRow}>
+                        <div><h2>Tin tuyển dụng</h2><small>Danh sách khởi tạo từ 4 tin mẫu. Các thay đổi được lưu trong phiên.</small></div>
+                        <span className={styles.previewCount}>{visibleJobs.length} tin</span>
                     </div>
-
                     <div
                         className={styles.jobTabs}
-                        role="tablist"
+                        role="group"
                         aria-label="Lọc theo trạng thái"
                     >
                         {tabs.map((tab) => (
                             <button
                                 key={tab}
                                 type="button"
-                                role="tab"
-                                aria-selected={activeTab === tab}
+                                aria-pressed={activeTab === tab}
                                 className={
                                     activeTab === tab
                                         ? styles.jobTabActive
@@ -257,26 +203,25 @@ function CompanyJobsPage() {
                         ))}
                     </div>
 
-                    <div className={styles.managementToolbar}>
+                    <div className={c.tools}>
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Tìm theo tên tin tuyển dụng..."
+                            aria-label="Tìm tin tuyển dụng"
+                            placeholder="Tìm vị trí, chuyên môn, địa điểm"
                             leftIcon={<Search size={17} />}
                         />
-                        <Dropdown
-                            compact
-                            aria-label="Sắp xếp theo ngày đăng"
-                            className={styles.sortButton}
-                            value={dateOrder}
-                            onValueChange={setDateOrder}
-                            options={[
-                                { value: "newest", label: "Mới đăng trước" },
-                                { value: "oldest", label: "Cũ hơn trước" },
-                            ]}
-                        />
-                    </div>
+                        <select aria-label="Chuyên môn" value={category} onChange={e => setCategory(e.target.value)}>
+                            <option value="">Tất cả chuyên môn</option>
+                            {[...new Set(jobs.map(job => job.category))].map(value => <option key={value}>{value}</option>)}
+                        </select>
+                        <select aria-label="Sắp xếp tin" value={sort} onChange={e => setSort(e.target.value)}>
+                            <option value="default">Thứ tự đăng tin</option><option value="applicants">Nhiều ứng viên nhất</option><option value="title">Tên vị trí A–Z</option>
+                        </select>
+                        <button className={s.textButton} onClick={() => { setCategory(""); setSearch(""); setSort("default"); setActiveTab("Tất cả tin"); }}>Xóa bộ lọc</button>
+                    </div></section>
 
+                    {statusError && <p className={s.error} role="alert">{statusError}</p>}
                     {notice && (
                         <div className={styles.inlineNotice} role="status" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                             <CheckCircle2 size={16} color="#16a34a" />
@@ -292,35 +237,48 @@ function CompanyJobsPage() {
                     )}
 
                     {visibleJobs.length > 0 ? (
-                        <JobsTable
+                        <div className={c.split}><JobCards
+                            selectedId={focused.id}
+                            onSelect={setFocusId}
+                            updatingId={updatingId}
                             jobs={visibleJobs}
                             onEdit={handleEditJob}
                             onToggleStatus={handleToggleStatus}
                             onRequestDelete={setDeletingJob}
                         />
+                        <aside className={c.inspector}>
+                            <small>THÔNG TIN TUYỂN DỤNG</small><h2>{focused.title}</h2>
+                            <dl className={c.info}>
+                                <div><dt>Trạng thái</dt><dd>{focused.status}</dd></div>
+                                <div><dt>Ứng viên</dt><dd>{focused.applicants}</dd></div>
+                                <div><dt>Cấp bậc</dt><dd>{focused.level || "—"}</dd></div>
+                                <div><dt>Hình thức</dt><dd>{focused.workType || "—"}</dd></div>
+                            </dl>
+                            {stageCountsByJob[focused.id] && <section>
+                                <h3>Tiến trình tuyển dụng</h3><small>Phân bố hồ sơ mẫu</small>
+                                {stageCountsByJob[focused.id]?.map((count, i) => <div className={c.stage} key={stageLabels[i]}>
+                                    <span>{stageLabels[i]}</span><strong>{count}</strong>
+                                    <progress value={count} max={focused.applicants || 1} aria-label={stageLabels[i]} />
+                                </div>)}
+                            </section>}
+                            <p>{focused.description}</p>
+                            {focused.status === "Đang mở" && <Link className={s.primaryLink} to={ROUTES.RECRUITER.CANDIDATES + "?" + new URLSearchParams({job: focused.title})}>Xem ứng viên phù hợp →</Link>}
+                        </aside></div>
                     ) : (
-                        <JobEmptyState
-                            icon={<Search size={24} />}
-                            title="Không tìm thấy tin tuyển dụng"
-                            description="Thử đổi từ khóa hoặc chọn trạng thái khác."
-                        />
+                        <div className={styles.emptyState}>
+                            <div className={styles.emptyIcon}>
+                                <Search size={24} />
+                            </div>
+                            <h3>
+                                {jobs.length ? "Không tìm thấy tin tuyển dụng" : "Chưa có tin tuyển dụng"}
+                            </h3>
+                            <p>
+                                {jobs.length ? "Thử đổi từ khóa hoặc chọn trạng thái khác." : "Đăng tin đầu tiên để bắt đầu tuyển dụng."}
+                            </p>
+                        </div>
                     )}
 
-                    <div className={styles.tableFooter}>
-                        <span>
-                            Danh sách tin tuyển dụng chính thức của công ty
-                        </span>
-                        <button
-                            type="button"
-                            className={styles.textLink}
-                            onClick={handleOpenCreateForm}
-                        >
-                            Đăng tin tuyển dụng mới
-                            <ArrowUpRight size={15} />
-                        </button>
-                    </div>
-                </section>
-            </JobsPreviewLayout>
+            </div>
 
             <JobFormModal
                 key={formSession}
@@ -354,151 +312,72 @@ function CompanyJobsPage() {
                 )}
             >
                 <p className={styles.deletePrompt}>
-                    Bạn có chắc chắn muốn xóa tin tuyển dụng “{deletingJob?.title}”? Tin sẽ được gỡ khỏi danh sách công khai và hệ thống sẽ ngừng đối soát ứng viên cho vị trí này.
+                    Bạn có chắc chắn muốn xóa tin tuyển dụng “{deletingJob?.title}”? Tin sẽ được gỡ khỏi danh sách trong phiên này.
                 </p>
             </Modal>
         </>
     );
 }
 
-interface SummaryCardProps {
-    icon: ReactNode;
-    iconClassName: string;
-    label: string;
-    value: number;
-    detail: string;
-}
-
-function SummaryCard({
-    icon,
-    iconClassName,
-    label,
-    value,
-    detail,
-}: SummaryCardProps) {
-    return (
-        <div className={styles.summaryCard}>
-            <span className={`${styles.summaryIcon} ${iconClassName}`}>
-                {icon}
-            </span>
-            <span className={styles.summaryLabel}>
-                {label}
-            </span>
-            <strong>
-                {value.toString().padStart(2, "0")}
-            </strong>
-            <small>
-                {detail}
-            </small>
-        </div>
-    );
-}
-
-interface JobsTableProps {
+interface JobCardsProps {
+    selectedId: string;
+    onSelect: (id: string) => void;
+    updatingId: string | null;
     jobs: JobPreview[];
     onEdit: (job: JobPreview) => void;
     onToggleStatus: (job: JobPreview) => void;
     onRequestDelete: (job: JobPreview) => void;
 }
 
-function JobsTable({
-    jobs,
-    onEdit,
-    onToggleStatus,
-    onRequestDelete,
-}: JobsTableProps) {
-    return (
-        <div className={styles.tableScroller}>
-            <table className={styles.jobsTable}>
-                <thead>
-                    <tr>
-                        <th>
-                            TIN TUYỂN DỤNG
-                        </th>
-                        <th>
-                            TRẠNG THÁI
-                        </th>
-                        <th>
-                            ỨNG VIÊN
-                        </th>
-                        <th>
-                            HẠN NỘP
-                        </th>
-                        <th>
-                            THAO TÁC
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {jobs.map((job) => (
-                        <tr key={job.id}>
-                            <td>
-                                <div className={styles.tableJob}>
-                                    <span className={styles.tableJobIcon}>
-                                        <BriefcaseBusiness size={17} />
-                                    </span>
-                                    <span>
-                                        <strong>
-                                            {job.title}
-                                        </strong>
-                                        <small>
-                                            {job.category} · {job.location}
-                                        </small>
-                                    </span>
-                                </div>
-                            </td>
-                            <td>
-                                <Badge
-                                    variant={getStatusVariant(job.status)}
-                                    size="sm"
-                                >
-                                    {job.status}
-                                </Badge>
-                            </td>
-                            <td>
-                                <span className={styles.applicantCount}>
-                                    <Users size={15} />
-                                    {job.applicants}
-                                </span>
-                            </td>
-                            <td className={styles.deadlineCell}>
-                                {job.deadline || "—"}
-                            </td>
-                            <td>
-                                <div className={styles.rowActions}>
-                                    <button
-                                        type="button"
-                                        title="Chỉnh sửa tin tuyển dụng"
-                                        aria-label={`Chỉnh sửa ${job.title}`}
-                                        onClick={() => onEdit(job)}
-                                    >
-                                        <Pencil size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        title={getStatusActionLabel(job.status)}
-                                        aria-label={getStatusActionLabel(job.status)}
-                                        onClick={() => onToggleStatus(job)}
-                                    >
-                                        <Power size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={styles.deleteAction}
-                                        title="Xóa tin tuyển dụng"
-                                        aria-label={`Xóa ${job.title}`}
-                                        onClick={() => onRequestDelete(job)}
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
+function JobCards({ selectedId, onSelect, jobs, updatingId, onEdit, onToggleStatus, onRequestDelete }: JobCardsProps) {
+    return <section className={c.stream} aria-label="Danh sách tin tuyển dụng">
+        {jobs.map(job => <article className={c.record} key={job.id} data-selected={job.id === selectedId}>
+            <div className={c.body}>
+                <div className={c.row}>
+                    <h3><button className={c.titleButton} aria-pressed={job.id === selectedId} onClick={() => onSelect(job.id)}>{job.title}</button></h3>
+                    <Badge variant={getStatusVariant(job.status)}>{job.status}</Badge>
+                </div>
+                <div className={c.strip}><BriefcaseBusiness size={14} /> {job.category} · {job.location} · {job.salary}</div>
+                <div className={c.chips}>{job.requirements.map((req, index) => <span key={index}>{req}</span>)}</div>
+            </div>
+            <footer className={c.foot}>
+                <span className={c.strip}><Users size={15} /> {job.applicants} ứng viên · Hạn nộp {job.deadline || "—"}
+                    {COMPANY_JOB_PREVIEW_ITEMS.some(sample => sample.id === job.id) && " · Tin mẫu"}
+                    {!isSessionJob(job) && " · Chưa kết nối đổi trạng thái và xóa tin trên máy chủ"}
+                </span>
+                <div className={styles.rowActions}>
+                    <button
+                        type="button"
+                        title="Chỉnh sửa tin tuyển dụng"
+                        aria-label={`Chỉnh sửa ${job.title}`}
+                        onClick={() => onEdit(job)}
+                    >
+                        <Pencil size={16} />
+                    </button>
+                    <button
+                        type="button"
+                        disabled={updatingId !== null || !isSessionJob(job)}
+                        aria-busy={updatingId === job.id}
+                        title={getStatusActionLabel(job.status)}
+                        aria-label={getStatusActionLabel(job.status)}
+                        onClick={() => onToggleStatus(job)}
+                    >
+                        <Power size={16} />
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.deleteAction}
+                        disabled={!isSessionJob(job)}
+                        title="Xóa tin tuyển dụng"
+                        aria-label={`Xóa ${job.title}`}
+                        onClick={() => onRequestDelete(job)}
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </div>
+            </footer>
+        </article>)}
+    </section>;
 }
 
 function getStatusVariant(
@@ -518,7 +397,7 @@ function getStatusVariant(
 function getStatusActionLabel(status: JobPreview["status"]) {
     return status === "Đang mở"
         ? "Đóng tin tuyển dụng"
-        : "Mở lại tin tuyển dụng";
+        : status === "Bản nháp" ? "Mở tuyển trong phiên" : "Mở lại tin trong phiên";
 }
 
 export default CompanyJobsPage;

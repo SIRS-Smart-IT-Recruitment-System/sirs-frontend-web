@@ -55,3 +55,8 @@
         grid-template-columns: 1fr;
     }
 }
+
+:global(.modal-container):has(.jobForm) { max-width: 680px; }
+:global(.modal-scroll):has(.jobForm) { display: flex; flex-direction: column; }
+:global(.modal-body):has(.jobForm) { min-height: 0; overflow-y: auto; }
+.saveError { flex-basis: 100%; color: #a12d30; }

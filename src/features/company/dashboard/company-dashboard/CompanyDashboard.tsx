@@ -4,38 +4,49 @@ import {
     ArrowRight,
     BriefcaseBusiness,
     CalendarDays,
-    CalendarPlus,
     ChartNoAxesColumn,
-    Files,
-    UsersRound,
 } from "lucide-react";
-import { Avatar, Dropdown } from "../../../../components/common";
+import { Avatar, Pagination } from "../../../../components/common";
 import { ROUTES } from "../../../../routers/routePaths";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
-import { dayKey, displayDate, upcomingInterviews } from "../../recruitment/recruitment-data/recruitmentUtils";
-import { Empty, Metric } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import { dayKey, displayDate, searchable, upcomingInterviews } from "../../recruitment/recruitment-data/recruitmentUtils";
+import { sampleStages } from "../../../../types/recruitmentTypes";
+import PipelineSource from "../../recruitment/recruitment-ui/PipelineSource";
+import { submissionStage } from "../../recruitment/recruitment-data/submissions";
+import { jobService } from "../../../../services/jobService";
+import c from "../../recruitment/recruitment-ui/Console.module.css";
+import { Empty, SearchField, Status } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
-import styles from "./CompanyDashboard.module.css";
 
 export default function CompanyDashboard() {
-    const { data } = useRecruitment();
+    const { data, pipeline, directoryState } = useRecruitment();
+    const applications = pipeline.enabled ? pipeline.submissions : [];
+    const sessionJobs = jobService.getStoredJobs();
     const [days, setDays] = useState(30);
-    const cohort = data.applications.filter(
+    const cohort = applications.filter(
         (a) => a.submitted >= dayKey(1 - days) && a.submitted <= dayKey()
     );
     const meetings = upcomingInterviews(data).filter((m) => m.date <= dayKey(6));
-    const review = data.applications
-        .filter(
-            (a) =>
-                a.stage === "Chờ duyệt" &&
-                !data.interviews.some((m) => m.applicationId === a.id && m.status !== "Đã hủy")
-        )
-        .sort((a, b) => b.submitted.localeCompare(a.submitted));
+    const [group, setGroup] = useState("all");
+    const [query, setQuery] = useState("");
+    const [job, setJob] = useState("");
+    const [status, setStatus] = useState("");
+    const [page, setPage] = useState(1);
     const interviewed = new Set(
         data.interviews.filter((m) => m.status !== "Đã hủy").map((m) => m.applicationId)
     );
+    const pool = cohort.filter(a => (!job || a.job === job)
+        && (!status || submissionStage(a, pipeline.interviews) === status)
+        && searchable([a.name, a.job].join(" ")).includes(searchable(query)));
+    const groups = [
+        { id: "all", label: "Tất cả", rows: pool },
+        { id: "review", label: "Chờ xét duyệt", rows: pool.filter(a => submissionStage(a, pipeline.interviews) === "Chờ duyệt") },
+        { id: "scheduled", label: "Đã xếp lịch", rows: pool.filter(a => interviewed.has(a.id)) },
+    ];
+    const rows = groups.find(item => item.id === group)!.rows;
+    const current = Math.min(page, Math.max(1, Math.ceil(rows.length / 10)));
     const stages = [
-        { label: "Nhận hồ sơ", count: cohort.length },
+        { label: "Đơn đã nhận", count: cohort.length },
         {
             label: "Đã xem xét",
             count: cohort.filter((a) => a.stage !== "Chờ duyệt" || interviewed.has(a.id)).length,
@@ -48,178 +59,116 @@ export default function CompanyDashboard() {
             <div className={s.heading}>
                 <div>
                     <h1>Tổng quan tuyển dụng</h1>
-                    <p>Theo dõi hồ sơ, lịch hẹn và tiến trình tuyển dụng.</p>
+                    <p>Theo dõi hồ sơ cần xem xét và lịch hẹn trong tuần.</p>
                 </div>
                 <div className={s.actions}>
-                    <Dropdown
-                        compact
-                        value={String(days)}
+                    <select
+                        value={days}
                         aria-label="Kỳ thống kê hồ sơ"
-                        onValueChange={(value) => setDays(Number(value))}
-                        options={[7, 30, 90].map((days) => ({
-                            value: String(days),
-                            label: days + " ngày qua",
-                        }))}
-                    />
-                    <Link
-                        className={s.primaryLink}
-                        to={routes.JOB_CREATE}
+                        onChange={(e) => { setDays(Number(e.target.value)); setPage(1); setJob(""); }}
                     >
+                        {[7, 30, 90].map((d) => (
+                            <option value={d} key={d}>
+                                {d} ngày qua
+                            </option>
+                        ))}
+                    </select>
+                    <Link className={s.primaryLink} to={routes.JOB_CREATE}>
                         <BriefcaseBusiness size={16} />
                         Đăng tin tuyển dụng mới
                     </Link>
                 </div>
             </div>
-            <section className={s.metrics}>
-                <Metric
-                    label="Hồ sơ ứng viên mới"
-                    icon={Files}
-                    value={cohort.length}
-                    hint={days + " ngày qua"}
-                    link={
-                        <Link to={routes.CANDIDATES}>
-                            Xem danh sách ứng viên <ArrowRight size={14} />
-                        </Link>
-                    }
-                />
-                <Metric
-                    label="Lịch phỏng vấn sắp tới"
-                    icon={CalendarDays}
-                    value={meetings.length}
-                    hint="Hôm nay và 6 ngày tiếp theo"
-                    link={
-                        <Link to={routes.INTERVIEWS}>
-                            Mở lịch phỏng vấn <ArrowRight size={14} />
-                        </Link>
-                    }
-                />
-                <Metric
-                    label="Tin tuyển dụng đang mở"
-                    icon={BriefcaseBusiness}
-                    value={data.openJobs.length}
-                    hint="Vị trí đang nhận hồ sơ trong bộ mẫu"
-                />
-            </section>
-            {!data.applications.length && !data.interviews.length && !data.openJobs.length ? (
-                <section className={s.card}>
-                    <Empty title="Chưa có dữ liệu tuyển dụng" />
-                    <div className={s.cardFoot}>
-                        <Link className={s.textButton} to={routes.PROFILE}>
-                            Xem hồ sơ doanh nghiệp →
-                        </Link>
+            <PipelineSource />
+            <div className={c.strip}>
+                <Link to={routes.CANDIDATES}>{pipeline.enabled ? cohort.length : "—"} đơn mới trong {days} ngày</Link> ·
+                {data.companyJobTotal !== undefined && <span>{data.companyJobTotal} tin tuyển dụng của doanh nghiệp ·</span>}
+                <Link to={routes.JOBS}>{sessionJobs.length} tin trong danh sách của phiên (gồm tin mẫu)</Link> ·
+                <Link to={routes.INTERVIEWS}>{directoryState === "ready" ? meetings.length : "—"} lịch trong 7 ngày tới</Link>
+            </div>
+            {pipeline.enabled && (
+                <section className={c.ledger} aria-label="Hồ sơ đang xử lý">
+                    <div className={c.body}>
+                        <div className={s.segmented}>{groups.map(item => <button key={item.id} aria-pressed={group === item.id} onClick={() => { setGroup(item.id); setPage(1); }}>{item.label} · {item.rows.length}</button>)}</div>
+                        <div className={c.tools}>
+                            <SearchField label="Tìm ứng viên, vị trí" value={query} onChange={value => { setQuery(value); setPage(1); }} />
+                            <select aria-label="Vị trí" value={job} onChange={e => { setJob(e.target.value); setPage(1); }}>
+                                <option value="">Tất cả vị trí</option>
+                                {[...new Set(cohort.map(a => a.job))].filter(Boolean).map(title => <option key={title}>{title}</option>)}
+                            </select>
+                            <select aria-label="Trạng thái hồ sơ" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
+                                <option value="">Tất cả trạng thái</option>{sampleStages.map(stage => <option key={stage}>{stage}</option>)}
+                            </select>
+                        </div>
                     </div>
+                    {rows.length ? <table><thead><tr><th>Ứng viên</th><th>Điểm Git</th><th>Ngày nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                        <tbody>{rows.slice((current - 1) * 10, current * 10).map(a => <tr key={a.id}>
+                            <td><div className={c.person}><Avatar size="sm" name={a.name}/><div><Link className={c.titleButton} to={routes.CANDIDATES + "?submission=" + encodeURIComponent(a.id)}>{a.name}</Link><small>{a.job}</small></div></div></td>
+                            <td>{a.gitScore ?? "—"}</td>
+                            <td>{displayDate(a.submitted)}</td>
+                            <td><Status value={submissionStage(a, pipeline.interviews)} /></td>
+                            <td>{!interviewed.has(a.id) && a.stage !== "Đã từ chối" ? <Link className={s.textButton} to={routes.INTERVIEWS + "?schedule=" + encodeURIComponent(a.id)}>Xếp lịch</Link> : <Link className={s.textButton} to={routes.CANDIDATES + "?submission=" + encodeURIComponent(a.id)}>Xem đơn</Link>}</td>
+                        </tr>)}</tbody></table> : <Empty title="Không có hồ sơ trong danh sách này" />}
+                    <footer className={c.foot}><small>{rows.length} đơn minh họa</small><Pagination currentPage={current} totalPages={Math.ceil(rows.length / 10)} onPageChange={setPage} /></footer>
                 </section>
-            ) : (
-                <>
-                    <div className={styles.columns}>
-                        <section className={s.card}>
-                            <header className={s.cardHead}>
-                                <div>
-                                    <h2>Ứng viên cần xem xét</h2>
-                                    <small>Hồ sơ đang chờ duyệt</small>
-                                </div>
-                                <Link to={routes.CANDIDATES}>Xem tất cả →</Link>
-                            </header>
-                            {review.slice(0, 4).map((a) => (
-                                <Link
-                                    key={a.id}
-                                    className={styles.listRow}
-                                    to={routes.CANDIDATES + "?detail=" + encodeURIComponent(a.id)}
-                                >
-                                    <Avatar name={a.name} />
-                                    <div>
-                                        <strong>{a.name}</strong>
-                                        <small>
-                                            {a.job} · {displayDate(a.submitted)}
-                                        </small>
-                                    </div>
-                                    <ArrowRight size={16} />
-                                </Link>
-                            ))}
-                            {!review.length && <Empty title="Không có hồ sơ chờ duyệt" />}
-                        </section>
-                        <section className={s.card}>
-                            <header className={s.cardHead}>
-                                <div>
-                                    <h2>Lịch phỏng vấn sắp tới</h2>
-                                    <small>Trong 7 ngày tới · GMT+7</small>
-                                </div>
-                                <Link to={routes.INTERVIEWS}>Xem lịch →</Link>
-                            </header>
-                            {meetings.slice(0, 4).map((m) => {
-                                const a = data.applications.find((a) => a.id === m.applicationId);
-                                return (
-                                    <Link
-                                        key={m.id}
-                                        className={styles.listRow}
-                                        to={routes.INTERVIEWS + "?detail=" + encodeURIComponent(m.id)}
-                                    >
-                                        <div className={s.time}>
-                                            <b>{m.start}</b>
-                                            <small>{displayDate(m.date).slice(0, 5)}</small>
-                                        </div>
-                                        <div>
-                                            <strong>
-                                                {a?.name} · {m.round}
-                                            </strong>
-                                            <small>
-                                                {a?.job} · {m.panel.join(", ")}
-                                            </small>
-                                        </div>
-                                        <ArrowRight size={16} />
-                                    </Link>
-                                );
-                            })}
-                            {!meetings.length && <Empty title="Chưa có lịch sắp tới" />}
-                        </section>
+            )}
+            <section className={s.card}>
+                <header className={s.cardHead}>
+                    <div>
+                        <h2>Lịch phỏng vấn sắp tới</h2>
+                        <small>Trong 7 ngày tới · GMT+7</small>
                     </div>
-                    <section className={s.card}>
-                        <header className={s.cardHead}>
+                    <Link to={routes.INTERVIEWS}>Xem lịch →</Link>
+                </header>
+                {meetings.slice(0, 4).map((m) => {
+                    const a = applications.find(a => a.id === m.applicationId) ?? data.applications.find(a => a.id === m.applicationId);
+                    return (
+                        <Link
+                            key={m.id}
+                            className={s.listRow}
+                            to={routes.INTERVIEWS + "?detail=" + encodeURIComponent(m.id)}
+                        >
+                            <div className={s.time}>
+                                <b>{m.start}</b>
+                                <small>{displayDate(m.date).slice(0, 5)}</small>
+                            </div>
                             <div>
-                                <h2>
-                                    <ChartNoAxesColumn size={19} /> Tiến trình tuyển dụng
-                                </h2>
+                                <strong>
+                                    {a?.name} · {m.round}
+                                </strong>
                                 <small>
-                                    Tỷ lệ trên tổng số hồ sơ nộp trong {days} ngày qua · Số liệu mẫu
+                                    {m.jobAtScheduling ?? a?.job} · {m.panel.join(", ")}
                                 </small>
                             </div>
-                        </header>
-                        <div className={styles.pipeline}>
-                            {stages.map((stage) => (
-                                <div key={stage.label}>
-                                    <small>{stage.label}</small>
-                                    <strong>{stage.count}</strong>
-                                    <progress
-                                        aria-label={stage.label}
-                                        max={cohort.length || 1}
-                                        value={stage.count}
-                                    />
-                                    <small>
-                                        {cohort.length
-                                            ? Math.round((100 * stage.count) / cohort.length) + "% hồ sơ"
-                                            : "Chưa có hồ sơ trong kỳ"}
-                                    </small>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                </>
-            )}
-            <section className={styles.quick}>
-                <h2>Thao tác nhanh</h2>
-                <div className={s.actions}>
-                    <Link className={styles.secondaryLink} to={routes.CANDIDATES}>
-                        <UsersRound size={16} />
-                        Quản lý ứng viên
-                    </Link>
-                    {data.applications.some((a) => a.stage !== "Đã từ chối") && (
-                        <Link className={s.primaryLink} to={routes.INTERVIEWS + "?schedule=new"}>
-                            <CalendarPlus size={16} />
-                            Lên lịch phỏng vấn
+                            <ArrowRight size={16} />
                         </Link>
-                    )}
-                </div>
+                    );
+                })}
+                {!meetings.length && <div className={s.inlineEmpty}><CalendarDays size={24} /><p>{directoryState === "loading" ? "Đang tải lịch trong phiên…" : directoryState === "error" ? "Chưa tải đủ lịch trong phiên." : "Chưa có lịch hẹn trong 7 ngày tới."}</p>
+                    {[...applications, ...data.applications].some(a => a.stage !== "Đã từ chối") && <Link className={s.textButton} to={routes.INTERVIEWS + "?schedule=new"}>Lên lịch phỏng vấn →</Link>}</div>}
             </section>
+            {pipeline.enabled && <details className={s.card}>
+                <summary className={s.disclosure}><ChartNoAxesColumn size={18} /> Tiến trình tuyển dụng</summary>
+                <p className={s.periodNote}>Theo các đơn minh họa đã nộp trong {days} ngày qua và lịch trong phiên.</p>
+                <div className={s.pipeline}>
+                    {stages.map((stage) => (
+                        <div key={stage.label}>
+                            <small>{stage.label}</small>
+                            <strong>{stage.count}</strong>
+                            <progress
+                                aria-label={stage.label}
+                                max={cohort.length || 1}
+                                value={stage.count}
+                            />
+                            <small>
+                                {cohort.length
+                                    ? Math.round((100 * stage.count) / cohort.length) + "% hồ sơ"
+                                    : "Chưa có hồ sơ trong kỳ"}
+                            </small>
+                        </div>
+                    ))}
+                </div>
+            </details>}
         </>
     );
 }

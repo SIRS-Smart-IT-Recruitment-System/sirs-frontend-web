@@ -164,3 +164,17 @@
         display: none;
     }
 }
+
+.companyAccount {
+    composes: avatarButton;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+}
+.helpButton { composes: iconButton; }
+.helpButton::after { content: none; }
+.accountText { display: grid; text-align: right; max-width: min(23vw, 260px); }
+.accountText strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.accountText small { color: var(--color-text-secondary); font-size: 12px; }
+@media (max-width: 760px) { .accountText { display: none; } }

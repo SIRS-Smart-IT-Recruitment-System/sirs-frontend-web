@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useLayoutEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { FileSearch, FolderOpen, Search, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -114,14 +114,11 @@ export function Surface({
 }) {
     const ref = useRef<HTMLDialogElement>(null);
     const titleId = useId();
-    useEffect(() => {
+    useLayoutEffect(() => {
         const dialog = ref.current!;
         dialog.showModal();
-        const overflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
         return () => {
             dialog.close();
-            document.body.style.overflow = overflow;
         };
     }, []);
     return (
@@ -130,6 +127,7 @@ export function Surface({
             className={drawer ? s.drawer : s.dialog}
             aria-labelledby={titleId}
             onCancel={(e) => {
+                e.stopPropagation();
                 e.preventDefault();
                 onClose();
             }}

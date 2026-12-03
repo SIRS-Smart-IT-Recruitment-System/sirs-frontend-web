@@ -1,16 +1,12 @@
 import { BriefcaseBusiness } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { stageLabels, stageCountsByJob } from "../../../../constants/jobPreviewData";
 import type { JobPreview } from "../../../../types/jobTypes";
 import { ROUTES } from "../../../../routers/routePaths";
 import CompanyPanel, { CompanyPanelTag } from "../company-panel/CompanyPanel";
 import styles from "./ActiveJobs.module.css";
 
-const stageLabels = ["Sàng lọc", "Đánh giá", "Phỏng vấn", "Đề nghị"];
-const stageCountsByJob: Record<string, number[]> = {
-    "preview-frontend": [10, 4, 3, 1],
-    "preview-backend": [7, 3, 2, 0],
-};
 
 function ActiveJobs({ jobs }: { jobs: JobPreview[] }) {
     return (

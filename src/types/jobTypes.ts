@@ -43,6 +43,7 @@ export interface JobDetailResult {
 }
 
 export interface JobPreview {
+    source?: "session" | "server";
     id: string;
     title: string;
     company: string;
