@@ -76,7 +76,10 @@ function MatchedCandidates() {
     const start = (current - 1) * size;
     const selected = applications.find(a => a.id === params.get("detail"));
     function reset() {
-        setParams({tab:"matched"}); setGroup(groups[0]); setPage(1);
+        setParams({ tab: "matched" });
+        setGroup(groups[0]);
+        setOrder("match");
+        setPage(1);
     }
 
     const visible = filtered.slice(start, start + size);
@@ -114,14 +117,14 @@ function MatchedCandidates() {
                 <select aria-label="Sắp xếp" value={order} onChange={e => { setOrder(e.target.value); setPage(1); }}>
                     <option value="match">Độ phù hợp cao nhất</option><option value="git">Điểm Git cao nhất</option><option value="newest">Mới cập nhật</option>
                 </select>
-                {(query || job || group.id !== "all") && <button className={s.textButton} onClick={reset}>Xóa bộ lọc</button>}
+                {(query || job || group.id !== "all" || order !== "match") && <button className={s.textButton} onClick={reset}>Xóa bộ lọc</button>}
             </div>
         </section>
         {focused ? <div className={c.split}><section className={c.stream} aria-label="Danh sách ứng viên">
-            {visible.map(a => <article className={c.record} key={a.id} data-selected={focused.id === a.id}>
+            {visible.map(a => <article className={c.interactiveRecord} key={a.id} data-selected={focused.id === a.id}>
                 <div className={c.body}><div className={c.row}>
                     <div className={c.person}><Avatar name={a.name} /><div>
-                        <h3><button className={c.titleButton} onClick={() => setFocusId(a.id)} aria-pressed={focused.id === a.id}>{a.name}</button></h3>
+                        <h3><button className={`${c.titleButton} ${c.cardAction}`} onClick={() => setFocusId(a.id)} aria-pressed={focused.id === a.id}>{a.name}</button></h3>
                         <small>{a.matchedJobTitle || a.job}</small>
                     </div></div>
                     <div><strong className={c.pill}>{a.isRelevant ? "Khớp " + a.matchScore + "%" : "Chưa khớp"}</strong>

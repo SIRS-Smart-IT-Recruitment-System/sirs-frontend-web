@@ -172,8 +172,8 @@
 
 .jobTabs {
     display: flex;
-    gap: 20px;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 4px 20px;
     border-bottom: 1px solid #eaf0f6;
 }
 
@@ -212,7 +212,7 @@
 .jobTabActive::after {
     position: absolute;
     right: 0;
-    bottom: -1px;
+    bottom: 0;
     left: 0;
     height: 2px;
     border-radius: 2px 2px 0 0;
@@ -357,21 +357,21 @@
 .rowActions button {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
     border: 1px solid transparent;
     border-radius: 9px;
     background: transparent;
     color: var(--color-text-secondary);
 }
 
-.rowActions button:hover {
+.rowActions button:enabled:hover {
     border-color: #e1eaf3;
     background: #f7faff;
     color: #1554a5;
 }
 
-.rowActions .deleteAction:hover {
+.rowActions .deleteAction:enabled:hover {
     border-color: #ffe1de;
     background: #fff5f3;
     color: #d14c42;

@@ -13,6 +13,32 @@
     overflow-wrap: anywhere;
 }
 .record[data-selected="true"] { border-color: #3967ac; box-shadow: inset 3px 0 #1556ad; }
+.interactiveRecord {
+    composes: record;
+    position: relative;
+    isolation: isolate;
+}
+/* Extend the primary button to the card while keeping footer actions independent. */
+.cardAction::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 11px;
+    cursor: pointer;
+}
+.interactiveRecord .foot :is(a, button):not(.cardAction) {
+    position: relative;
+    z-index: 2;
+}
+.interactiveRecord:has(.cardAction:hover),
+.interactiveRecord:has(.cardAction:focus-visible) {
+    background: #f6f8ff;
+}
+.cardAction:focus-visible::after {
+    outline: 2px solid #1556ad;
+    outline-offset: 2px;
+}
 .body, .inspector { padding: 18px; }
 .inspector { position: sticky; top: 80px; display: grid; gap: 14px; }
 .inspector h2, .ledger h2 { font-size: 16px; }
