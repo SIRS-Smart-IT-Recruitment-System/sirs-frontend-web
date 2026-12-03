@@ -1,8 +1,10 @@
 import styles from "./RegisterForm.module.css";
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import SocialLogin from "../../social-login/SocialLogin.tsx";
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
+import { checkEmailExists } from "../../../../services/authService.ts";
 
 interface RegisterFormProps {
     onLogin: () => void;
@@ -13,6 +15,7 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [isChecking, setIsChecking] = useState(false);
 
     const [errors, setErrors] = useState({
         email: "",
@@ -20,16 +23,19 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
         confirmPassword: "",
     });
 
-    const handleContinue = () => {
+    const handleContinue = async () => {
+        if (isChecking) return;
+
+        const trimmedEmail = email.trim();
         const newErrors = {
             email: "",
             password: "",
             confirmPassword: "",
         };
 
-        if (!email.trim()) {
+        if (!trimmedEmail) {
             newErrors.email = "Vui lòng nhập email";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
             newErrors.email = "Email không đúng định dạng";
         }
 
@@ -47,8 +53,45 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
 
         setErrors(newErrors);
 
-        if (!newErrors.email && !newErrors.password && !newErrors.confirmPassword) {
-            onContinue(email, password);
+        if (newErrors.email || newErrors.password || newErrors.confirmPassword) {
+            return;
+        }
+
+        try {
+            setIsChecking(true);
+            const result = await checkEmailExists(trimmedEmail);
+            if (result.exists) {
+                setErrors((prev) => ({
+                    ...prev,
+                    email:
+                        result.message?.trim() ||
+                        "Email này đã được sử dụng trong hệ thống!",
+                }));
+                return;
+            }
+            onContinue(trimmedEmail, password);
+        } catch (error) {
+            if (isAxiosError<{ message?: string }>(error)) {
+                const status = error.response?.status;
+                if (status === 404 || status === 405) {
+                    // Fallback if backend instance hasn't rolled out /check-email yet.
+                    onContinue(trimmedEmail, password);
+                    return;
+                }
+                if (status === 400 && typeof error.response?.data?.message === "string") {
+                    setErrors((prev) => ({
+                        ...prev,
+                        email: error.response?.data?.message ?? "Email không hợp lệ.",
+                    }));
+                    return;
+                }
+            }
+            setErrors((prev) => ({
+                ...prev,
+                email: "Không thể kiểm tra email lúc này. Vui lòng thử lại!",
+            }));
+        } finally {
+            setIsChecking(false);
         }
     };
     return (
@@ -61,7 +104,12 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                 </p>
             </div>
 
-            <form>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleContinue();
+                }}
+            >
                 <div className={styles.formGroup}>
                     <Input
                         type="email"
@@ -111,12 +159,13 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                 </div>
 
                 <Button
-                    type="button"
+                    type="submit"
                     variant="primary"
+                    loading={isChecking}
+                    disabled={isChecking}
                     className={styles.submitButton}
-                    onClick={handleContinue}
                 >
-                    Tiếp tục
+                    {isChecking ? "Đang kiểm tra..." : "Tiếp tục"}
                 </Button>
             </form>
 
