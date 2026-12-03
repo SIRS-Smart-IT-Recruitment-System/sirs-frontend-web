@@ -1,45 +1,30 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { getDashboardPath, ROUTES } from "./routePaths";
-import AuthPage from "../pages/auth-page/AuthPage.tsx";
-import SocialLoginCallback from "../features/auth/social-login/SocialLoginCallback";
-import CompanyProfile from "../pages/profile-pages/company-profile/CompanyProfile.tsx";
-import CandidateProfile from "../pages/profile-pages/candidate-profile/CandidateProfile.tsx";
-import GitVerificationPage from "../pages/git-page/GitVerificationPage.tsx";
-import AdminDashboard from "../pages/admin/dashboard/AdminDashboard.tsx";
-import AdminCompanies from "../pages/admin/companies/AdminCompanies.tsx";
-import AdminUsers from "../pages/admin/users/AdminUsers.tsx";
-import AdminJobs from "../pages/admin/jobs/AdminJobs.tsx";
+import { Routes, Route } from "react-router-dom";
+import RecruitmentDataProvider from "../features/company/recruitment/recruitment-data/RecruitmentDataProvider";
 import MainLayout from "../layouts/templates/main-layout/MainLayout";
 import PublicLayout from "../layouts/templates/public-layout/PublicLayout";
-import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
+import AdminCompanies from "../pages/admin/companies/AdminCompanies";
+import AdminDashboard from "../pages/admin/dashboard/AdminDashboard";
+import AdminJobs from "../pages/admin/jobs/AdminJobs";
+import AdminUsers from "../pages/admin/users/AdminUsers";
+import AuthPage from "../pages/auth/AuthPage";
+import SocialLoginCallback from "../pages/auth/SocialLoginCallback";
 import CandidateDashboardPage from "../pages/candidate/dashboard/CandidateDashboardPage";
+import GitVerificationPage from "../pages/candidate/git-verification/GitVerificationPage";
 import CandidateInterviewsPage from "../pages/candidate/interviews/CandidateInterviewsPage";
-import ProtectedRoute from "./ProtectedRoute.tsx";
-import JobSearchPage from "../pages/candidate/jobs/JobSearchPage";
 import JobDetailPage from "../pages/candidate/jobs/JobDetailPage";
-import CompanyJobsPage from "../pages/company/jobs/CompanyJobsPage";
-
-import RecruitmentDataProvider from "../features/recruitment/shared/recruitment-data/RecruitmentDataProvider";
+import JobSearchPage from "../pages/candidate/jobs/JobSearchPage";
+import CandidateProfile from "../pages/candidate/profile/CandidateProfile";
 import CandidatesPage from "../pages/company/candidates/CandidatesPage";
-import InterviewsPage from "../pages/company/interviews/InterviewsPage";
 import DashboardPage from "../pages/company/dashboard/DashboardPage";
-
-function NotFoundPage() {
-    return (
-        <div style={{ padding: "40px", textAlign: "center" }}>
-            <h1>404</h1>
-            <p>Trang bạn đang tìm kiếm không tồn tại.</p>
-        </div>
-    );
-}
-
-function HomePage() {
-    const dashboard = localStorage.getItem("accessToken")
-        ? getDashboardPath(localStorage.getItem("role"))
-        : undefined;
-
-    return dashboard ? <Navigate to={dashboard} replace /> : <PublicJobsPage />;
-}
+import InterviewsPage from "../pages/company/interviews/InterviewsPage";
+import CompanyJobsPage from "../pages/company/jobs/CompanyJobsPage";
+import CompanyProfile from "../pages/company/profile/CompanyProfile";
+import HomePage from "../pages/public/HomePage";
+import NotFoundPage from "../pages/public/NotFoundPage";
+import PublicJobDetailPage from "../pages/public/jobs/PublicJobDetailPage";
+import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
+import ProtectedRoute from "./ProtectedRoute";
+import { ROUTES } from "./routePaths";
 
 function AppRoutes() {
     return (
@@ -47,7 +32,7 @@ function AppRoutes() {
             <Route element={<PublicLayout />}>
                 <Route path={ROUTES.HOME} element={<HomePage />} />
                 <Route path={ROUTES.PUBLIC_JOBS} element={<PublicJobsPage />} />
-                <Route path={ROUTES.PUBLIC_JOB_DETAIL} element={<JobDetailPage key="public" publicView />} />
+                <Route path={ROUTES.PUBLIC_JOB_DETAIL} element={<PublicJobDetailPage key="public" />} />
             </Route>
 
             <Route

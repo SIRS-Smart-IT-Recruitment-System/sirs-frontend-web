@@ -5,7 +5,7 @@ import type {
     LoginRequest,
 } from "../types/authTypes";
 import { clearCandidateProfileCache } from "./candidateProfileService";
-import { OAUTH_STATE_KEY } from "../features/git-verification/github-oauth/githubOAuth";
+import { OAUTH_STATE_KEY } from "../features/candidate/git-verification/github-oauth/githubOAuth";
 
 // Đăng ký tài khoản
 export const register = async (data: RegisterRequest) => {

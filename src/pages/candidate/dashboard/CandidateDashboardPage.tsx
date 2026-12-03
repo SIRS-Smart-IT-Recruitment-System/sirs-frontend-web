@@ -1,7 +1,7 @@
 import { useOutletContext } from "react-router-dom";
-import DashboardOverview from "../../../features/dashboard/candidate/dashboard-overview/DashboardOverview";
-import DashboardOpportunities from "../../../features/dashboard/candidate/dashboard-opportunities/DashboardOpportunities";
-import DashboardInsights from "../../../features/dashboard/candidate/dashboard-insights/DashboardInsights";
+import DashboardOverview from "../../../features/candidate/dashboard/dashboard-overview/DashboardOverview";
+import DashboardOpportunities from "../../../features/candidate/dashboard/dashboard-opportunities/DashboardOpportunities";
+import DashboardInsights from "../../../features/candidate/dashboard/dashboard-insights/DashboardInsights";
 import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
 import styles from "./CandidateDashboardPage.module.css";
 

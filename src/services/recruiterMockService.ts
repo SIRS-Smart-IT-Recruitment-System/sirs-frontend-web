@@ -2,7 +2,7 @@ import { gitAnalysisService } from "./gitAnalysisService";
 import type { VerifiedCandidate } from "./gitAnalysisService";
 import { jobService } from "./jobService";
 import type { CompanyJobItem } from "./jobService";
-import { dayKey } from "../features/recruitment/shared/recruitment-data/recruitmentUtils";
+import { dayKey } from "../features/company/recruitment/recruitment-data/recruitmentUtils";
 import type { Application, RecruitmentData } from "../types/recruitmentTypes";
 
 // Calculate matching between a candidate and an open company job

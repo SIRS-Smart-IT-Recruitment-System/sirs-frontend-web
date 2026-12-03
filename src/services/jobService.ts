@@ -1,6 +1,6 @@
 import api from "./api";
 import { COMPANY_JOB_PREVIEW_ITEMS, JOB_PREVIEW_ITEMS } from "../constants/jobPreviewData";
-import type { JobDraft } from "../features/jobs/company/job-form-modal/JobFormModal";
+import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";
 import type {
     JobDetailResult,
     JobItem,

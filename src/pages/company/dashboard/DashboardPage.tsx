@@ -1,4 +1,4 @@
-import CompanyDashboard from "../../../features/dashboard/company/company-dashboard/CompanyDashboard";
+import CompanyDashboard from "../../../features/company/dashboard/company-dashboard/CompanyDashboard";
 
 function DashboardPage() {
     return <CompanyDashboard />;

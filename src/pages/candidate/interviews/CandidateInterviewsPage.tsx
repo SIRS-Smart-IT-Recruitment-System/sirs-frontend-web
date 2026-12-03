@@ -1,11 +1,11 @@
 import { CalendarDays, List } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { CANDIDATE_INTERVIEWS_PREVIEW } from "../../../constants/candidateActivityPreview";
-import InterviewCalendar from "../../../features/interviews/candidate/interview-calendar/InterviewCalendar";
-import InterviewCard from "../../../features/interviews/candidate/interview-card/InterviewCard";
-import InterviewDetails from "../../../features/interviews/candidate/interview-details/InterviewDetails";
-import InterviewPreparation from "../../../features/interviews/candidate/interview-preparation/InterviewPreparation";
-import NextInterview from "../../../features/interviews/candidate/next-interview/NextInterview";
+import InterviewCalendar from "../../../features/candidate/interviews/interview-calendar/InterviewCalendar";
+import InterviewCard from "../../../features/candidate/interviews/interview-card/InterviewCard";
+import InterviewDetails from "../../../features/candidate/interviews/interview-details/InterviewDetails";
+import InterviewPreparation from "../../../features/candidate/interviews/interview-preparation/InterviewPreparation";
+import NextInterview from "../../../features/candidate/interviews/next-interview/NextInterview";
 import type { CandidateInterview } from "../../../types/interviewTypes";
 import styles from "./CandidateInterviewsPage.module.css";
 

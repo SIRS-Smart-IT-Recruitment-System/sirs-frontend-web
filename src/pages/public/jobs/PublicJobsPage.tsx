@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { JOB_PREVIEW_ITEMS } from "../../../constants/jobPreviewData";
-import PublicJobFilters from "../../../features/jobs/public/public-job-filters/PublicJobFilters";
-import type { PublicJobFilterGroup } from "../../../features/jobs/public/public-job-filters/PublicJobFilters";
-import PublicJobResults from "../../../features/jobs/public/public-job-results/PublicJobResults";
-import PublicJobSearch from "../../../features/jobs/public/public-job-search/PublicJobSearch";
-import type { PublicJobSearchValues } from "../../../features/jobs/public/public-job-search/PublicJobSearch";
-import PublicJobStats from "../../../features/jobs/public/public-job-stats/PublicJobStats";
+import PublicJobFilters from "../../../features/public/jobs/public-job-filters/PublicJobFilters";
+import type { PublicJobFilterGroup } from "../../../features/public/jobs/public-job-filters/PublicJobFilters";
+import PublicJobResults from "../../../features/public/jobs/public-job-results/PublicJobResults";
+import PublicJobSearch from "../../../features/public/jobs/public-job-search/PublicJobSearch";
+import type { PublicJobSearchValues } from "../../../features/public/jobs/public-job-search/PublicJobSearch";
+import PublicJobStats from "../../../features/public/jobs/public-job-stats/PublicJobStats";
 import type { JobPreview } from "../../../types/jobTypes";
 import styles from "./PublicJobsPage.module.css";
 
