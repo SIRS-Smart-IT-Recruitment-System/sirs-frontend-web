@@ -78,9 +78,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             }
             recaptchaVerifierRef.current = null;
         }
-        if (recaptchaHostRef.current) {
-            recaptchaHostRef.current.innerHTML = "";
-        }
+        recaptchaHostRef.current?.replaceChildren();
     };
 
     useEffect(() => resetRecaptcha, []);
@@ -113,7 +111,10 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                 if (!recaptchaHostRef.current) {
                     throw new Error("Không khởi tạo được vùng xác thực reCAPTCHA.");
                 }
-                const verifier = createPhoneRecaptcha(recaptchaHostRef.current);
+                // Mount onto a fresh child node so reCAPTCHA never sees a previously rendered element.
+                const freshContainer = document.createElement("div");
+                recaptchaHostRef.current.appendChild(freshContainer);
+                const verifier = createPhoneRecaptcha(freshContainer);
                 recaptchaVerifierRef.current = verifier;
                 const { phoneNumber, confirmationResult } = await sendFirebasePhoneOtp(
                     normalizedInputPhone,
