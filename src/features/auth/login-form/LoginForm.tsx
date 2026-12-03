@@ -242,7 +242,7 @@ const LoginForm = ({
                 </button>
             </div>
 
-            <SocialLogin />
+            <SocialLogin mode="login" />
 
         </div>
     );

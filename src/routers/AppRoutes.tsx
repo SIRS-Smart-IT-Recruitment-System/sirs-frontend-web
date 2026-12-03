@@ -46,6 +46,7 @@ function AppRoutes() {
             />
 
             <Route path={ROUTES.AUTH_OAUTH_CALLBACK} element={<SocialLoginCallback />} />
+            <Route path="/auth/callback" element={<SocialLoginCallback />} />
 
             <Route
                 element={

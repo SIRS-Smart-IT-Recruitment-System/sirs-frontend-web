@@ -3,7 +3,10 @@ import { useState } from "react";
 import Button from "../../../../components/common/button/Button";
 import Input from "../../../../components/common/input/Input";
 import Modal from "../../../../components/common/modal/Modal";
-import { updateCompanyProfile } from "../../../../services/companyProfileService";
+import {
+    createCompanyProfile,
+    updateCompanyProfile,
+} from "../../../../services/companyProfileService";
 import type {
     CompanyProfileRequest,
     CompanyProfileResponse,
@@ -12,7 +15,7 @@ import styles from "./EditCompanyModal.module.css";
 import ProfileFeedback from "../../../../components/shared/profile/profile-feedback/ProfileFeedback";
 
 interface EditCompanyModalProps {
-    company: CompanyProfileResponse;
+    company: CompanyProfileResponse | null;
     onClose: () => void;
     onSaved: (company: CompanyProfileResponse) => void;
 }
@@ -29,10 +32,10 @@ function validateTaxCode(code: string): string {
 
 function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) {
     const [formData, setFormData] = useState<CompanyProfileRequest>({
-        companyName: company.companyName,
-        headquartersAddress: company.headquartersAddress,
-        businessRegistrationNumber: company.businessRegistrationNumber,
-        legalRepresentative: company.legalRepresentative,
+        companyName: company?.companyName ?? "",
+        headquartersAddress: company?.headquartersAddress ?? "",
+        businessRegistrationNumber: company?.businessRegistrationNumber ?? "",
+        legalRepresentative: company?.legalRepresentative ?? "",
     });
     const [formError, setFormError] = useState<
         Partial<Record<keyof CompanyProfileRequest, string>>
@@ -77,10 +80,16 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
         try {
             setIsSaving(true);
             setError("");
-            const updated = await updateCompanyProfile(trimmedData);
+            const updated = company
+                ? await updateCompanyProfile(trimmedData)
+                : await createCompanyProfile(trimmedData);
             onSaved(updated);
         } catch {
-            setError("Cập nhật hồ sơ thất bại. Vui lòng thử lại.");
+            setError(
+                company
+                    ? "Cập nhật hồ sơ thất bại. Vui lòng thử lại."
+                    : "Tạo hồ sơ doanh nghiệp thất bại. Vui lòng thử lại."
+            );
         } finally {
             setIsSaving(false);
         }
@@ -90,7 +99,7 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
         <Modal
             isOpen
             onClose={handleClose}
-            title="Chỉnh sửa hồ sơ công ty"
+            title={company ? "Chỉnh sửa hồ sơ công ty" : "Tạo hồ sơ doanh nghiệp"}
             footer={
                 <div className={styles.modalActions}>
                     <Button

@@ -21,6 +21,51 @@
     background: var(--color-border-light);
 }
 
+.rolePicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.roleLabel {
+    font-size: var(--font-size-label);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.roleTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex: 1;
+}
+
+.roleTab {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.roleTab:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.roleTabActive {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-surface-secondary);
+}
+
 .socialButtons {
     display: grid;
     grid-template-columns: 1fr 1fr;

@@ -140,6 +140,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
 
     function handleSaved(updated: CompanyProfileResponse) {
         setCompany(updated);
+        setError("");
         setEditing(false);
         setSaved(true);
     }
@@ -156,6 +157,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                     company={company}
                     email={email}
                     loading={loading}
+                    canEdit={!loading && !requiresLogin}
                     onEdit={() => {
                         setSaved(false);
                         setEditing(true);
@@ -179,7 +181,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
             </>}
             {section === "Đội ngũ" && !loading && <div className={styles.stack}><CompanyTeam company={company} email={email} /></div>}
             {section === "Đội ngũ" && loading && <p role="status">Đang tải thông tin doanh nghiệp…</p>}
-            {editing && company && (
+            {editing && (company || !requiresLogin) && (
                 <EditCompanyModal
                     company={company}
                     onClose={() => setEditing(false)}
