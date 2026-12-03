@@ -1,15 +1,19 @@
 import styles from "./RegisterForm.module.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import SocialLogin from "../../social-login/SocialLogin.tsx";
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
 import { checkEmailExists } from "../../../../services/authService.ts";
+import type { CheckEmailResult } from "../../../../services/authService.ts";
 
 interface RegisterFormProps {
     onLogin: () => void;
     onContinue: (email: string, password: string) => void;
 }
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_DUPLICATE_MESSAGE = "Email này đã được sử dụng trong hệ thống!";
 
 const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
     const [email, setEmail] = useState("");
@@ -23,6 +27,66 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
         confirmPassword: "",
     });
 
+    const latestEmailRef = useRef("");
+    const checkedEmailRef = useRef<{ email: string; result: CheckEmailResult } | null>(null);
+    const inFlightCheckRef = useRef<{ email: string; promise: Promise<CheckEmailResult> } | null>(null);
+
+    const lookupEmail = (trimmedEmail: string): Promise<CheckEmailResult> => {
+        const key = trimmedEmail.toLowerCase();
+        if (checkedEmailRef.current?.email === key) {
+            return Promise.resolve(checkedEmailRef.current.result);
+        }
+        if (inFlightCheckRef.current?.email === key) {
+            return inFlightCheckRef.current.promise;
+        }
+        const promise = checkEmailExists(trimmedEmail)
+            .then((result) => {
+                checkedEmailRef.current = { email: key, result };
+                return result;
+            })
+            .finally(() => {
+                if (inFlightCheckRef.current?.email === key) {
+                    inFlightCheckRef.current = null;
+                }
+            });
+        inFlightCheckRef.current = { email: key, promise };
+        return promise;
+    };
+
+    const handleEmailBlur = async () => {
+        const trimmedEmail = email.trim();
+        if (!trimmedEmail) return;
+
+        if (!EMAIL_REGEX.test(trimmedEmail)) {
+            setErrors((prev) => ({ ...prev, email: "Email không đúng định dạng" }));
+            return;
+        }
+
+        const key = trimmedEmail.toLowerCase();
+        try {
+            const result = await lookupEmail(trimmedEmail);
+            if (latestEmailRef.current.trim().toLowerCase() !== key) return;
+
+            if (result.exists) {
+                setErrors((prev) => ({
+                    ...prev,
+                    email: result.message?.trim() || DEFAULT_DUPLICATE_MESSAGE,
+                }));
+            }
+        } catch (error) {
+            if (latestEmailRef.current.trim().toLowerCase() !== key) return;
+            if (isAxiosError<{ message?: string }>(error)) {
+                const status = error.response?.status;
+                if (status === 400 && typeof error.response?.data?.message === "string") {
+                    setErrors((prev) => ({
+                        ...prev,
+                        email: error.response?.data?.message ?? "Email không hợp lệ.",
+                    }));
+                }
+            }
+        }
+    };
+
     const handleContinue = async () => {
         if (isChecking) return;
 
@@ -35,7 +99,7 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
 
         if (!trimmedEmail) {
             newErrors.email = "Vui lòng nhập email";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        } else if (!EMAIL_REGEX.test(trimmedEmail)) {
             newErrors.email = "Email không đúng định dạng";
         }
 
@@ -59,13 +123,11 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
 
         try {
             setIsChecking(true);
-            const result = await checkEmailExists(trimmedEmail);
+            const result = await lookupEmail(trimmedEmail);
             if (result.exists) {
                 setErrors((prev) => ({
                     ...prev,
-                    email:
-                        result.message?.trim() ||
-                        "Email này đã được sử dụng trong hệ thống!",
+                    email: result.message?.trim() || DEFAULT_DUPLICATE_MESSAGE,
                 }));
                 return;
             }
@@ -94,6 +156,7 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
             setIsChecking(false);
         }
     };
+
     return (
         <div className={styles.registerForm}>
             <div className={styles.heading}>
@@ -118,8 +181,16 @@ const RegisterForm = ({ onLogin, onContinue }: RegisterFormProps) => {
                         placeholder="Nhập email của bạn"
                         value={email}
                         onChange={(e) => {
-                            setEmail(e.target.value);
+                            const nextEmail = e.target.value;
+                            latestEmailRef.current = nextEmail;
+                            if (checkedEmailRef.current?.email !== nextEmail.trim().toLowerCase()) {
+                                checkedEmailRef.current = null;
+                            }
+                            setEmail(nextEmail);
                             setErrors((prev) => ({ ...prev, email: "" }));
+                        }}
+                        onBlur={() => {
+                            void handleEmailBlur();
                         }}
                         error={errors.email}
                     />
