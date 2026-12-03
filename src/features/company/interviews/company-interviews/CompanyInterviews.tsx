@@ -212,7 +212,7 @@ export default function CompanyInterviews() {
                         .map((m) => {
                             const a = applicants.get(m.applicationId)!;
                             return (
-                                <article className={c.record} key={m.id}>
+                                <article className={c.interactiveRecord} key={m.id}>
                                     <div className={c.body}><div className={c.row}>
                                         <strong className={c.pill}>{m.start} – {m.end}</strong>
                                         <Status value={m.status} />
@@ -224,7 +224,7 @@ export default function CompanyInterviews() {
                                     </div></div>
                                     <footer className={c.foot}>
                                         <small><UsersRound size={14} /> {m.panel.join(", ")}</small>
-                                        <button className={s.textButton} onClick={() => open({ detail: m.id })}>Xem chi tiết →</button>
+                                        <button className={`${s.textButton} ${c.cardAction}`} onClick={() => open({ detail: m.id })}>Xem chi tiết →</button>
                                     </footer>
                                 </article>
                             );

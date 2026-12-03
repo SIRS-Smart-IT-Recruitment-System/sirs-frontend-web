@@ -68,7 +68,7 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!validate()) return;
+        if (isSaving || !validate()) return;
 
         const trimmedData: CompanyProfileRequest = {
             companyName: formData.companyName.trim(),
@@ -83,6 +83,7 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
             const updated = company
                 ? await updateCompanyProfile(trimmedData)
                 : await createCompanyProfile(trimmedData);
+            if (!updated?.companyId) throw new Error("Thiếu mã hồ sơ doanh nghiệp");
             onSaved(updated);
         } catch {
             setError(
@@ -99,7 +100,7 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
         <Modal
             isOpen
             onClose={handleClose}
-            title={company ? "Chỉnh sửa hồ sơ công ty" : "Tạo hồ sơ doanh nghiệp"}
+            title={company ? "Chỉnh sửa hồ sơ công ty" : "Nhập thông tin doanh nghiệp"}
             footer={
                 <div className={styles.modalActions}>
                     <Button
@@ -116,7 +117,7 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
                         loading={isSaving}
                         disabled={isSaving}
                     >
-                        Lưu thay đổi
+                        {company ? "Lưu thay đổi" : "Tạo hồ sơ"}
                     </Button>
                 </div>
             }

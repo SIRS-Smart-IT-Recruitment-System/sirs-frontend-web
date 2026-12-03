@@ -23,12 +23,13 @@ import { getCompanyProfile } from "../../../services/companyProfileService";
 import type { CompanyProfileResponse } from "../../../types/authTypes";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import styles from "./CompanyProfile.module.css";
+import RecruiterContact from "../../../features/company/profile/recruiter-contact/RecruiterContact";
 
-type ProfileSection = "Tổng quan" | "Doanh nghiệp" | "Đội ngũ";
+type ProfileSection = "Tổng quan" | "Cá nhân" | "Doanh nghiệp" | "Đội ngũ";
 
 function CompanyProfile() {
     const [section, setSection] = useState<ProfileSection>("Tổng quan");
-    const sections: ProfileSection[] = ["Tổng quan", "Doanh nghiệp", "Đội ngũ"];
+    const sections: ProfileSection[] = ["Tổng quan", "Cá nhân", "Doanh nghiệp", "Đội ngũ"];
 
     return (
         <div className={ui.page}>
@@ -39,7 +40,7 @@ function CompanyProfile() {
                     </button>
                 ))}
             </nav>
-            <LiveCompanyProfile section={section} onSectionChange={setSection} />
+            {section === "Cá nhân" ? <RecruiterContact /> : <LiveCompanyProfile section={section} onSectionChange={setSection} />}
         </div>
     );
 }
@@ -94,7 +95,7 @@ function CompanyOverview({ company, email, onSectionChange }: {
 }
 
 function LiveCompanyProfile({ section, onSectionChange }: {
-    section: ProfileSection;
+    section: Exclude<ProfileSection, "Cá nhân">;
     onSectionChange: (section: ProfileSection) => void;
 }) {
     const email = localStorage.getItem("accountEmail");
@@ -103,13 +104,15 @@ function LiveCompanyProfile({ section, onSectionChange }: {
     const [error, setError] = useState("");
     const [requiresLogin, setRequiresLogin] = useState(false);
     const [editing, setEditing] = useState(false);
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = useState("");
+    const [missing, setMissing] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let active = true;
         getCompanyProfile()
             .then((data) => {
+                if (!data?.companyId) throw new Error("Thiếu mã hồ sơ doanh nghiệp");
                 if (active) setCompany(data);
             })
             .catch((err) => {
@@ -119,7 +122,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                 switch (status) {
                     case 401: setError("Phiên đăng nhập không được chấp nhận. Vui lòng đăng nhập lại để xem hồ sơ."); break;
                     case 403: setError("Tài khoản hiện tại chưa có quyền xem hồ sơ doanh nghiệp."); break;
-                    case 404: setError("Chưa tìm thấy hồ sơ doanh nghiệp cho tài khoản này."); break;
+                    case 404: setMissing(true); break;
                     default: setError(status ? `Dịch vụ hồ sơ trả về lỗi ${status}. Bạn có thể thử tải lại.` : "Không nhận được phản hồi từ dịch vụ hồ sơ. Hãy kiểm tra kết nối rồi thử lại.");
                 }
             })
@@ -140,9 +143,10 @@ function LiveCompanyProfile({ section, onSectionChange }: {
 
     function handleSaved(updated: CompanyProfileResponse) {
         setCompany(updated);
+        setSaved(company ? "Đã cập nhật hồ sơ doanh nghiệp." : "Đã tạo hồ sơ doanh nghiệp.");
+        setMissing(false);
         setError("");
         setEditing(false);
-        setSaved(true);
     }
 
     if (section === "Tổng quan") {
@@ -157,12 +161,17 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                     company={company}
                     email={email}
                     loading={loading}
-                    canEdit={!loading && !requiresLogin}
+                    canEdit={missing}
                     onEdit={() => {
-                        setSaved(false);
+                        setSaved("");
                         setEditing(true);
                     }}
                 />
+                {missing && (
+                    <div className={ui.quick}>
+                        <p>Tài khoản của bạn chưa có hồ sơ doanh nghiệp.</p>
+                    </div>
+                )}
                 {error && (
                     <div className={styles.loadError} role="alert">
                         <div><h2>Hồ sơ doanh nghiệp</h2><p>{error}</p></div>
@@ -174,14 +183,14 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                 )}
                 {saved && (
                     <ProfileFeedback variant="success">
-                        Đã cập nhật hồ sơ doanh nghiệp.
+                        {saved}
                     </ProfileFeedback>
                 )}
                 {company && <CompanyRecords company={company} />}
             </>}
             {section === "Đội ngũ" && !loading && <div className={styles.stack}><CompanyTeam company={company} email={email} /></div>}
             {section === "Đội ngũ" && loading && <p role="status">Đang tải thông tin doanh nghiệp…</p>}
-            {editing && (company || !requiresLogin) && (
+            {editing && section === "Doanh nghiệp" && (company || missing) && (
                 <EditCompanyModal
                     company={company}
                     onClose={() => setEditing(false)}

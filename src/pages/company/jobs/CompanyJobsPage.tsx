@@ -355,10 +355,10 @@ interface JobCardsProps {
 
 function JobCards({ selectedId, onSelect, jobs, updatingId, onEdit, onToggleStatus, onRequestDelete }: JobCardsProps) {
     return <section className={c.stream} aria-label="Danh sách tin tuyển dụng">
-        {jobs.map(job => <article className={c.record} key={job.id} data-selected={job.id === selectedId}>
+        {jobs.map(job => <article className={c.interactiveRecord} key={job.id} data-selected={job.id === selectedId}>
             <div className={c.body}>
                 <div className={c.row}>
-                    <h3><button className={c.titleButton} aria-pressed={job.id === selectedId} onClick={() => onSelect(job.id)}>{job.title}</button></h3>
+                    <h3><button className={`${c.titleButton} ${c.cardAction}`} aria-pressed={job.id === selectedId} onClick={() => onSelect(job.id)}>{job.title}</button></h3>
                     <Badge variant={getStatusVariant(job.status)}>{job.status}</Badge>
                 </div>
                 <div className={c.strip}><BriefcaseBusiness size={14} /> {job.category} · {job.location} · {job.salary}</div>
