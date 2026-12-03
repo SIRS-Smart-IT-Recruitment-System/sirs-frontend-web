@@ -52,6 +52,7 @@ export function formatFirebasePhoneError(cause: unknown, fallback: string): stri
         typeof cause === "object" && cause !== null && "code" in cause
             ? String((cause as { code?: unknown }).code)
             : "";
+    const detail = cause instanceof Error ? cause.message : "";
     switch (code) {
         case "auth/invalid-phone-number":
             return "Số điện thoại không hợp lệ (ví dụ: 0912345678 hoặc +84912345678).";
@@ -59,8 +60,13 @@ export function formatFirebasePhoneError(cause: unknown, fallback: string): stri
             return "Bạn đã yêu cầu gửi mã OTP quá nhiều lần. Vui lòng đợi một lát rồi thử lại.";
         case "auth/quota-exceeded":
             return "Đã hết hạn mức gửi SMS miễn phí hôm nay trên Firebase.";
+        case "auth/billing-not-enabled":
+            return "Firebase yêu cầu bật gói Blaze (Pay-as-you-go) để gửi SMS thật, hoặc dùng số test trong Phone numbers for testing.";
         case "auth/operation-not-allowed":
-            return "Tính năng Phone Auth chưa được bật trong Firebase Authentication.";
+            if (/region/i.test(detail)) {
+                return "Chưa cho phép gửi SMS tới Việt Nam (+84) trong Authentication → Settings → SMS region policy trên Firebase.";
+            }
+            return `Firebase từ chối gửi OTP (auth/operation-not-allowed). Hãy kiểm tra SMS region policy (+84) hoặc gói Spark/số test trên Firebase.${detail ? ` (${detail})` : ""}`;
         case "auth/unauthorized-domain":
             return "Tên miền hiện tại chưa được thêm vào Authorized domains trong Firebase Authentication.";
         case "auth/captcha-check-failed":
