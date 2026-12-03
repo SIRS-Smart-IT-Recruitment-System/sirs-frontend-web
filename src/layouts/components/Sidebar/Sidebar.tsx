@@ -1,6 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
 
-import BrandLogo from "../BrandLogo";
 import logoSrc from "../../../assets/logo.png";
 import { navigation } from "../../../constants/navigation";
 import type { SidebarRole } from "../../../constants/navigation";
@@ -21,18 +20,13 @@ function Sidebar({ role }: SidebarProps) {
               : ROUTES.RECRUITER.DASHBOARD;
 
     return (
-        <aside className={styles.sidebar} data-company={role === "company" || undefined}>
+        <aside className={styles.sidebar}>
             <Link
                 className={styles.sidebarLogo}
                 to={dashboard}
                 aria-label="SIRS, trang tổng quan"
             >
-                {role === "company" ? (
-                    <>
-                        <BrandLogo className={styles.wordmark} />
-                        <BrandLogo className={styles.compactMark} compact />
-                    </>
-                ) : <img src={logoSrc} alt="" className={styles.sidebarLogoImg} />}
+                <img src={logoSrc} alt="" className={styles.sidebarLogoImg} />
             </Link>
 
             <nav

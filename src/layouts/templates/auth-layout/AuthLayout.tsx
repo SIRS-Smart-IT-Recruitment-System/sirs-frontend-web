@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "../../../components/common";
 import AuthHero from "../../../features/auth/auth-hero/AuthHero";
-import BrandLogo from "../../components/BrandLogo";
+import logoSrc from "../../../assets/logo.png";
 import styles from "./AuthLayout.module.css";
 
 interface AuthLayoutProps {
@@ -45,7 +45,14 @@ const AuthLayout = ({ children, onBack }: AuthLayoutProps) => {
                 )}
 
                 <div className={styles.centerArea}>
-                    <BrandLogo className={styles.logo} />
+                    {/* Brand logo */}
+                    <div className={styles.logoWrapper}>
+                        <img
+                            src={logoSrc}
+                            alt="SIRS Logo"
+                            className={styles.logoImg}
+                        />
+                    </div>
 
                     {/* Page content (LoginForm / RegisterForm, etc.) */}
                     <div className={styles.formContainer}>{children}</div>

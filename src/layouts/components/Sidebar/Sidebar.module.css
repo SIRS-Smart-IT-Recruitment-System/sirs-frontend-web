@@ -105,18 +105,3 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-
-.wordmark { display: block; width: 144px; max-width: 100%; height: auto; }
-.compactMark { display: none; }
-.sidebar[data-company] .active { background: #e2e7ff; color: #003f87; }
-@media (min-width: 981px) {
-    .sidebar[data-company] { width: 236px; }
-    .sidebar[data-company] .sidebarLink { border-radius: 9px; padding: 10px; gap: 10px; }
-}
-@media (max-width: 980px) {
-    .wordmark { display: none; }
-    .compactMark { display: block; width: 36px; }
-}
-@media (max-width: 640px) {
-    .sidebar[data-company] .sidebarNav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}
