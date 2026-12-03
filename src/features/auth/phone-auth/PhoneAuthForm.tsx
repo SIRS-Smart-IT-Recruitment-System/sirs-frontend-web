@@ -1,24 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
-import type { ConfirmationResult, RecaptchaVerifier } from "firebase/auth";
 import { KeyRound, Phone, ArrowRight } from "lucide-react";
 
 import { Button, Input } from "../../../components/common";
 import {
     saveSession,
     sendPhoneOtp,
-    verifyFirebasePhone,
     verifyPhoneOtp,
 } from "../../../services/authService";
 import type { OAuthRole } from "../../../services/authService";
 import type { AuthResponse } from "../../../types/authTypes";
-import {
-    confirmFirebasePhoneOtp,
-    createPhoneRecaptcha,
-    firebasePhoneConfigured,
-    formatFirebasePhoneError,
-    sendFirebasePhoneOtp,
-} from "./firebasePhoneAuth";
 import styles from "./PhoneAuthForm.module.css";
 
 interface PhoneAuthFormProps {
@@ -59,29 +50,11 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
     const [errorMessage, setErrorMessage] = useState("");
     const [fieldErrors, setFieldErrors] = useState({ phone: "", otp: "" });
 
-    const recaptchaHostRef = useRef<HTMLDivElement>(null);
-    const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
-    const confirmationRef = useRef<ConfirmationResult | null>(null);
-
     useEffect(() => {
         if (cooldown <= 0) return;
         const timer = window.setTimeout(() => setCooldown((prev) => Math.max(0, prev - 1)), 1000);
         return () => window.clearTimeout(timer);
     }, [cooldown]);
-
-    const resetRecaptcha = () => {
-        if (recaptchaVerifierRef.current) {
-            try {
-                recaptchaVerifierRef.current.clear();
-            } catch {
-                // Ignore if already cleared.
-            }
-            recaptchaVerifierRef.current = null;
-        }
-        recaptchaHostRef.current?.replaceChildren();
-    };
-
-    useEffect(() => resetRecaptcha, []);
 
     const normalizedInputPhone = phone.trim().replace(/[\s.\-()]+/g, "");
 
@@ -95,7 +68,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
         if (!PHONE_INPUT_REGEX.test(normalizedInputPhone)) {
             setFieldErrors((prev) => ({
                 ...prev,
-                phone: "Số điện thoại không đúng định dạng",
+                phone: "Số điện thoại không đúng định dạng (vd: 0912345678 hoặc +84912345678)",
             }));
             return;
         }
@@ -105,44 +78,16 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             setErrorMessage("");
             setStatusMessage("");
             setFieldErrors((prev) => ({ ...prev, phone: "" }));
-
-            if (firebasePhoneConfigured) {
-                resetRecaptcha();
-                if (!recaptchaHostRef.current) {
-                    throw new Error("Không khởi tạo được vùng xác thực reCAPTCHA.");
-                }
-                // Mount onto a fresh child node so reCAPTCHA never sees a previously rendered element.
-                const freshContainer = document.createElement("div");
-                recaptchaHostRef.current.appendChild(freshContainer);
-                const verifier = createPhoneRecaptcha(freshContainer);
-                recaptchaVerifierRef.current = verifier;
-                const { phoneNumber, confirmationResult } = await sendFirebasePhoneOtp(
-                    normalizedInputPhone,
-                    verifier
-                );
-                confirmationRef.current = confirmationResult;
-                setOtpSentTo(phoneNumber);
-                setStatusMessage(`Đã gửi mã OTP về số điện thoại ${phoneNumber}.`);
-            } else {
-                const res = await sendPhoneOtp(normalizedInputPhone);
-                confirmationRef.current = null;
-                setOtpSentTo(res.phoneNumber);
-                setStatusMessage(
-                    res.message || `Đã gửi mã OTP về số điện thoại ${res.phoneNumber}.`
-                );
-            }
+            const res = await sendPhoneOtp(normalizedInputPhone);
+            setOtpSentTo(res.phoneNumber);
+            setStatusMessage(
+                res.message || `Đã gửi mã OTP về số điện thoại ${res.phoneNumber}.`
+            );
             setCooldown(RESEND_COOLDOWN_SECONDS);
         } catch (cause) {
-            if (firebasePhoneConfigured) {
-                resetRecaptcha();
-                setErrorMessage(
-                    formatFirebasePhoneError(cause, "Không thể gửi mã OTP. Vui lòng thử lại.")
-                );
-            } else {
-                setErrorMessage(
-                    extractApiError(cause, "Không thể gửi mã OTP. Vui lòng thử lại.")
-                );
-            }
+            setErrorMessage(
+                extractApiError(cause, "Không thể gửi mã OTP. Vui lòng thử lại.")
+            );
         } finally {
             setSendingOtp(false);
         }
@@ -169,45 +114,20 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
         setFieldErrors(nextErrors);
         if (nextErrors.phone || nextErrors.otp) return;
 
-        if (firebasePhoneConfigured && !confirmationRef.current) {
-            setErrorMessage("Vui lòng bấm \"Gửi mã OTP\" trước khi xác nhận.");
-            return;
-        }
-
         try {
             setVerifyingOtp(true);
             setErrorMessage("");
-            const role = mode === "register" ? selectedRole : undefined;
-
-            let result: AuthResponse;
-            if (firebasePhoneConfigured && confirmationRef.current) {
-                const firebaseIdToken = await confirmFirebasePhoneOtp(
-                    confirmationRef.current,
-                    trimmedOtp
-                );
-                result = await verifyFirebasePhone({ firebaseIdToken, role });
-            } else {
-                result = await verifyPhoneOtp({
-                    phoneNumber: otpSentTo || normalizedInputPhone,
-                    otp: trimmedOtp,
-                    role,
-                });
-            }
-
+            const result = await verifyPhoneOtp({
+                phoneNumber: otpSentTo || normalizedInputPhone,
+                otp: trimmedOtp,
+                role: mode === "register" ? selectedRole : undefined,
+            });
             saveSession(result, result.phoneNumber?.trim() || normalizedInputPhone);
             await onSuccess(result);
         } catch (cause) {
-            if (isAxiosError(cause)) {
-                setErrorMessage(
-                    extractApiError(cause, "Không thể xác thực tài khoản với máy chủ SIRS.")
-                );
-            } else if (firebasePhoneConfigured) {
-                setErrorMessage(
-                    formatFirebasePhoneError(cause, "Mã OTP không đúng hoặc đã hết hạn!")
-                );
-            } else {
-                setErrorMessage("Mã OTP không đúng hoặc đã hết hạn!");
-            }
+            setErrorMessage(
+                extractApiError(cause, "Mã OTP không đúng hoặc đã hết hạn!")
+            );
         } finally {
             setVerifyingOtp(false);
         }
@@ -243,7 +163,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                     inputMode="tel"
                     autoComplete="tel"
                     label="Số điện thoại"
-                    placeholder="Nhập số điện thoại của bạn"
+                    placeholder="0912345678 hoặc +84912345678"
                     leftIcon={<Phone size={18} />}
                     value={phone}
                     onChange={(e) => {
@@ -271,8 +191,6 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                             : "Gửi mã OTP"}
                 </Button>
             </div>
-
-            <div ref={recaptchaHostRef} aria-hidden="true" />
 
             {statusMessage && (
                 <p className={styles.status} role="status">

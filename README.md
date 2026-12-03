@@ -41,8 +41,7 @@ Frontend tích hợp đăng nhập và đăng ký nhanh bằng Google, Facebook 
   - `https://sirs-frontend-web.vercel.app/auth/oauth/callback` (production)
 - Sau khi nhận `access_token` từ URL fragment tại `/auth/oauth/callback`, frontend gọi `POST /api/v1/auth/oauth/callback` qua `VITE_API_BASE_URL` để đồng bộ tài khoản và vai trò SIRS (`CANDIDATE` / `RECRUITER`).
 
-## Xác thực Số điện thoại + OTP (Firebase Phone Auth)
+## Xác thực Số điện thoại + OTP (Supabase Phone Auth)
 
-- **Frontend (`Vercel` / `.env`):** cấu hình `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` (và tùy chọn `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`).
-- **Backend (`sirs-auth-service` trên Railway):** cấu hình `FIREBASE_PROJECT_ID` trùng với project Firebase ở trên để xác thực `firebaseIdToken` qua `POST /api/v1/auth/phone/firebase`.
-- Trong **Firebase Console → Authentication → Settings → Authorized domains**, thêm `localhost` và `sirs-frontend-web.vercel.app`.
+- Trong **Supabase Dashboard → Authentication → Sign In / Providers → Phone**, bật **Enable Phone provider** và cấu hình SMS Provider (hoặc **Test Phone Numbers and OTPs**, ví dụ `84358487490=123456`).
+- Frontend gọi `POST /api/v1/auth/phone/send-otp` và `POST /api/v1/auth/phone/verify-otp` qua `VITE_API_BASE_URL`.
