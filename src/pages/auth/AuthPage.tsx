@@ -12,15 +12,13 @@ import ResetPasswordModal from "../../features/auth/reset-password-modal/ResetPa
 import { hasOAuthCallbackParams } from "../../features/auth/social-login/socialOAuth";
 import Toast from "../../components/common/toast/Toast";
 import SocialLoginCallback from "./SocialLoginCallback";
-import { register, saveSession } from "../../services/authService";
 import {
-    createCandidateProfile,
-    getCandidateProfile,
-} from "../../services/candidateProfileService";
-import {
-    createCompanyProfile,
-    getCompanyProfile,
-} from "../../services/companyProfileService";
+    completePhoneRegistration,
+    register,
+    saveSession,
+} from "../../services/authService";
+import { createCandidateProfile } from "../../services/candidateProfileService";
+import { createCompanyProfile } from "../../services/companyProfileService";
 
 import type {
     AuthResponse,
@@ -76,6 +74,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
         password: "",
         role: ROLE.CANDIDATE,
     });
+    const [pendingPhoneAuth, setPendingPhoneAuth] = useState<AuthResponse | null>(null);
 
     // Trạng thái xử lý đăng ký
     const [isRegistering, setIsRegistering] = useState(false);
@@ -84,7 +83,12 @@ function AuthPageContent({ mode }: AuthPageProps) {
     const backPage = backMap[currentPage];
 
     const handleBack = backPage
-        ? () => setCurrentPage(backPage)
+        ? () => {
+              if (backPage === "register") {
+                  setPendingPhoneAuth(null);
+              }
+              setCurrentPage(backPage);
+          }
         : undefined;
 
     // Xử lý sau khi đăng nhập thành công: chuyển hướng theo vai trò
@@ -93,33 +97,14 @@ function AuthPageContent({ mode }: AuthPageProps) {
         navigate(dashboard ?? ROUTES.HOME, { replace: true });
     };
 
-    const handlePhoneRegisterSuccess = async (result: AuthResponse) => {
-        const dashboard = getDashboardPath(result.role);
-        if (!dashboard) {
-            navigate(ROUTES.HOME, { replace: true });
-            return;
-        }
-        const normalized = result.role.toUpperCase();
-        try {
-            if (normalized === ROLE.CANDIDATE) {
-                await getCandidateProfile();
-            } else if (normalized === ROLE.RECRUITER) {
-                await getCompanyProfile();
-            }
-            navigate(dashboard, { replace: true });
-        } catch (error) {
-            if (axios.isAxiosError(error) && error.response?.status === 404) {
-                if (normalized === ROLE.CANDIDATE) {
-                    navigate(ROUTES.CANDIDATE.PROFILE, { replace: true });
-                    return;
-                }
-                if (normalized === ROLE.RECRUITER) {
-                    navigate(ROUTES.RECRUITER.PROFILE, { replace: true });
-                    return;
-                }
-            }
-            navigate(dashboard, { replace: true });
-        }
+    const handlePhoneVerified = (verifiedAccount: AuthResponse) => {
+        setPendingPhoneAuth(verifiedAccount);
+        setRegisterData({
+            email: "",
+            password: "",
+            role: ROLE.CANDIDATE,
+        });
+        setCurrentPage("roleSelect");
     };
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate
@@ -131,17 +116,32 @@ function AuthPageContent({ mode }: AuthPageProps) {
         try {
             setIsRegistering(true);
 
-            // Bước 1: Đăng ký tài khoản Candidate
-            const accountData: RegisterRequest = {
-                ...registerData,
-                email: registerData.email.trim(),
-                role: ROLE.CANDIDATE,
-            };
+            // Bước 1: Tạo/hoàn tất tài khoản Candidate (Email hoặc Số điện thoại OTP)
+            let registerResult: AuthResponse;
+            let sessionIdentifier: string;
 
-            const registerResult = await register(accountData);
+            if (pendingPhoneAuth?.accessToken) {
+                registerResult = await completePhoneRegistration({
+                    accessToken: pendingPhoneAuth.accessToken,
+                    role: "CANDIDATE",
+                });
+                sessionIdentifier =
+                    registerResult.phoneNumber?.trim() ||
+                    pendingPhoneAuth.phoneNumber?.trim() ||
+                    "";
+            } else {
+                const accountData: RegisterRequest = {
+                    ...registerData,
+                    email: registerData.email.trim(),
+                    role: ROLE.CANDIDATE,
+                };
+                registerResult = await register(accountData);
+                sessionIdentifier = accountData.email;
+            }
 
-            saveSession(registerResult, accountData.email);
+            saveSession(registerResult, sessionIdentifier);
             await createCandidateProfile(candidateData);
+            setPendingPhoneAuth(null);
 
             // Thông báo đăng ký thành công
             alert("Đăng ký tài khoản và hồ sơ thành công");
@@ -213,17 +213,32 @@ function AuthPageContent({ mode }: AuthPageProps) {
         try {
             setIsRegistering(true);
 
-            // Bước 1: Đăng ký tài khoản Recruiter
-            const accountData: RegisterRequest = {
-                ...registerData,
-                email: registerData.email.trim(),
-                role: ROLE.RECRUITER,
-            };
+            // Bước 1: Tạo/hoàn tất tài khoản Recruiter (Email hoặc Số điện thoại OTP)
+            let registerResult: AuthResponse;
+            let sessionIdentifier: string;
 
-            const registerResult = await register(accountData);
+            if (pendingPhoneAuth?.accessToken) {
+                registerResult = await completePhoneRegistration({
+                    accessToken: pendingPhoneAuth.accessToken,
+                    role: "RECRUITER",
+                });
+                sessionIdentifier =
+                    registerResult.phoneNumber?.trim() ||
+                    pendingPhoneAuth.phoneNumber?.trim() ||
+                    "";
+            } else {
+                const accountData: RegisterRequest = {
+                    ...registerData,
+                    email: registerData.email.trim(),
+                    role: ROLE.RECRUITER,
+                };
+                registerResult = await register(accountData);
+                sessionIdentifier = accountData.email;
+            }
 
-            saveSession(registerResult, accountData.email);
+            saveSession(registerResult, sessionIdentifier);
             await createCompanyProfile(companyData);
+            setPendingPhoneAuth(null);
 
             // Thông báo thành công
             alert("Đăng ký tài khoản và hồ sơ doanh nghiệp thành công");
@@ -284,8 +299,9 @@ function AuthPageContent({ mode }: AuthPageProps) {
             {currentPage === "register" && (
                 <RegisterForm
                     onLogin={() => navigate(ROUTES.LOGIN)}
-                    onPhoneRegisterSuccess={handlePhoneRegisterSuccess}
+                    onPhoneVerified={handlePhoneVerified}
                     onContinue={(email, password) => {
+                        setPendingPhoneAuth(null);
                         setRegisterData({
                             email,
                             password,
@@ -300,7 +316,10 @@ function AuthPageContent({ mode }: AuthPageProps) {
             {/* Chọn vai trò */}
             {currentPage === "roleSelect" && (
                 <RoleSelect
-                    onBack={() => setCurrentPage("register")}
+                    onBack={() => {
+                        setPendingPhoneAuth(null);
+                        setCurrentPage("register");
+                    }}
                     onSelectCandidate={() => {
                         setRegisterData((prev) => ({
                             ...prev,
@@ -324,6 +343,8 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 <CandidateForm
                     onBack={() => setCurrentPage("roleSelect")}
                     onSubmit={handleRegisterCandidate}
+                    initialPhone={pendingPhoneAuth?.phoneNumber ?? undefined}
+                    lockPhone={Boolean(pendingPhoneAuth?.phoneNumber)}
                 />
             )}
 

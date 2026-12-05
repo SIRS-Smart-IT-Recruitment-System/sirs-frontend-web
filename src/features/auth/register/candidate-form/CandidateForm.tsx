@@ -15,13 +15,31 @@ import type {
 interface CandidateFormProps {
     onBack?: () => void;
     onSubmit: (data: CandidateProfileRequest) => Promise<void>;
+    initialPhone?: string;
+    lockPhone?: boolean;
 }
 
-const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
+function normalizeLocalPhone(rawPhone?: string): string {
+    const trimmed = rawPhone?.trim() ?? "";
+    if (!trimmed) return "";
+    if (trimmed.startsWith("+84")) {
+        return `0${trimmed.slice(3)}`;
+    }
+    if (trimmed.startsWith("84") && /^84\d{9,10}$/.test(trimmed)) {
+        return `0${trimmed.slice(2)}`;
+    }
+    return trimmed;
+}
+
+const CandidateForm = ({
+    onSubmit,
+    initialPhone,
+    lockPhone = false,
+}: CandidateFormProps) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const [fullName, setFullName] = useState("");
-    const [phone, setPhone] = useState("");
+    const [phone, setPhone] = useState(() => normalizeLocalPhone(initialPhone));
     const [bio, setBio] = useState("");
     const [cvUrl, setCvUrl] = useState("");
     const [avatarUrl, setAvatarUrl] = useState("");
@@ -50,7 +68,7 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
 
         if (!phone.trim()) {
             newErrors.phone = "Vui lòng nhập số điện thoại";
-        } else if (!/^0\d{9}$/.test(phone.trim())) {
+        } else if (!lockPhone && !/^0\d{9}$/.test(phone.trim())) {
             newErrors.phone =
                 "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0";
         }
@@ -129,7 +147,10 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
                         label="Số điện thoại"
                         placeholder="Nhập số điện thoại"
                         value={phone}
+                        disabled={lockPhone}
+                        readOnly={lockPhone}
                         onChange={(e) => {
+                            if (lockPhone) return;
                             setPhone(e.target.value);
 
                             setErrors((prev) => ({

@@ -36,10 +36,21 @@ export interface SendPhoneOtpResult {
     message: string;
 }
 
-export const sendPhoneOtp = async (phoneNumber: string): Promise<SendPhoneOtpResult> => {
+export const sendPhoneOtp = async (
+    phoneNumber: string,
+    options?: { checkNotRegistered?: boolean }
+): Promise<SendPhoneOtpResult> => {
+    const body =
+        options?.checkNotRegistered !== undefined
+            ? {
+                  phoneNumber: phoneNumber.trim(),
+                  checkNotRegistered: options.checkNotRegistered,
+              }
+            : { phoneNumber: phoneNumber.trim() };
+
     const response = await api.post<SendPhoneOtpResult>(
         "/api/v1/auth/phone/send-otp",
-        { phoneNumber: phoneNumber.trim() },
+        body,
         { timeout: 25000 }
     );
     return response.data;
@@ -49,20 +60,39 @@ export const verifyPhoneOtp = async (payload: {
     phoneNumber: string;
     otp: string;
     role?: OAuthRole;
+    createAccount?: boolean;
 }): Promise<AuthResponse> => {
-    const body = payload.role
-        ? {
-              phoneNumber: payload.phoneNumber.trim(),
-              otp: payload.otp.trim(),
-              role: payload.role,
-          }
-        : {
-              phoneNumber: payload.phoneNumber.trim(),
-              otp: payload.otp.trim(),
-          };
+    const body: {
+        phoneNumber: string;
+        otp: string;
+        role?: OAuthRole;
+        createAccount?: boolean;
+    } = {
+        phoneNumber: payload.phoneNumber.trim(),
+        otp: payload.otp.trim(),
+    };
+    if (payload.role !== undefined) {
+        body.role = payload.role;
+    }
+    if (payload.createAccount !== undefined) {
+        body.createAccount = payload.createAccount;
+    }
+
     const response = await api.post<AuthResponse>("/api/v1/auth/phone/verify-otp", body, {
         timeout: 25000,
     });
+    return response.data;
+};
+
+export const completePhoneRegistration = async (payload: {
+    accessToken: string;
+    role: OAuthRole;
+}): Promise<AuthResponse> => {
+    const response = await api.post<AuthResponse>(
+        "/api/v1/auth/phone/complete-registration",
+        payload,
+        { timeout: 25000 }
+    );
     return response.data;
 };
 

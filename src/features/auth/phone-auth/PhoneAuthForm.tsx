@@ -8,7 +8,6 @@ import {
     sendPhoneOtp,
     verifyPhoneOtp,
 } from "../../../services/authService";
-import type { OAuthRole } from "../../../services/authService";
 import type { AuthResponse } from "../../../types/authTypes";
 import styles from "./PhoneAuthForm.module.css";
 
@@ -20,11 +19,6 @@ interface PhoneAuthFormProps {
 const PHONE_INPUT_REGEX = /^(0\d{9,10}|\+?84\d{9,10}|\+[1-9]\d{7,14})$/;
 const OTP_REGEX = /^\d{4,8}$/;
 const RESEND_COOLDOWN_SECONDS = 60;
-
-const ROLE_OPTIONS: Array<{ value: OAuthRole; label: string }> = [
-    { value: "CANDIDATE", label: "Ứng viên" },
-    { value: "RECRUITER", label: "Nhà tuyển dụng" },
-];
 
 function extractApiError(cause: unknown, fallback: string): string {
     if (isAxiosError<{ message?: string }>(cause)) {
@@ -41,7 +35,6 @@ function extractApiError(cause: unknown, fallback: string): string {
 function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
     const [phone, setPhone] = useState("");
     const [otp, setOtp] = useState("");
-    const [selectedRole, setSelectedRole] = useState<OAuthRole>("CANDIDATE");
     const [otpSentTo, setOtpSentTo] = useState("");
     const [cooldown, setCooldown] = useState(0);
     const [sendingOtp, setSendingOtp] = useState(false);
@@ -78,7 +71,10 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             setErrorMessage("");
             setStatusMessage("");
             setFieldErrors((prev) => ({ ...prev, phone: "" }));
-            const res = await sendPhoneOtp(normalizedInputPhone);
+            const res = await sendPhoneOtp(
+                normalizedInputPhone,
+                mode === "register" ? { checkNotRegistered: true } : undefined
+            );
             setOtpSentTo(res.phoneNumber);
             setStatusMessage(
                 res.message || `Đã gửi mã OTP về số điện thoại ${res.phoneNumber}.`
@@ -120,10 +116,17 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             const result = await verifyPhoneOtp({
                 phoneNumber: otpSentTo || normalizedInputPhone,
                 otp: trimmedOtp,
-                role: mode === "register" ? selectedRole : undefined,
+                createAccount: mode === "login",
             });
-            saveSession(result, result.phoneNumber?.trim() || normalizedInputPhone);
-            await onSuccess(result);
+            const resolvedAccount: AuthResponse = {
+                ...result,
+                phoneNumber:
+                    result.phoneNumber?.trim() || otpSentTo || normalizedInputPhone,
+            };
+            if (mode === "login") {
+                saveSession(resolvedAccount, resolvedAccount.phoneNumber || normalizedInputPhone);
+            }
+            await onSuccess(resolvedAccount);
         } catch (cause) {
             setErrorMessage(
                 extractApiError(cause, "Mã OTP không đúng hoặc đã hết hạn!")
@@ -135,28 +138,6 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
 
     return (
         <form className={styles.phoneAuth} onSubmit={(e) => void handleVerifyOtp(e)} noValidate>
-            {mode === "register" && (
-                <div className={styles.rolePicker} role="group" aria-label="Chọn vai trò đăng ký">
-                    <span className={styles.roleLabel}>Vai trò:</span>
-                    <div className={styles.roleTabs}>
-                        {ROLE_OPTIONS.map((option) => (
-                            <button
-                                key={option.value}
-                                type="button"
-                                className={`${styles.roleTab} ${
-                                    selectedRole === option.value ? styles.roleTabActive : ""
-                                }`}
-                                aria-pressed={selectedRole === option.value}
-                                onClick={() => setSelectedRole(option.value)}
-                                disabled={sendingOtp || verifyingOtp}
-                            >
-                                {option.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-
             <div className={styles.phoneRow}>
                 <Input
                     type="text"
@@ -234,7 +215,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                     <>
                         <span>
                             {mode === "register"
-                                ? "Xác nhận & Đăng ký"
+                                ? "Tiếp tục"
                                 : "Xác nhận & Đăng nhập"}
                         </span>
                         <ArrowRight size={17} aria-hidden="true" />

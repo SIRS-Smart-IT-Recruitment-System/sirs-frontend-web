@@ -12,7 +12,7 @@ import type { AuthResponse } from "../../../../types/authTypes.ts";
 interface RegisterFormProps {
     onLogin: () => void;
     onContinue: (email: string, password: string) => void;
-    onPhoneRegisterSuccess?: (account: AuthResponse) => void | Promise<void>;
+    onPhoneVerified?: (account: AuthResponse) => void | Promise<void>;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,7 +21,7 @@ const DEFAULT_DUPLICATE_MESSAGE = "Email này đã được sử dụng";
 const RegisterForm = ({
     onLogin,
     onContinue,
-    onPhoneRegisterSuccess,
+    onPhoneVerified,
 }: RegisterFormProps) => {
     const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
     const [email, setEmail] = useState("");
@@ -199,7 +199,7 @@ const RegisterForm = ({
             {authMethod === "phone" ? (
                 <PhoneAuthForm
                     mode="register"
-                    onSuccess={(account) => onPhoneRegisterSuccess?.(account)}
+                    onSuccess={(account) => onPhoneVerified?.(account)}
                 />
             ) : (
             <form
