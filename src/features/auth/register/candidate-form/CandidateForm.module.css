@@ -20,6 +20,49 @@
     margin-bottom: var(--spacing-4);
 }
 
+.uploadBox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 10px;
+    background: var(--color-surface-secondary);
+}
+
+.uploadHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.uploadLabel {
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.uploadHint {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.uploadRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.fileName {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-label);
+    color: var(--color-text-secondary);
+    word-break: break-word;
+}
+
 .submitButton {
     width: 100%;
     margin-top: var(--spacing-2);

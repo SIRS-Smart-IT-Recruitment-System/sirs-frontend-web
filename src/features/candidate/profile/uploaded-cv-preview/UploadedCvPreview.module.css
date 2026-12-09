@@ -1,0 +1,106 @@
+.dialog {
+    max-width: 800px;
+}
+
+.dialog :global(.modal-scroll) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dialog :global(.modal-header) {
+    padding-block: 12px;
+    flex: none;
+}
+
+.dialog :global(.modal-body) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+}
+
+.toolbar, .navigation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+}
+
+.toolbar {
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.filename {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.toolbar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-primary);
+    white-space: nowrap;
+}
+
+.pages {
+    height: var(--cv-page-height, min(66dvh, 780px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-workspace);
+    padding: 12px;
+}
+
+.pages canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.pages canvas[hidden] {
+    display: none;
+}
+
+.pages p {
+    padding: 16px;
+    text-align: center;
+}
+
+.navigation {
+    justify-content: center;
+    flex: none;
+    font-size: 14px;
+}
+
+.navigation button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: white;
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+.navigation button:disabled {
+    color: var(--color-disabled);
+    background: var(--color-surface-secondary);
+    cursor: default;
+}
+
+@media (max-width: 480px) {
+    .toolbar {
+        padding-inline: 12px;
+    }
+
+    .pages {
+        padding: 4px;
+    }
+
+}

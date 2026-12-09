@@ -17,6 +17,10 @@ const publicAuthPaths = new Set([
     "/api/v1/auth/login",
     "/api/v1/auth/register",
     "/api/v1/auth/check-email",
+    "/api/v1/auth/phone/send-otp",
+    "/api/v1/auth/phone/verify-otp",
+    "/api/v1/auth/phone/complete-registration",
+    "/api/v1/auth/phone/login",
     "/api/v1/auth/oauth/callback",
 ]);
 

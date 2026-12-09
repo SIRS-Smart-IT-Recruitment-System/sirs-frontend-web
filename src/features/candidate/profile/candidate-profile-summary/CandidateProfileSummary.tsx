@@ -8,7 +8,11 @@ import {
 
 import { Avatar, Button, Spinner } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
-import { getSessionAccountName, getSessionAvatarUrl } from "../../../../services/authService";
+import {
+    getSessionAccountName,
+    getSessionAvatarUrl,
+    getSessionPhoneNumber,
+} from "../../../../services/authService";
 import type { CandidateProfileResponse } from "../../../../types/authTypes";
 import CVStorage from "../cv-storage/CVStorage";
 
@@ -35,8 +39,15 @@ function CandidateProfileSummary({
     onEdit,
     onShare,
 }: CandidateProfileSummaryProps) {
-    const name = profile?.name?.trim() || getSessionAccountName() || email || "Chưa cập nhật tên";
-    const avatarSrc = avatarUrl || getSessionAvatarUrl();
+    const sessionPhone = getSessionPhoneNumber();
+    const displayPhone = profile?.phoneNumber?.trim() || sessionPhone;
+    const name =
+        profile?.name?.trim() ||
+        getSessionAccountName() ||
+        email ||
+        sessionPhone ||
+        "Chưa cập nhật tên";
+    const avatarSrc = avatarUrl || profile?.avatarUrl?.trim() || getSessionAvatarUrl();
     const status = JOB_STATUS_OPTIONS.find((option) => option.value === profile?.jobStatus);
     const updatedAt = profile?.updatedAt ? new Date(profile.updatedAt) : null;
 
@@ -82,9 +93,9 @@ function CandidateProfileSummary({
                                 <Mail size={15} /> {email}
                             </span>
                         )}
-                        {profile?.phoneNumber && (
+                        {displayPhone && (
                             <span className={styles.detail}>
-                                <Phone size={15} /> {profile.phoneNumber}
+                                <Phone size={15} /> {displayPhone}
                             </span>
                         )}
                         {updatedAt && Number.isFinite(updatedAt.getTime()) && (

@@ -10,6 +10,7 @@ interface ModalProps {
     title: string;
     children: ReactNode;
     footer?: ReactNode;
+    className?: string;
 }
 
 function Modal({
@@ -18,6 +19,7 @@ function Modal({
     title,
     children,
     footer,
+    className = "",
 }: ModalProps) {
     const titleId = useId();
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -100,7 +102,7 @@ function Modal({
         >
             <div
                 ref={dialogRef}
-                className="modal-container"
+                className={`modal-container ${className}`}
                 role="dialog"
                 data-dropdown-layer
                 tabIndex={-1}

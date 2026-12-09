@@ -1,44 +1,89 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { FileText } from "lucide-react";
 
 import {
+    Avatar,
     Button,
+    Dropdown,
+    FileUpload,
     Input,
     Modal,
-    Dropdown,
     Textarea,
 } from "../../../../components/common";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
-import { getSessionAccountName, getSessionAvatarUrl } from "../../../../services/authService";
+import {
+    getSessionAccountName,
+    getSessionAvatarUrl,
+    getSessionPhoneNumber,
+} from "../../../../services/authService";
 import { apiErrorMessage } from "../../../../services/api";
 import { saveCandidateProfileWithFiles } from "../../../../services/candidateProfileService";
 import type {
     CandidateJobStatus,
-    CandidateProfileAttachments as Attachments,
     CandidateProfileRequest,
     CandidateProfileResponse,
 } from "../../../../types/authTypes";
-import CandidateProfileAttachments from "../candidate-profile-attachments/CandidateProfileAttachments";
 
+import CvDocumentPreview from "../uploaded-cv-preview/CvDocumentPreview";
 import styles from "./EditCandidateModal.module.css";
 
 interface EditCandidateModalProps {
     profile: CandidateProfileResponse | null;
-    hasAvatar: boolean;
+    avatarUrl?: string;
     onClose: () => void;
-    onSaved: (profile: CandidateProfileResponse, attachmentWarning: string) => void;
+    onSaved: (profile: CandidateProfileResponse, attachmentWarning: string, uploadedCv?: File) => void;
 }
 
-function EditCandidateModal({ profile, hasAvatar, onClose, onSaved }: EditCandidateModalProps) {
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const AVATAR_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+const CV_EXTENSIONS = [".pdf"];
+
+function EditCandidateModal({ profile, avatarUrl, onClose, onSaved }: EditCandidateModalProps) {
     const [form, setForm] = useState({
         name: profile?.name ?? getSessionAccountName() ?? "",
-        phoneNumber: profile?.phoneNumber ?? "",
+        phoneNumber: profile?.phoneNumber ?? getSessionPhoneNumber() ?? "",
         bio: profile?.bio ?? "",
         jobStatus: profile?.jobStatus ?? "",
     });
-    const [files, setFiles] = useState<Attachments>({});
+    const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
+    const [removeAvatar, setRemoveAvatar] = useState(false);
+    const [cvSelection, setCvSelection] = useState<{ file: File; id: number } | null>(null);
+    const pendingCvFile = cvSelection?.file;
+    const previewRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        if (cvSelection && window.matchMedia("(max-width: 700px)").matches) {
+            previewRef.current?.scrollIntoView({ block: "start" });
+        }
+    }, [cvSelection]);
+    const [removeCv, setRemoveCv] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+
+    const pendingAvatarPreviewUrl = useMemo(
+        () => (pendingAvatarFile ? URL.createObjectURL(pendingAvatarFile) : ""),
+        [pendingAvatarFile]
+    );
+
+    useEffect(() => {
+        return () => {
+            if (pendingAvatarPreviewUrl) {
+                URL.revokeObjectURL(pendingAvatarPreviewUrl);
+            }
+        };
+    }, [pendingAvatarPreviewUrl]);
+
+    const savedAvatarUrl = avatarUrl || profile?.avatarUrl?.trim() || getSessionAvatarUrl() || "";
+    const effectiveAvatarSrc = pendingAvatarPreviewUrl
+        ? pendingAvatarPreviewUrl
+        : removeAvatar
+          ? undefined
+          : savedAvatarUrl || undefined;
+    const hasExistingProfileAvatar = Boolean(
+        profile?.avatarUrl?.trim() || (avatarUrl && avatarUrl !== getSessionAvatarUrl())
+    ) && !removeAvatar;
+    const hasExistingProfileCv = Boolean(profile?.cvUrl?.trim()) && !removeCv;
 
     function handleChange(
         event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -58,7 +103,7 @@ function EditCandidateModal({ profile, hasAvatar, onClose, onSaved }: EditCandid
             bio: form.bio.trim(),
             jobStatus: (form.jobStatus || undefined) as CandidateJobStatus | undefined,
             cvUrl: profile?.cvUrl?.trim(),
-            avatarUrl: profile?.avatarUrl?.trim() || getSessionAvatarUrl(),
+            avatarUrl: profile ? profile.avatarUrl?.trim() : getSessionAvatarUrl(),
         };
 
         if (!data.name) {
@@ -69,8 +114,12 @@ function EditCandidateModal({ profile, hasAvatar, onClose, onSaved }: EditCandid
         setSaving(true);
         setError("");
         try {
-            const { profile: saved, attachmentWarning } = await saveCandidateProfileWithFiles(data, files, profile);
-            onSaved(saved, attachmentWarning);
+            const { profile: saved, attachmentWarning, uploadedCv } = await saveCandidateProfileWithFiles(
+                data,
+                { avatar: pendingAvatarFile ?? undefined, cv: pendingCvFile, removeAvatar, removeCv },
+                profile
+            );
+            onSaved(saved, attachmentWarning, uploadedCv);
         } catch (cause) {
             setError(apiErrorMessage(cause, "Không thể lưu hồ sơ. Vui lòng thử lại."));
             setSaving(false);
@@ -80,6 +129,7 @@ function EditCandidateModal({ profile, hasAvatar, onClose, onSaved }: EditCandid
     return (
         <Modal
             isOpen
+            className={cvSelection ? `${styles.dialog} ${styles.withPreview}` : styles.dialog}
             onClose={() => {
                 if (!saving) onClose();
             }}
@@ -110,58 +160,162 @@ function EditCandidateModal({ profile, hasAvatar, onClose, onSaved }: EditCandid
             >
                 {error && (
                     <p
-                        className={styles.fullWidth}
+                        className={styles.error}
                         role="alert"
                     >
                         {error}
                     </p>
                 )}
-                <Input
-                    label="Họ và tên *"
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                />
-                <Input
-                    label="Số điện thoại"
-                    name="phoneNumber"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    pattern={String.raw`(0|\+84)[0-9]{9,10}`}
-                    title="Bắt đầu bằng 0 hoặc +84, tiếp theo là 9 đến 10 chữ số."
-                    value={form.phoneNumber}
-                    onChange={handleChange}
-                />
-                <div className={styles.fullWidth}>
-                    <Textarea
-                        label="Giới thiệu bản thân"
-                        name="bio"
-                        rows={4}
-                        value={form.bio}
-                        onChange={handleChange}
-                    />
+                <div className={styles.formControls}>
+                    <div className={styles.fields}>
+                        <Input
+                            label="Họ và tên *"
+                            autoComplete="name"
+                            name="name"
+                            value={form.name}
+                            onChange={handleChange}
+                            required
+                        />
+                        <Input
+                            label="Số điện thoại"
+                            name="phoneNumber"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            pattern={String.raw`(0|\+84)[0-9]{9,10}`}
+                            title="Bắt đầu bằng 0 hoặc +84, tiếp theo là 9 đến 10 chữ số."
+                            value={form.phoneNumber}
+                            onChange={handleChange}
+                        />
+                        <div className={styles.fullWidth}>
+                            <Textarea
+                                label="Giới thiệu bản thân"
+                                name="bio"
+                                rows={3}
+                                value={form.bio}
+                                onChange={handleChange}
+                            />
+                        </div>
+                        <div className={styles.fullWidth}>
+                            <Dropdown
+                                label="Trạng thái tìm việc"
+                                name="jobStatus"
+                                options={JOB_STATUS_OPTIONS}
+                                value={form.jobStatus}
+                                placeholder="Chưa cập nhật"
+                                onValueChange={(value) => setForm((current) => ({
+                                    ...current,
+                                    jobStatus: value as typeof current.jobStatus,
+                                }))}
+                            />
+                        </div>
+                    </div>
+                    <div className={styles.attachments}>
+                        <section className={styles.attachment} aria-label="Ảnh đại diện">
+                            <div className={styles.attachmentHead}>
+                                <Avatar
+                                    key={effectiveAvatarSrc}
+                                    src={effectiveAvatarSrc}
+                                    name={form.name.trim() || "Ứng viên"}
+                                    size="lg"
+                                />
+                                <div>
+                                    <h3>Ảnh đại diện</h3>
+                                    <p className={styles.status} aria-live="polite">{pendingAvatarFile?.name || (removeAvatar
+                                        ? "Sẽ gỡ ảnh khi lưu"
+                                        : hasExistingProfileAvatar ? "Đã có ảnh đại diện"
+                                        : savedAvatarUrl ? "Ảnh từ tài khoản liên kết" : "Chưa có ảnh")}</p>
+                                </div>
+                            </div>
+                            <p className={styles.hint}>JPG, PNG, WEBP, GIF · Tối đa 5 MB</p>
+                            <div className={styles.fileActions}>
+                                <FileUpload
+                                    label={pendingAvatarFile || hasExistingProfileAvatar ? "Đổi ảnh" : "Tải ảnh"}
+                                    extensions={AVATAR_EXTENSIONS}
+                                    maxSizeBytes={MAX_UPLOAD_BYTES}
+                                    disabled={saving}
+                                    onSelect={(file) => {
+                                        setPendingAvatarFile(file);
+                                        setRemoveAvatar(false);
+                                        setError("");
+                                    }}
+                                />
+                                {pendingAvatarFile ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={saving}
+                                        onClick={() => setPendingAvatarFile(null)}
+                                    >
+                                        Bỏ chọn
+                                    </Button>
+                                ) : (
+                                    hasExistingProfileAvatar && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            disabled={saving}
+                                            onClick={() => setRemoveAvatar(true)}
+                                        >
+                                            Xóa ảnh
+                                        </Button>
+                                    )
+                                )}
+                            </div>
+                        </section>
+                        <section className={styles.attachment} aria-label="CV đính kèm">
+                            <div className={styles.attachmentHead}>
+                                <span className={styles.documentIcon} aria-hidden="true"><FileText size={24} /></span>
+                                <div>
+                                    <h3>CV đính kèm</h3>
+                                    <p className={styles.status} aria-live="polite">{pendingCvFile?.name || (removeCv
+                                        ? "Sẽ gỡ CV khi lưu"
+                                        : hasExistingProfileCv ? "Đã có CV trong hồ sơ" : "Chưa có CV")}</p>
+                                </div>
+                            </div>
+                            <p className={styles.hint}>PDF · Tối đa 5 MB</p>
+                            <div className={styles.fileActions}>
+                                <FileUpload
+                                    label={pendingCvFile || hasExistingProfileCv ? "Thay tệp CV" : "Tải CV lên"}
+                                    extensions={CV_EXTENSIONS}
+                                    maxSizeBytes={MAX_UPLOAD_BYTES}
+                                    disabled={saving}
+                                    onSelect={(file) => {
+                                        setCvSelection((previous) => ({ file, id: (previous?.id ?? 0) + 1 }));
+                                        setRemoveCv(false);
+                                        setError("");
+                                    }}
+                                />
+                                {pendingCvFile ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={saving}
+                                        onClick={() => setCvSelection(null)}
+                                    >
+                                        Bỏ chọn
+                                    </Button>
+                                ) : (
+                                    hasExistingProfileCv && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            disabled={saving}
+                                            onClick={() => setRemoveCv(true)}
+                                        >
+                                            Xóa CV
+                                        </Button>
+                                    )
+                                )}
+                            </div>
+                        </section>
+                    </div>
                 </div>
-                <Dropdown
-                    label="Trạng thái tìm việc"
-                    name="jobStatus"
-                    options={JOB_STATUS_OPTIONS}
-                    value={form.jobStatus}
-                    placeholder="Chưa cập nhật"
-                    onValueChange={(value) => setForm((current) => ({
-                        ...current,
-                        jobStatus: value as typeof current.jobStatus,
-                    }))}
-                />
-                <div className={styles.fullWidth}>
-                    <CandidateProfileAttachments
-                        files={files}
-                        onChange={setFiles}
-                        disabled={saving}
-                        hasAvatar={hasAvatar || Boolean(getSessionAvatarUrl())}
-                        hasCv={Boolean(profile?.cvUrl)}
-                    />
-                </div>
+                {cvSelection && (
+                    <section className={styles.previewPanel} ref={previewRef} aria-label="Xem trước CV đã chọn">
+                        <h3>Xem trước CV</h3>
+                        <CvDocumentPreview key={cvSelection.id} file={cvSelection.file} />
+                    </section>
+                )}
             </form>
         </Modal>
     );

@@ -11,7 +11,8 @@ export interface LoginRequest {
 
 export interface AuthResponse {
     id: string;
-    email: string;
+    email?: string | null;
+    phoneNumber?: string | null;
     role: string;
     accessToken: string;
     provider?: string;

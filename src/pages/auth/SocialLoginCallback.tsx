@@ -51,7 +51,7 @@ async function syncCandidateOAuthProfile(
                     await createCandidateProfile({
                         name:
                             account.fullName?.trim() ||
-                            account.email.split("@")[0]?.trim() ||
+                            account.email?.split("@")[0]?.trim() ||
                             "Ứng viên SIRS",
                         avatarUrl: providerAvatar || undefined,
                     });

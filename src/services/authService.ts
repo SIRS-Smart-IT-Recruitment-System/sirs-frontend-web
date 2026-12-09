@@ -31,6 +31,87 @@ export const register = async (data: RegisterRequest) => {
     return response.data;
 };
 
+export interface SendPhoneOtpResult {
+    phoneNumber: string;
+    message: string;
+}
+
+export const sendPhoneOtp = async (
+    phoneNumber: string,
+    options?: { checkNotRegistered?: boolean }
+): Promise<SendPhoneOtpResult> => {
+    const body =
+        options?.checkNotRegistered !== undefined
+            ? {
+                  phoneNumber: phoneNumber.trim(),
+                  checkNotRegistered: options.checkNotRegistered,
+              }
+            : { phoneNumber: phoneNumber.trim() };
+
+    const response = await api.post<SendPhoneOtpResult>(
+        "/api/v1/auth/phone/send-otp",
+        body,
+        { timeout: 25000 }
+    );
+    return response.data;
+};
+
+export const verifyPhoneOtp = async (payload: {
+    phoneNumber: string;
+    otp: string;
+    role?: OAuthRole;
+    createAccount?: boolean;
+}): Promise<AuthResponse> => {
+    const body: {
+        phoneNumber: string;
+        otp: string;
+        role?: OAuthRole;
+        createAccount?: boolean;
+    } = {
+        phoneNumber: payload.phoneNumber.trim(),
+        otp: payload.otp.trim(),
+    };
+    if (payload.role !== undefined) {
+        body.role = payload.role;
+    }
+    if (payload.createAccount !== undefined) {
+        body.createAccount = payload.createAccount;
+    }
+
+    const response = await api.post<AuthResponse>("/api/v1/auth/phone/verify-otp", body, {
+        timeout: 25000,
+    });
+    return response.data;
+};
+
+export const completePhoneRegistration = async (payload: {
+    accessToken: string;
+    role: OAuthRole;
+    password: string;
+}): Promise<AuthResponse> => {
+    const response = await api.post<AuthResponse>(
+        "/api/v1/auth/phone/complete-registration",
+        payload,
+        { timeout: 25000 }
+    );
+    return response.data;
+};
+
+export const loginWithPhone = async (payload: {
+    phoneNumber: string;
+    password: string;
+}): Promise<AuthResponse> => {
+    const response = await api.post<AuthResponse>(
+        "/api/v1/auth/phone/login",
+        {
+            phoneNumber: payload.phoneNumber.trim(),
+            password: payload.password,
+        },
+        { timeout: 25000 }
+    );
+    return response.data;
+};
+
 // Đăng nhập
 export const login = async (data: LoginRequest) => {
     const response = await api.post<AuthResponse>(
@@ -114,7 +195,7 @@ export async function completeOAuthLogin(
     };
 }
 
-export function saveSession(account: AuthResponse, email: string) {
+export function saveSession(account: AuthResponse, identifier: string) {
     if (!account.accessToken || !account.role) {
         throw new Error("Phản hồi xác thực thiếu thông tin phiên.");
     }
@@ -123,7 +204,20 @@ export function saveSession(account: AuthResponse, email: string) {
     sessionStorage.removeItem(OAUTH_STATE_KEY);
     localStorage.setItem("accessToken", account.accessToken);
     localStorage.setItem("role", account.role);
-    localStorage.setItem("accountEmail", account.email?.trim() || email);
+    const resolvedEmail =
+        asNonBlankString(account.email) ??
+        (identifier.includes("@") ? asNonBlankString(identifier) : undefined);
+    if (resolvedEmail) {
+        localStorage.setItem("accountEmail", resolvedEmail);
+    } else {
+        localStorage.removeItem("accountEmail");
+    }
+    const resolvedPhone = asNonBlankString(account.phoneNumber);
+    if (resolvedPhone) {
+        localStorage.setItem("accountPhone", resolvedPhone);
+    } else {
+        localStorage.removeItem("accountPhone");
+    }
     const avatarUrl = asHttpUrl(account.avatarUrl);
     if (avatarUrl) {
         localStorage.setItem("accountAvatarUrl", avatarUrl);
@@ -146,9 +240,15 @@ export function getSessionAccountName() {
     return asNonBlankString(localStorage.getItem("accountName"));
 }
 
+export function getSessionPhoneNumber() {
+    return asNonBlankString(localStorage.getItem("accountPhone"));
+}
+
 export function getLoginName() {
     const email = localStorage.getItem("accountEmail");
-    return email?.split("@", 1)[0]?.trim();
+    const emailName = email?.split("@", 1)[0]?.trim();
+    if (emailName) return emailName;
+    return getSessionPhoneNumber();
 }
 
 // Xóa sạch toàn bộ dữ liệu phiên (localStorage, sessionStorage)
@@ -157,6 +257,7 @@ export const clearSession = (): void => {
     localStorage.removeItem("role");
     localStorage.removeItem("user");
     localStorage.removeItem("accountEmail");
+    localStorage.removeItem("accountPhone");
     localStorage.removeItem("accountAvatarUrl");
     localStorage.removeItem("accountName");
     clearCandidateProfileCache();

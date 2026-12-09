@@ -1,10 +1,10 @@
 import { useState } from "react";
 import axios from "axios";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { Mail, Lock, ArrowRight, Phone } from "lucide-react";
 
 import { Button, Input, Checkbox, Toast } from "../../../components/common";
 import SocialLogin from "../social-login/SocialLogin.tsx";
-import { login, saveSession } from "../../../services/authService.ts";
+import { login, loginWithPhone, saveSession } from "../../../services/authService.ts";
 import type { AuthResponse, LoginRequest } from "../../../types/authTypes.ts";
 import styles from "./LoginForm.module.css";
 
@@ -14,21 +14,28 @@ interface LoginFormProps {
     onLoginSuccess: (response: AuthResponse) => void;
 }
 
+const PHONE_INPUT_REGEX = /^(0\d{9,10}|\+?84\d{9,10}|\+[1-9]\d{7,14})$/;
+
 const LoginForm = ({
     onRegister,
     onForgotPassword,
     onLoginSuccess,
 }: LoginFormProps) => {
     const savedEmail = localStorage.getItem("rememberedEmail") || "";
+    const savedPhone = localStorage.getItem("rememberedPhone") || "";
+    const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
     const [email, setEmail] = useState(savedEmail);
+    const [phone, setPhone] = useState(savedPhone);
     const [password, setPassword] = useState("");
-    const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
+    const [rememberEmail, setRememberEmail] = useState(Boolean(savedEmail));
+    const [rememberPhone, setRememberPhone] = useState(Boolean(savedPhone));
 
     const [isLoading, setIsLoading] = useState(false);
     const [toastError, setToastError] = useState<string | null>(null);
 
     const [errors, setErrors] = useState({
         email: "",
+        phone: "",
         password: "",
     });
 
@@ -36,16 +43,26 @@ const LoginForm = ({
     const handleContinue = async () => {
         if (isLoading) return;
 
+        const normalizedPhone = phone.trim().replace(/[\s.\-()]+/g, "");
         const newErrors = {
             email: "",
+            phone: "",
             password: "",
         };
 
-        // Kiểm tra Email
-        if (!email.trim()) {
-            newErrors.email = "Vui lòng nhập email";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            newErrors.email = "Email không đúng định dạng";
+        if (authMethod === "email") {
+            if (!email.trim()) {
+                newErrors.email = "Vui lòng nhập email";
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                newErrors.email = "Email không đúng định dạng";
+            }
+        } else {
+            if (!normalizedPhone) {
+                newErrors.phone = "Vui lòng nhập số điện thoại";
+            } else if (!PHONE_INPUT_REGEX.test(normalizedPhone)) {
+                newErrors.phone =
+                    "Số điện thoại không đúng định dạng (vd: 0912345678 hoặc +84912345678)";
+            }
         }
 
         // Kiểm tra mật khẩu
@@ -56,7 +73,7 @@ const LoginForm = ({
         setErrors(newErrors);
 
         // Nếu có lỗi thì không gọi API
-        if (newErrors.email || newErrors.password) {
+        if (newErrors.email || newErrors.phone || newErrors.password) {
             return;
         }
 
@@ -64,21 +81,33 @@ const LoginForm = ({
             setIsLoading(true);
             setToastError(null);
 
-            const loginData: LoginRequest = {
-                email: email.trim(),
-                password: password,
-            };
+            let result: AuthResponse;
+            if (authMethod === "email") {
+                const loginData: LoginRequest = {
+                    email: email.trim(),
+                    password,
+                };
+                result = await login(loginData);
+                saveSession(result, loginData.email);
 
-            // Gọi API đăng nhập
-            const result = await login(loginData);
-
-            saveSession(result, loginData.email);
-
-            // Lưu hoặc xoá email ghi nhớ
-            if (rememberMe) {
-                localStorage.setItem("rememberedEmail", email.trim());
+                if (rememberEmail) {
+                    localStorage.setItem("rememberedEmail", email.trim());
+                } else {
+                    localStorage.removeItem("rememberedEmail");
+                }
             } else {
-                localStorage.removeItem("rememberedEmail");
+                result = await loginWithPhone({
+                    phoneNumber: normalizedPhone,
+                    password,
+                });
+                const resolvedPhone = result.phoneNumber?.trim() || normalizedPhone;
+                saveSession(result, resolvedPhone);
+
+                if (rememberPhone) {
+                    localStorage.setItem("rememberedPhone", phone.trim());
+                } else {
+                    localStorage.removeItem("rememberedPhone");
+                }
             }
 
             onLoginSuccess(result);
@@ -96,7 +125,9 @@ const LoginForm = ({
                 } else if (status === 401) {
                     setToastError(
                         backendMessage ||
-                        "Email hoặc mật khẩu không chính xác!"
+                        (authMethod === "phone"
+                            ? "Số điện thoại hoặc mật khẩu không chính xác!"
+                            : "Email hoặc mật khẩu không chính xác!")
                     );
                 } else if (status === 403) {
                     setToastError(
@@ -149,29 +180,78 @@ const LoginForm = ({
                 </p>
             </div>
 
+            <div className={styles.methodTabs} role="tablist" aria-label="Phương thức đăng nhập">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "email"}
+                    className={`${styles.methodTab} ${authMethod === "email" ? styles.methodTabActive : ""}`}
+                    onClick={() => {
+                        setAuthMethod("email");
+                        setToastError(null);
+                    }}
+                >
+                    Email
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMethod === "phone"}
+                    className={`${styles.methodTab} ${authMethod === "phone" ? styles.methodTabActive : ""}`}
+                    onClick={() => {
+                        setAuthMethod("phone");
+                        setToastError(null);
+                    }}
+                >
+                    Số điện thoại
+                </button>
+            </div>
+
             <form onSubmit={(e) => {
                 e.preventDefault();
-                handleContinue();
+                void handleContinue();
             }}>
 
-                <div className={styles.formGroup}>
-                    <Input
-                        type="email"
-                        label="Email"
-                        placeholder="Nhập email của bạn"
-                        autoComplete="email"
-                        leftIcon={<Mail size={18} />}
-                        value={email}
-                        onChange={(e) => {
-                            setEmail(e.target.value);
-                            setErrors((prev) => ({
-                                ...prev,
-                                email: "",
-                            }));
-                        }}
-                        error={errors.email}
-                    />
-                </div>
+                {authMethod === "email" ? (
+                    <div className={styles.formGroup}>
+                        <Input
+                            type="email"
+                            label="Email"
+                            placeholder="Nhập email của bạn"
+                            autoComplete="email"
+                            leftIcon={<Mail size={18} />}
+                            value={email}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                setErrors((prev) => ({
+                                    ...prev,
+                                    email: "",
+                                }));
+                            }}
+                            error={errors.email}
+                        />
+                    </div>
+                ) : (
+                    <div className={styles.formGroup}>
+                        <Input
+                            type="text"
+                            inputMode="tel"
+                            label="Số điện thoại"
+                            placeholder="0912345678 hoặc +84912345678"
+                            autoComplete="tel"
+                            leftIcon={<Phone size={18} />}
+                            value={phone}
+                            onChange={(e) => {
+                                setPhone(e.target.value);
+                                setErrors((prev) => ({
+                                    ...prev,
+                                    phone: "",
+                                }));
+                            }}
+                            error={errors.phone}
+                        />
+                    </div>
+                )}
 
                 <div className={styles.formGroup}>
                     <Input
@@ -195,9 +275,15 @@ const LoginForm = ({
                 <div className={styles.forgotPassword}>
                     <Checkbox
                         id="remember-me"
-                        label="Ghi nhớ email"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
+                        label={authMethod === "phone" ? "Ghi nhớ số điện thoại" : "Ghi nhớ email"}
+                        checked={authMethod === "phone" ? rememberPhone : rememberEmail}
+                        onChange={(e) => {
+                            if (authMethod === "phone") {
+                                setRememberPhone(e.target.checked);
+                            } else {
+                                setRememberEmail(e.target.checked);
+                            }
+                        }}
                         className={styles.rememberCheckbox}
                     />
 

@@ -10,6 +10,12 @@ import type {
 const profilePath = "/api/v1/candidates/profile";
 const cvPath = `${profilePath}/cv`;
 const localAvatarPrefix = "sirs:candidate-avatar:";
+const avatarPath = `${profilePath}/avatar`;
+
+type CandidateAttachmentChanges = CandidateProfileAttachments & {
+    removeAvatar?: boolean;
+    removeCv?: boolean;
+};
 
 let cachedProfile: {
     token: string | null;
@@ -140,59 +146,111 @@ async function makeAvatarDataUrl(file: File) {
     }
 }
 
+function assertCandidateSession(token: string | null) {
+    if (token !== localStorage.getItem("accessToken")) {
+        throw new Error("Phiên đăng nhập đã thay đổi. Vui lòng mở lại hồ sơ.");
+    }
+}
+
+async function saveAvatar(file: File, candidateId: string, token: string | null) {
+    const localAvatarKey = localAvatarPrefix + candidateId;
+    let avatarUrl: string;
+    try {
+        avatarUrl = await uploadCandidateAvatar(file);
+    } catch (error) {
+        if (!isAxiosError(error) || ![404, 405, 501].includes(error.response?.status ?? 0)) {
+            throw error;
+        }
+        const avatar = await makeAvatarDataUrl(file);
+        assertCandidateSession(token);
+        try {
+            localStorage.setItem(localAvatarKey, avatar);
+        } catch {
+            throw new Error("Trình duyệt không còn chỗ hoặc đang chặn lưu ảnh.");
+        }
+        return undefined;
+    }
+    assertCandidateSession(token);
+    localStorage.removeItem(localAvatarKey);
+    return avatarUrl;
+}
+
 export async function saveCandidateProfileWithFiles(
     data: CandidateProfileRequest,
-    files: CandidateProfileAttachments,
+    files: CandidateAttachmentChanges,
     existingProfile?: CandidateProfileResponse | null
 ) {
     const token = localStorage.getItem("accessToken");
     let profile = await (existingProfile ? updateCandidateProfile(data) : createCandidateProfile(data));
     const warnings: string[] = [];
+    let uploadedCv: File | undefined;
+    let refreshProfile = false;
 
-    if (files.avatar) {
+    if (files.avatar || files.removeAvatar) {
         try {
-            const avatar = await makeAvatarDataUrl(files.avatar);
-            if (token !== localStorage.getItem("accessToken")) {
-                throw new Error("Phiên đăng nhập đã thay đổi. Vui lòng mở lại hồ sơ.");
-            }
-            try {
-                localStorage.setItem(localAvatarPrefix + profile.candidateId, avatar);
-            } catch {
-                throw new Error("Trình duyệt không còn chỗ hoặc đang chặn lưu ảnh.");
+            assertCandidateSession(token);
+            if (files.avatar) {
+                const avatarUrl = await saveAvatar(files.avatar, profile.candidateId, token);
+                if (avatarUrl) profile = { ...profile, avatarUrl };
+            } else {
+                if (profile.avatarUrl?.trim() || existingProfile?.avatarUrl?.trim()) {
+                    await deleteCandidateAvatar();
+                }
+                assertCandidateSession(token);
+                localStorage.removeItem(localAvatarPrefix + profile.candidateId);
+                profile = { ...profile, avatarUrl: undefined };
             }
         } catch (error) {
-            warnings.push(`Ảnh đại diện chưa được lưu. ${apiErrorMessage(error, "Vui lòng thử lại.")}`);
+            const action = files.avatar ? "lưu" : "xóa";
+            warnings.push(`Chưa ${action} được ảnh đại diện. ${apiErrorMessage(error, "Vui lòng thử lại.")}`);
         }
     }
 
-    if (files.cv) {
-        let uploaded = false;
+    if (files.cv || files.removeCv) {
         try {
-            if (token !== localStorage.getItem("accessToken")) {
-                throw new Error("Phiên đăng nhập đã thay đổi. Vui lòng mở lại hồ sơ.");
+            assertCandidateSession(token);
+            if (files.cv) {
+                await uploadCandidateCv(files.cv);
+                uploadedCv = files.cv;
+                refreshProfile = true;
+            } else if (profile.cvUrl?.trim() || existingProfile?.cvUrl?.trim()) {
+                await deleteCandidateCv();
+                profile = { ...profile, cvUrl: undefined };
+                refreshProfile = true;
             }
-            await uploadCandidateCv(files.cv);
-            uploaded = true;
+        } catch (error) {
+            const action = files.cv ? "tải lên" : "xóa";
+            warnings.push(`Chưa ${action} được CV. ${apiErrorMessage(error, "Vui lòng thử lại.")}`);
+        }
+    }
+
+    assertCandidateSession(token);
+    if (refreshProfile) {
+        try {
             profile = await getCandidateProfile();
-            if (!profile.cvUrl) warnings.push("CV đã được gửi. Hãy tải lại hồ sơ để kiểm tra tệp vừa tải lên.");
-        } catch (error) {
-            warnings.push(uploaded
-                ? "CV đã được tải lên. Hãy tải lại hồ sơ để xem tệp mới."
-                : `CV chưa được tải lên. ${apiErrorMessage(error, "Vui lòng thử lại.")}`);
+            if (uploadedCv && !profile.cvUrl) {
+                warnings.push("CV đã được gửi. Hãy tải lại hồ sơ để kiểm tra tệp vừa tải lên.");
+            }
+        } catch {
+            warnings.push("Hãy tải lại hồ sơ để xem thay đổi mới nhất của CV.");
         }
     }
+    assertCandidateSession(token);
 
-    return { profile, attachmentWarning: warnings.join(" ") };
+    return { profile, attachmentWarning: warnings.join(" "), uploadedCv };
 }
 
-export async function uploadCandidateCv(file: File) {
+export async function uploadCandidateCv(file: File): Promise<void> {
     const form = new FormData();
     form.append("file", file);
     await api.postForm(cvPath, form);
     clearCandidateProfileCache();
 }
 
-export async function getCandidateCvPreview() {
+export async function getCandidateCvPreview(cvUrl: string) {
+    // Older profiles store the CV as a web link rather than a storage object key.
+    if (/^https?:\/\//i.test(cvUrl)) return new URL(cvUrl).href;
+
     const { data } = await api.get<Record<string, string>>(`${cvPath}/preview`);
     // Swagger exposes a map of strings without naming the signed URL field.
     const url = [data?.previewUrl, data?.signedUrl, data?.url, ...Object.values(data ?? {})]
@@ -204,4 +262,27 @@ export async function getCandidateCvPreview() {
 export async function deleteCandidateCv() {
     await api.delete(cvPath);
     clearCandidateProfileCache();
+}
+
+async function uploadCandidateAvatar(file: File): Promise<string> {
+    const token = localStorage.getItem("accessToken");
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await api.postForm<{ avatarUrl?: string }>(avatarPath, form);
+    clearCandidateProfileCache();
+    const avatarUrl = data?.avatarUrl?.trim();
+    if (!avatarUrl) {
+        throw new Error("API không trả về đường dẫn ảnh đại diện.");
+    }
+    assertCandidateSession(token);
+    localStorage.setItem("accountAvatarUrl", avatarUrl);
+    return avatarUrl;
+}
+
+async function deleteCandidateAvatar() {
+    const token = localStorage.getItem("accessToken");
+    await api.delete(avatarPath);
+    clearCandidateProfileCache();
+    assertCandidateSession(token);
+    localStorage.removeItem("accountAvatarUrl");
 }

@@ -5,6 +5,7 @@ import CandidateProfileContent from "../../../features/candidate/profile/candida
 import CandidateProfileDetails from "../../../features/candidate/profile/candidate-profile-details/CandidateProfileDetails";
 import CandidateProfileSummary from "../../../features/candidate/profile/candidate-profile-summary/CandidateProfileSummary";
 import EditCandidateModal from "../../../features/candidate/profile/edit-candidate-modal/EditCandidateModal";
+import UploadedCvPreview from "../../../features/candidate/profile/uploaded-cv-preview/UploadedCvPreview";
 import ProfileStatistics from "../../../features/candidate/profile/profile-statistics/ProfileStatistics";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
@@ -19,12 +20,14 @@ function CandidateProfile() {
     const [shareError, setShareError] = useState("");
     const [success, setSuccess] = useState("");
     const [attachmentWarning, setAttachmentWarning] = useState("");
+    const [uploadedCv, setUploadedCv] = useState<File | null>(null);
     const [editing, setEditing] = useState(false);
-    function handleSaved(saved: CandidateProfileResponse, warning: string) {
+    function handleSaved(saved: CandidateProfileResponse, warning: string, cv?: File) {
         updateProfile(saved);
         setEditing(false);
         setSuccess("Đã lưu hồ sơ cá nhân.");
         setAttachmentWarning(warning);
+        setUploadedCv(cv ?? null);
     }
 
     async function shareProfile() {
@@ -57,7 +60,7 @@ function CandidateProfile() {
             complete: Boolean(profile?.phoneNumber?.trim()),
         },
         {
-            label: "CV",
+            label: "Hồ sơ CV (PDF)",
             complete: Boolean(profile?.cvUrl?.trim()),
         },
         {
@@ -130,11 +133,12 @@ function CandidateProfile() {
             {editing && (
                 <EditCandidateModal
                     profile={profile}
-                    hasAvatar={Boolean(avatarUrl)}
+                    avatarUrl={avatarUrl}
                     onClose={() => setEditing(false)}
                     onSaved={handleSaved}
                 />
             )}
+            {uploadedCv && <UploadedCvPreview file={uploadedCv} onClose={() => setUploadedCv(null)} />}
         </>
     );
 }
