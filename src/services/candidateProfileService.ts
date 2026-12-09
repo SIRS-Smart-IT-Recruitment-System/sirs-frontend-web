@@ -95,7 +95,10 @@ export async function uploadCandidateCv(file: File): Promise<void> {
     clearCandidateProfileCache();
 }
 
-export async function getCandidateCvPreview() {
+export async function getCandidateCvPreview(cvUrl: string) {
+    // Older profiles store the CV as a web link rather than a storage object key.
+    if (/^https?:\/\//i.test(cvUrl)) return new URL(cvUrl).href;
+
     const { data } = await api.get<Record<string, string>>(`${cvPath}/preview`);
     // Swagger exposes a map of strings without naming the signed URL field.
     const url = [data?.previewUrl, data?.signedUrl, data?.url, ...Object.values(data ?? {})]
