@@ -6,6 +6,7 @@ import LoginForm from "../../features/auth/login-form/LoginForm";
 import RegisterForm from "../../features/auth/register/register-form/RegisterForm";
 import RoleSelect from "../../features/auth/register/role-select/RoleSelect";
 import CandidateForm from "../../features/auth/register/candidate-form/CandidateForm";
+import type { CandidateRegistrationFiles } from "../../features/auth/register/candidate-form/CandidateForm";
 import CompanyForm from "../../features/auth/register/company-form/CompanyForm";
 import ForgotPasswordModal from "../../features/auth/forgot-password-modal/ForgotPasswordModal";
 import ResetPasswordModal from "../../features/auth/reset-password-modal/ResetPasswordModal";
@@ -17,7 +18,11 @@ import {
     register,
     saveSession,
 } from "../../services/authService";
-import { createCandidateProfile } from "../../services/candidateProfileService";
+import {
+    createCandidateProfile,
+    uploadCandidateAvatar,
+    uploadCandidateCv,
+} from "../../services/candidateProfileService";
 import { createCompanyProfile } from "../../services/companyProfileService";
 
 import type {
@@ -112,7 +117,8 @@ function AuthPageContent({ mode }: AuthPageProps) {
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate
     const handleRegisterCandidate = async (
-        candidateData: CandidateProfileRequest
+        candidateData: CandidateProfileRequest,
+        files?: CandidateRegistrationFiles
     ) => {
         if (isRegistering) return;
 
@@ -147,8 +153,29 @@ function AuthPageContent({ mode }: AuthPageProps) {
             await createCandidateProfile(candidateData);
             setPendingPhoneAuth(null);
 
-            // Thông báo đăng ký thành công
-            alert("Đăng ký tài khoản và hồ sơ thành công");
+            const uploadErrors: string[] = [];
+            if (files?.avatarFile) {
+                try {
+                    await uploadCandidateAvatar(files.avatarFile);
+                } catch {
+                    uploadErrors.push("ảnh đại diện");
+                }
+            }
+            if (files?.cvFile) {
+                try {
+                    await uploadCandidateCv(files.cvFile);
+                } catch {
+                    uploadErrors.push("CV");
+                }
+            }
+
+            if (uploadErrors.length > 0) {
+                alert(
+                    `Đăng ký tài khoản và hồ sơ thành công, nhưng chưa tải lên được ${uploadErrors.join(" và ")}. Bạn có thể tải lại trong trang Hồ sơ.`
+                );
+            } else {
+                alert("Đăng ký tài khoản và hồ sơ thành công");
+            }
 
             // Bước 3: Chuyển đến trang Candidate Profile
             navigate(ROUTES.CANDIDATE.PROFILE);

@@ -8,6 +8,55 @@
     grid-column: 1 / -1;
 }
 
+.uploadSection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-border-light);
+    border-radius: 10px;
+    background: var(--color-surface-secondary);
+}
+
+.uploadHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+}
+
+.uploadLabel {
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.uploadHint {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.uploadRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3);
+}
+
+.uploadMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.uploadStatus {
+    font-size: var(--font-size-label);
+    color: var(--color-text-secondary);
+    word-break: break-word;
+}
+
 .modalActions {
     display: flex;
     flex-wrap: wrap;

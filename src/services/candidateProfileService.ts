@@ -8,6 +8,7 @@ import type {
 
 const profilePath = "/api/v1/candidates/profile";
 const cvPath = `${profilePath}/cv`;
+const avatarPath = `${profilePath}/avatar`;
 
 let cachedProfile: {
     token: string | null;
@@ -87,7 +88,7 @@ export const updateCandidateProfile = async (
     return cacheSavedProfile(token, response.data);
 };
 
-export async function uploadCandidateCv(file: File) {
+export async function uploadCandidateCv(file: File): Promise<void> {
     const form = new FormData();
     form.append("file", file);
     await api.postForm(cvPath, form);
@@ -106,4 +107,23 @@ export async function getCandidateCvPreview() {
 export async function deleteCandidateCv() {
     await api.delete(cvPath);
     clearCandidateProfileCache();
+}
+
+export async function uploadCandidateAvatar(file: File): Promise<string> {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await api.postForm<{ avatarUrl?: string }>(avatarPath, form);
+    clearCandidateProfileCache();
+    const avatarUrl = data?.avatarUrl?.trim();
+    if (!avatarUrl) {
+        throw new Error("API không trả về đường dẫn ảnh đại diện.");
+    }
+    localStorage.setItem("accountAvatarUrl", avatarUrl);
+    return avatarUrl;
+}
+
+export async function deleteCandidateAvatar() {
+    await api.delete(avatarPath);
+    clearCandidateProfileCache();
+    localStorage.removeItem("accountAvatarUrl");
 }

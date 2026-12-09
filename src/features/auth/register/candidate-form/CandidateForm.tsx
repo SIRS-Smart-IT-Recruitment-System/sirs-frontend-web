@@ -1,23 +1,35 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { JOB_STATUS_OPTIONS } from "../../../../constants/candidateJobStatus";
 
 import styles from "./CandidateForm.module.css";
 
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
-import { Dropdown } from "../../../../components/common";
+import { Avatar, Dropdown, FileUpload } from "../../../../components/common";
 
 import type {
     CandidateProfileRequest,
     CandidateJobStatus,
 } from "../../../../types/authTypes";
 
+export interface CandidateRegistrationFiles {
+    avatarFile: File | null;
+    cvFile: File | null;
+}
+
 interface CandidateFormProps {
     onBack?: () => void;
-    onSubmit: (data: CandidateProfileRequest) => Promise<void>;
+    onSubmit: (
+        data: CandidateProfileRequest,
+        files?: CandidateRegistrationFiles
+    ) => Promise<void>;
     initialPhone?: string;
     lockPhone?: boolean;
 }
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const AVATAR_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+const CV_EXTENSIONS = [".pdf"];
 
 function normalizeLocalPhone(rawPhone?: string): string {
     const trimmed = rawPhone?.trim() ?? "";
@@ -41,8 +53,8 @@ const CandidateForm = ({
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState(() => normalizeLocalPhone(initialPhone));
     const [bio, setBio] = useState("");
-    const [cvUrl, setCvUrl] = useState("");
-    const [avatarUrl, setAvatarUrl] = useState("");
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [cvFile, setCvFile] = useState<File | null>(null);
 
     const [workStatus, setWorkStatus] =
         useState<CandidateJobStatus>("OPEN_FOR_WORK");
@@ -52,6 +64,19 @@ const CandidateForm = ({
         phone: "",
         workStatus: "",
     });
+
+    const avatarPreviewUrl = useMemo(
+        () => (avatarFile ? URL.createObjectURL(avatarFile) : ""),
+        [avatarFile]
+    );
+
+    useEffect(() => {
+        return () => {
+            if (avatarPreviewUrl) {
+                URL.revokeObjectURL(avatarPreviewUrl);
+            }
+        };
+    }, [avatarPreviewUrl]);
 
     const handleCompleteRegister = async () => {
         if (isLoading) return;
@@ -95,12 +120,10 @@ const CandidateForm = ({
                 name: fullName.trim(),
                 phoneNumber: phone.trim(),
                 bio: bio.trim(),
-                cvUrl: cvUrl.trim(),
-                avatarUrl: avatarUrl.trim(),
                 jobStatus: workStatus,
             };
 
-            await onSubmit(candidateData);
+            await onSubmit(candidateData, { avatarFile, cvFile });
         } catch (error) {
             console.error(
                 "Lỗi hoàn tất đăng ký ứng viên:",
@@ -193,26 +216,67 @@ const CandidateForm = ({
                     />
                 </div>
 
-                <div className={styles.formGroup}>
-                    <Input
-                        type="url"
-                        label="Liên kết ảnh đại diện (tùy chọn)"
-                        placeholder="https://..."
-                        pattern="https?://.+"
-                        value={avatarUrl}
-                        onChange={(event) => setAvatarUrl(event.target.value)}
-                    />
+                <div className={`${styles.formGroup} ${styles.uploadBox}`}>
+                    <div className={styles.uploadHeader}>
+                        <span className={styles.uploadLabel}>Ảnh đại diện (tùy chọn)</span>
+                        <span className={styles.uploadHint}>JPG, PNG, WEBP tối đa 5MB</span>
+                    </div>
+                    <div className={styles.uploadRow}>
+                        <Avatar
+                            src={avatarPreviewUrl || undefined}
+                            name={fullName.trim() || "Ứng viên"}
+                            size="md"
+                        />
+                        <span className={styles.fileName}>
+                            {avatarFile ? avatarFile.name : "Chưa chọn ảnh"}
+                        </span>
+                        <FileUpload
+                            label={avatarFile ? "Đổi ảnh" : "Chọn ảnh"}
+                            extensions={AVATAR_EXTENSIONS}
+                            maxSizeBytes={MAX_UPLOAD_BYTES}
+                            disabled={isLoading}
+                            onSelect={setAvatarFile}
+                        />
+                        {avatarFile && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isLoading}
+                                onClick={() => setAvatarFile(null)}
+                            >
+                                Bỏ
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
-                <div className={styles.formGroup}>
-                    <Input
-                        type="url"
-                        label="Liên kết CV (tùy chọn)"
-                        placeholder="https://..."
-                        pattern="https?://.+"
-                        value={cvUrl}
-                        onChange={(event) => setCvUrl(event.target.value)}
-                    />
+                <div className={`${styles.formGroup} ${styles.uploadBox}`}>
+                    <div className={styles.uploadHeader}>
+                        <span className={styles.uploadLabel}>CV PDF (tùy chọn)</span>
+                        <span className={styles.uploadHint}>PDF tối đa 5MB</span>
+                    </div>
+                    <div className={styles.uploadRow}>
+                        <span className={styles.fileName}>
+                            {cvFile ? cvFile.name : "Chưa chọn tệp CV"}
+                        </span>
+                        <FileUpload
+                            label={cvFile ? "Đổi CV" : "Chọn CV PDF"}
+                            extensions={CV_EXTENSIONS}
+                            maxSizeBytes={MAX_UPLOAD_BYTES}
+                            disabled={isLoading}
+                            onSelect={setCvFile}
+                        />
+                        {cvFile && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isLoading}
+                                onClick={() => setCvFile(null)}
+                            >
+                                Bỏ
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <Button

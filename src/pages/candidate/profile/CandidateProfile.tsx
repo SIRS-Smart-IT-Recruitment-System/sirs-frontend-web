@@ -54,7 +54,7 @@ function CandidateProfile() {
             complete: Boolean(profile?.phoneNumber?.trim()),
         },
         {
-            label: "Liên kết CV",
+            label: "Hồ sơ CV (PDF)",
             complete: Boolean(profile?.cvUrl?.trim()),
         },
         {
