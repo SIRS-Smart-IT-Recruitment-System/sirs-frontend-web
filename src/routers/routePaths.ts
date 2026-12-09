@@ -2,7 +2,7 @@ import { ROLE } from "../constants/role";
 
 export const ROUTES = {
     HOME: "/",
-    PUBLIC_JOBS: "/jobs",
+    LEGACY_PUBLIC_JOBS: "/jobs",
     PUBLIC_JOB_DETAIL: "/jobs/:id",
 
     LOGIN: "/login",
@@ -36,6 +36,8 @@ export const ROUTES = {
 
     NOT_FOUND: "*",
 };
+
+export const PUBLIC_JOB_RESULTS = { pathname: ROUTES.HOME, hash: "#ket-qua" };
 
 export function getDashboardPath(role: string | null | undefined) {
     switch (role?.toUpperCase()) {

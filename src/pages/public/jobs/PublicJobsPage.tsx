@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button, Spinner } from "../../../components/common";
 import { useJobListings } from "../../../components/shared/jobs/useJobListings";
 import { jobService } from "../../../services/jobService";
@@ -54,8 +54,10 @@ function loadSavedJobs() {
     }
 }
 
-function PublicJobsPage({ home = false }: { home?: boolean }) {
-    const [params, setParams] = useSearchParams();
+function PublicJobsPage() {
+    const { search, hash } = useLocation();
+    const navigate = useNavigate();
+    const params = new URLSearchParams(search);
     const [saved, setSaved] = useState(loadSavedJobs);
     const { jobs, loading, error, reload } = useJobListings(jobService.listPublicJobs);
     const locations = [...new Set(jobs.map((job) => job.location).filter(Boolean))].sort();
@@ -104,6 +106,10 @@ function PublicJobsPage({ home = false }: { home?: boolean }) {
     const page = Math.min(pages, Math.max(1, Math.trunc(Number(params.get("page"))) || 1));
     const visibleJobs = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+    function setParams(next: URLSearchParams) {
+        navigate({ search: next.toString(), hash });
+    }
+
     function update(filters: Record<string, string>) {
         const next = new URLSearchParams(params);
         next.delete("page");
@@ -128,7 +134,7 @@ function PublicJobsPage({ home = false }: { home?: boolean }) {
     }
 
     function clearFilters() {
-        setParams({});
+        setParams(new URLSearchParams());
     }
 
     function toggleSaved(id: string) {
@@ -154,7 +160,6 @@ function PublicJobsPage({ home = false }: { home?: boolean }) {
     return (
         <>
             <PublicJobSearch
-                home={home}
                 values={{
                     q: keyword,
                     location,

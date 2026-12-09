@@ -1,10 +1,5 @@
-import type { FormEvent, ReactNode } from "react";
-import {
-    BriefcaseBusiness,
-    MapPin,
-    Search,
-    Wallet,
-} from "lucide-react";
+import type { FormEvent } from "react";
+import { Search } from "lucide-react";
 import { Dropdown } from "../../../../components/common";
 import styles from "./PublicJobSearch.module.css";
 
@@ -16,7 +11,6 @@ export interface PublicJobSearchValues {
 }
 
 interface PublicJobSearchProps {
-    home: boolean;
     values: PublicJobSearchValues;
     locations: readonly string[];
     levels: readonly string[];
@@ -26,7 +20,6 @@ interface PublicJobSearchProps {
 }
 
 function PublicJobSearch({
-    home,
     values: {
         q: keyword,
         location,
@@ -59,11 +52,11 @@ function PublicJobSearch({
             <div className={styles.heroInner}>
                 <div className={styles.intro}>
                     <h1 id="public-jobs-heading">
-                        {home ? <><em>Việc làm IT</em> đúng với bạn.</> : <>Khám phá <em>việc làm IT</em> phù hợp với năng lực của bạn</>}
+                        <em>Việc làm IT</em> đúng với bạn
                     </h1>
                     <p>
                         Tìm vị trí theo công nghệ, cấp bậc và mức lương. Xem chi tiết công việc
-                        ngay cả khi chưa có tài khoản.
+                        ngay cả khi chưa có tài khoản
                     </p>
                 </div>
                 <form
@@ -74,13 +67,13 @@ function PublicJobSearch({
                     aria-label="Tìm kiếm và lọc việc làm"
                 >
                     <label className={styles.keywordField}>
-                        {home && <span className={styles.keywordLabel}>Từ khóa việc làm</span>}
+                        <span className={styles.keywordLabel}>Từ khóa việc làm</span>
                         <span className={styles.keyword}>
                             <Search size={20} aria-hidden="true" />
                             <input
                                 name="q"
                                 defaultValue={keyword}
-                                placeholder={home ? "Vị trí hoặc kỹ năng" : "Ví dụ: AI Engineer, Golang hoặc React"}
+                                placeholder="Vị trí hoặc kỹ năng"
                                 aria-label="Từ khóa việc làm"
                             />
                         </span>
@@ -89,17 +82,15 @@ function PublicJobSearch({
                         <SearchSelect
                             name="location"
                             label="Địa điểm"
-                            icon={<MapPin size={18} />}
                             current={location}
-                            emptyLabel={home ? "Mọi địa điểm" : "Tất cả địa điểm"}
+                            placeholder="Mọi địa điểm"
                             options={locations.map((value) => ({ value, label: value }))}
                         />
                         <SearchSelect
                             name="min"
                             label="Mức lương"
-                            icon={<Wallet size={18} />}
                             current={salary}
-                            emptyLabel={home ? "Mọi mức lương" : "Tất cả mức lương"}
+                            placeholder="Mọi mức lương"
                             options={salaryOptions.map((value) => ({
                                 value: String(value),
                                 label: "Từ " + value + " triệu",
@@ -108,9 +99,8 @@ function PublicJobSearch({
                         <SearchSelect
                             name="level"
                             label="Cấp bậc"
-                            icon={<BriefcaseBusiness size={18} />}
                             current={level}
-                            emptyLabel={home ? "Mọi cấp bậc" : "Tất cả cấp bậc"}
+                            placeholder="Mọi cấp bậc"
                             options={levels.map((value) => ({ value, label: value }))}
                         />
                         <button
@@ -144,28 +134,25 @@ function PublicJobSearch({
 interface SearchSelectProps {
     name: string;
     label: string;
-    icon: ReactNode;
     current: string;
-    emptyLabel: string;
+    placeholder: string;
     options: { value: string; label: string }[];
 }
 
 function SearchSelect({
     name,
     label,
-    icon,
     current,
-    emptyLabel,
+    placeholder,
     options,
 }: SearchSelectProps) {
     return (
         <div className={styles.searchSelect}>
-            <span aria-hidden="true">{icon}</span>
             <Dropdown
                 label={label}
                 name={name}
                 defaultValue={current}
-                placeholder={emptyLabel}
+                placeholder={placeholder}
                 options={options}
             />
         </div>
