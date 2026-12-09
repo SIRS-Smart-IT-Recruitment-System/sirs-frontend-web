@@ -9,7 +9,7 @@ import {
     useSearchParams,
 } from "react-router-dom";
 import logoSrc from "../../../assets/logo.png";
-import { getDashboardPath, ROUTES } from "../../../routers/routePaths";
+import { getDashboardPath, PUBLIC_JOB_RESULTS, ROUTES } from "../../../routers/routePaths";
 import styles from "./PublicLayout.module.css";
 
 function PublicLayout() {
@@ -27,14 +27,13 @@ function PublicLayout() {
         event.preventDefault();
         const query = searchRef.current?.value.trim() ?? "";
         navigate({
-            pathname: ROUTES.PUBLIC_JOBS,
+            ...PUBLIC_JOB_RESULTS,
             search: query ? new URLSearchParams({ q: query }).toString() : "",
-            hash: "ket-qua",
         });
     }
 
     return (
-        <div className={styles.layout} data-guest-home={homeMatch && !accessToken ? "" : undefined}>
+        <div className={styles.layout} data-guest-home={homeMatch ? "" : undefined}>
             <header className={styles.header}>
                 <div className={styles.headerInner}>
                     <Link
@@ -53,7 +52,7 @@ function PublicLayout() {
                             className={styles.browse}
                             aria-label="Điều hướng công khai"
                         >
-                            <Link to={ROUTES.PUBLIC_JOBS}>Khám phá việc làm</Link>
+                            <Link to={PUBLIC_JOB_RESULTS}>Khám phá việc làm</Link>
                         </nav>
                     )}
                     <form
@@ -112,7 +111,6 @@ function PublicLayout() {
                         />
                     </Link>
                     <small>Smart IT Recruitment System</small>
-                    <Link to={ROUTES.PUBLIC_JOBS}>Việc làm IT</Link>
                 </div>
             </footer>
         </div>

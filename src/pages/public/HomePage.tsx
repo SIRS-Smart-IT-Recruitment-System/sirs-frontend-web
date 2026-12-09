@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import Toast from "../../components/common/toast/Toast";
-import { getDashboardPath } from "../../routers/routePaths";
+import { getDashboardPath, PUBLIC_JOB_RESULTS } from "../../routers/routePaths";
 import PublicJobsPage from "./jobs/PublicJobsPage";
 
 export default function HomePage() {
@@ -19,14 +19,16 @@ export default function HomePage() {
         }
     }, [location, navigate]);
 
-    if (dashboard) return <Navigate to={dashboard} replace />;
+    if (dashboard && location.hash !== PUBLIC_JOB_RESULTS.hash) {
+        return <Navigate to={dashboard} replace />;
+    }
 
     return (
         <>
             {toastMessage && (
                 <Toast message={toastMessage} onClose={() => setToastMessage(undefined)} />
             )}
-            <PublicJobsPage home />
+            <PublicJobsPage />
         </>
     );
 }

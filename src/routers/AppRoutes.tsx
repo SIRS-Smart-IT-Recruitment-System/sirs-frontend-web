@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import RecruitmentDataProvider from "../features/company/recruitment/recruitment-data/RecruitmentDataProvider";
 import MainLayout from "../layouts/templates/main-layout/MainLayout";
 import PublicLayout from "../layouts/templates/public-layout/PublicLayout";
@@ -22,16 +22,21 @@ import CompanyProfile from "../pages/company/profile/CompanyProfile";
 import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 import PublicJobDetailPage from "../pages/public/jobs/PublicJobDetailPage";
-import PublicJobsPage from "../pages/public/jobs/PublicJobsPage";
 import ProtectedRoute from "./ProtectedRoute";
-import { ROUTES } from "./routePaths";
+import { PUBLIC_JOB_RESULTS, ROUTES } from "./routePaths";
+
+function RedirectPublicJobs() {
+    const { search, hash } = useLocation();
+
+    return <Navigate to={{ ...PUBLIC_JOB_RESULTS, search, hash: hash || PUBLIC_JOB_RESULTS.hash }} replace />;
+}
 
 function AppRoutes() {
     return (
         <Routes>
             <Route element={<PublicLayout />}>
                 <Route path={ROUTES.HOME} element={<HomePage />} />
-                <Route path={ROUTES.PUBLIC_JOBS} element={<PublicJobsPage />} />
+                <Route path={ROUTES.LEGACY_PUBLIC_JOBS} element={<RedirectPublicJobs />} />
                 <Route path={ROUTES.PUBLIC_JOB_DETAIL} element={<PublicJobDetailPage key="public" />} />
             </Route>
 

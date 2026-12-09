@@ -23,7 +23,7 @@ import JobEmptyState from "../job-empty-state/JobEmptyState";
 import { useJobDetail } from "../useJobDetail";
 import { jobDeadlineISO } from "../../../../constants/jobPreviewData";
 import { ROLE } from "../../../../constants/role";
-import { ROUTES } from "../../../../routers/routePaths";
+import { PUBLIC_JOB_RESULTS, ROUTES } from "../../../../routers/routePaths";
 
 import styles from "./JobDetail.module.css";
 
@@ -39,7 +39,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const deadline = job?.deadline ? jobDeadlineISO(job.deadline) : undefined;
     const search = typeof state?.candidateJobSearch === "string" && state.candidateJobSearch.startsWith("?")
         ? state.candidateJobSearch : "";
-    const backPath = publicView ? ROUTES.PUBLIC_JOBS : ROUTES.CANDIDATE.JOBS + search;
+    const backPath = publicView ? PUBLIC_JOB_RESULTS : ROUTES.CANDIDATE.JOBS + search;
     const isCandidate = Boolean(localStorage.getItem("accessToken"))
         && localStorage.getItem("role")?.toUpperCase() === ROLE.CANDIDATE;
 
@@ -272,9 +272,8 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                     variant="outline"
                                     className={styles.companyLink}
                                     onClick={() => navigate({
-                                        pathname: publicView ? ROUTES.PUBLIC_JOBS : ROUTES.CANDIDATE.JOBS,
+                                        ...(publicView ? PUBLIC_JOB_RESULTS : { pathname: ROUTES.CANDIDATE.JOBS }),
                                         search: new URLSearchParams({ q: job.company }).toString(),
-                                        hash: publicView ? "#ket-qua" : undefined,
                                     })}
                                 >
                                     Xem việc làm của công ty
