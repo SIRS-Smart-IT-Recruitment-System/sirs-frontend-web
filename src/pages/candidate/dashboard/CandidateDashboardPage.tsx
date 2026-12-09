@@ -9,7 +9,7 @@ import { jobService } from "../../../services/jobService";
 import styles from "./CandidateDashboardPage.module.css";
 
 function CandidateDashboardPage() {
-    const { profile, loading } = useOutletContext<CandidateAccount>();
+    const { profile, avatarUrl, loading } = useOutletContext<CandidateAccount>();
     const { jobs, loading: jobsLoading, error: jobsError } = useJobListings(jobService.listPublicJobs);
     const recommendations = useCandidateJobRecommendations(profile?.candidateId, jobs);
 
@@ -21,7 +21,7 @@ function CandidateDashboardPage() {
                     <DashboardOpportunities jobs={jobs} recommendations={recommendations}
                         jobsLoading={jobsLoading} jobsError={jobsError} />
                 </div>
-            <DashboardInsights profile={profile} loading={loading} jobs={jobs} />
+            <DashboardInsights profile={profile} avatarUrl={avatarUrl} loading={loading} jobs={jobs} />
             </div>
         </div>
     );

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import AdminCompaniesView, { type CompanyFilterStatus } from "../../../features/admin/companies/AdminCompanies";
 import { adminService } from "../../../services/adminService";
+import { apiErrorMessage } from "../../../services/api";
 import type { AdminCompanyItem } from "../../../types/adminTypes";
 
 export default function AdminCompanies() {
@@ -31,8 +32,7 @@ export default function AdminCompanies() {
             setTotal(result.total);
             setIsMockData(Boolean(result.isMockData));
         } catch (err) {
-            console.error("Lỗi tải danh sách doanh nghiệp:", err);
-            setToast({ message: "Không thể tải danh sách doanh nghiệp.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Không thể tải danh sách doanh nghiệp."), type: "error" });
         } finally {
             setIsLoading(false);
         }
@@ -43,15 +43,15 @@ export default function AdminCompanies() {
     }, [loadCompanies]);
 
     const handleApprove = async (company: AdminCompanyItem) => {
+        if (isSubmitting) return;
         try {
             setIsSubmitting(true);
-            await adminService.verifyCompany(company.companyId, "VERIFIED");
-            setToast({ message: `Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".`, type: "success" });
+            await adminService.verifyCompany(company.companyId, "VERIFIED", undefined, isMockData);
+            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".`, type: "success" });
             setSelectedCompany(null);
             await loadCompanies();
         } catch (err) {
-            console.error("Lỗi duyệt doanh nghiệp:", err);
-            setToast({ message: "Duyệt doanh nghiệp thất bại.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Duyệt doanh nghiệp thất bại."), type: "error" });
         } finally {
             setIsSubmitting(false);
         }
@@ -64,7 +64,7 @@ export default function AdminCompanies() {
     };
 
     const handleConfirmReject = async () => {
-        if (!rejectTarget) return;
+        if (!rejectTarget || isSubmitting) return;
         const trimmed = rejectionReason.trim();
         if (!trimmed) {
             setReasonError("Vui lòng nhập lý do từ chối để doanh nghiệp bổ sung hồ sơ.");
@@ -72,14 +72,13 @@ export default function AdminCompanies() {
         }
         try {
             setIsSubmitting(true);
-            await adminService.verifyCompany(rejectTarget.companyId, "REJECTED", trimmed);
-            setToast({ message: `Đã từ chối hồ sơ "${rejectTarget.companyName}".`, type: "info" });
+            await adminService.verifyCompany(rejectTarget.companyId, "REJECTED", trimmed, isMockData);
+            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã từ chối hồ sơ "${rejectTarget.companyName}".`, type: "info" });
             setRejectTarget(null);
             setSelectedCompany(null);
             await loadCompanies();
         } catch (err) {
-            console.error("Lỗi từ chối doanh nghiệp:", err);
-            setToast({ message: "Từ chối doanh nghiệp thất bại.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Từ chối doanh nghiệp thất bại."), type: "error" });
         } finally {
             setIsSubmitting(false);
         }

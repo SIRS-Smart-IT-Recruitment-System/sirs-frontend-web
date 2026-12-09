@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import AdminJobsView, { type JobFilterStatus } from "../../../features/admin/jobs/AdminJobs";
 import { adminService } from "../../../services/adminService";
+import { apiErrorMessage } from "../../../services/api";
 import type { AdminJobItem } from "../../../types/adminTypes";
 
 export default function AdminJobs() {
@@ -32,8 +33,7 @@ export default function AdminJobs() {
             setTotal(result.total);
             setIsMockData(Boolean(result.isMockData));
         } catch (err) {
-            console.error("Lỗi tải danh sách tin tuyển dụng:", err);
-            setToast({ message: "Không thể tải danh sách tin tuyển dụng.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Không thể tải danh sách tin tuyển dụng."), type: "error" });
         } finally {
             setIsLoading(false);
         }
@@ -51,7 +51,7 @@ export default function AdminJobs() {
     };
 
     const handleConfirmModerate = async () => {
-        if (!moderateTarget) return;
+        if (!moderateTarget || isSubmitting) return;
         const { job, nextStatus } = moderateTarget;
         const finalReason = presetReason === "OTHER"
             ? customReason.trim()
@@ -64,32 +64,31 @@ export default function AdminJobs() {
 
         try {
             setIsSubmitting(true);
-            await adminService.moderateJob(job.jobId, nextStatus, finalReason);
+            await adminService.moderateJob(job.jobId, nextStatus, finalReason, isMockData);
             setToast({
-                message: nextStatus === "HIDDEN" ? `Đã ẩn tin "${job.title}".` : `Đã gỡ bỏ tin vi phạm "${job.title}".`,
+                message: (isMockData ? "Dữ liệu minh họa: " : "") + (nextStatus === "HIDDEN" ? `Đã ẩn tin "${job.title}".` : `Đã gỡ bỏ tin vi phạm "${job.title}".`),
                 type: "info",
             });
             setModerateTarget(null);
             setDetailJob(null);
             await loadJobs();
         } catch (err) {
-            console.error("Lỗi kiểm duyệt tin:", err);
-            setToast({ message: "Xử lý tin tuyển dụng thất bại.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Xử lý tin tuyển dụng thất bại."), type: "error" });
         } finally {
             setIsSubmitting(false);
         }
     };
 
     const handleRestoreJob = async (job: AdminJobItem) => {
+        if (isSubmitting) return;
         try {
             setIsSubmitting(true);
-            await adminService.moderateJob(job.jobId, "ACTIVE");
-            setToast({ message: `Đã khôi phục hiển thị tin "${job.title}".`, type: "success" });
+            await adminService.moderateJob(job.jobId, "ACTIVE", undefined, isMockData);
+            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã khôi phục hiển thị tin "${job.title}".`, type: "success" });
             setDetailJob(null);
             await loadJobs();
         } catch (err) {
-            console.error("Lỗi khôi phục tin:", err);
-            setToast({ message: "Khôi phục tin thất bại.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Khôi phục tin thất bại."), type: "error" });
         } finally {
             setIsSubmitting(false);
         }

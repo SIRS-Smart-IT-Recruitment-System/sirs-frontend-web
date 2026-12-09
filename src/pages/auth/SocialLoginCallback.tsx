@@ -28,7 +28,7 @@ async function syncCandidateOAuthProfile(
     const providerAvatar = account.avatarUrl?.trim();
     try {
         const existing = await getCandidateProfile();
-        if (providerAvatar && existing.avatarUrl?.trim() !== providerAvatar) {
+        if (providerAvatar && !existing.avatarUrl?.trim()) {
             try {
                 await updateCandidateProfile({
                     name: existing.name,
@@ -79,18 +79,11 @@ async function resolvePostOAuthDestination(
         return syncCandidateOAuthProfile(account, mode);
     }
 
-    if (mode !== "register") return dashboard;
+    if (mode !== "register" || normalized !== ROLE.RECRUITER) return dashboard;
 
     try {
-        if (normalized === ROLE.RECRUITER) {
-            await getCompanyProfile();
-        }
-        return dashboard;
-    } catch (cause: unknown) {
-        const status = isAxiosError(cause) ? cause.response?.status : undefined;
-        if (status === 404 && normalized === ROLE.RECRUITER) {
-            return ROUTES.RECRUITER.PROFILE;
-        }
+        return await getCompanyProfile() ? dashboard : ROUTES.RECRUITER.PROFILE;
+    } catch {
         return dashboard;
     }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
-import { getCandidateProfile } from "../../../services/candidateProfileService";
+import { getCandidateProfile, getLocalCandidateAvatar } from "../../../services/candidateProfileService";
 import type { CandidateProfileResponse } from "../../../types/authTypes";
 
 interface ProfileLoadFailure {
@@ -60,8 +60,11 @@ export function useCandidateAccount(enabled: boolean, pathname: string) {
         setProfile(saved);
     }
 
+    const localAvatar = getLocalCandidateAvatar(profile?.candidateId);
     return {
         profile,
+        avatarUrl: localAvatar || profile?.avatarUrl?.trim(),
+        isLocalAvatar: Boolean(localAvatar),
         loading: enabled && !profile && !currentFailure,
         missing: currentFailure?.missing ?? false,
         error: currentFailure?.message ?? "",

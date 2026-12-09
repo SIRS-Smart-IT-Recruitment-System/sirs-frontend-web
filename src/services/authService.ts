@@ -268,8 +268,8 @@ export const clearSession = (): void => {
 export const logout = async (): Promise<void> => {
     try {
         await api.post("/api/v1/auth/logout");
-    } catch (error) {
-        console.warn("API logout error or not supported:", error);
+    } catch {
+        // Clear the local session even when the server cannot be reached.
     } finally {
         clearSession();
     }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { FileText } from "lucide-react";
-import { isAxiosError } from "axios";
 
 import {
     Avatar,
@@ -18,15 +17,8 @@ import {
     getSessionAvatarUrl,
     getSessionPhoneNumber,
 } from "../../../../services/authService";
-import {
-    createCandidateProfile,
-    deleteCandidateAvatar,
-    deleteCandidateCv,
-    getCandidateProfile,
-    updateCandidateProfile,
-    uploadCandidateAvatar,
-    uploadCandidateCv,
-} from "../../../../services/candidateProfileService";
+import { apiErrorMessage } from "../../../../services/api";
+import { saveCandidateProfileWithFiles } from "../../../../services/candidateProfileService";
 import type {
     CandidateJobStatus,
     CandidateProfileRequest,
@@ -38,17 +30,16 @@ import styles from "./EditCandidateModal.module.css";
 
 interface EditCandidateModalProps {
     profile: CandidateProfileResponse | null;
-    previewingCv: boolean;
-    onCvUploaded: (file: File) => void;
+    avatarUrl?: string;
     onClose: () => void;
-    onSaved: (profile: CandidateProfileResponse) => void;
+    onSaved: (profile: CandidateProfileResponse, attachmentWarning: string, uploadedCv?: File) => void;
 }
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const AVATAR_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 const CV_EXTENSIONS = [".pdf"];
 
-function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSaved }: EditCandidateModalProps) {
+function EditCandidateModal({ profile, avatarUrl, onClose, onSaved }: EditCandidateModalProps) {
     const [form, setForm] = useState({
         name: profile?.name ?? getSessionAccountName() ?? "",
         phoneNumber: profile?.phoneNumber ?? getSessionPhoneNumber() ?? "",
@@ -69,7 +60,6 @@ function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSa
     const [removeCv, setRemoveCv] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const createdProfileRef = useRef<CandidateProfileResponse | null>(null);
 
     const pendingAvatarPreviewUrl = useMemo(
         () => (pendingAvatarFile ? URL.createObjectURL(pendingAvatarFile) : ""),
@@ -84,13 +74,15 @@ function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSa
         };
     }, [pendingAvatarPreviewUrl]);
 
-    const savedAvatarUrl = profile?.avatarUrl?.trim() || getSessionAvatarUrl() || "";
+    const savedAvatarUrl = avatarUrl || profile?.avatarUrl?.trim() || getSessionAvatarUrl() || "";
     const effectiveAvatarSrc = pendingAvatarPreviewUrl
         ? pendingAvatarPreviewUrl
         : removeAvatar
           ? undefined
           : savedAvatarUrl || undefined;
-    const hasExistingProfileAvatar = Boolean(profile?.avatarUrl?.trim()) && !removeAvatar;
+    const hasExistingProfileAvatar = Boolean(
+        profile?.avatarUrl?.trim() || (avatarUrl && avatarUrl !== getSessionAvatarUrl())
+    ) && !removeAvatar;
     const hasExistingProfileCv = Boolean(profile?.cvUrl?.trim()) && !removeCv;
 
     function handleChange(
@@ -110,6 +102,8 @@ function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSa
             phoneNumber: form.phoneNumber.trim() || undefined,
             bio: form.bio.trim(),
             jobStatus: (form.jobStatus || undefined) as CandidateJobStatus | undefined,
+            cvUrl: profile?.cvUrl?.trim(),
+            avatarUrl: profile ? profile.avatarUrl?.trim() : getSessionAvatarUrl(),
         };
 
         if (!data.name) {
@@ -120,44 +114,21 @@ function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSa
         setSaving(true);
         setError("");
         try {
-            const activeProfile = profile ?? createdProfileRef.current;
-            let saved = activeProfile
-                ? await updateCandidateProfile(data)
-                : await createCandidateProfile(data);
-            createdProfileRef.current = saved;
-
-            if (pendingCvFile) {
-                await uploadCandidateCv(pendingCvFile);
-                onCvUploaded(pendingCvFile);
-            } else if (removeCv && saved.cvUrl?.trim()) {
-                await deleteCandidateCv();
-            }
-
-            if (pendingAvatarFile) {
-                await uploadCandidateAvatar(pendingAvatarFile);
-            } else if (removeAvatar && saved.avatarUrl?.trim()) {
-                await deleteCandidateAvatar();
-            }
-
-            if (pendingCvFile || removeCv || pendingAvatarFile || removeAvatar) {
-                saved = await getCandidateProfile();
-            }
-
-            onSaved(saved);
-        } catch (cause) {
-            const message = isAxiosError(cause) && cause.response?.data?.message;
-            setError(
-                typeof message === "string" && message.trim()
-                    ? message
-                    : "Không thể lưu hồ sơ. Vui lòng thử lại."
+            const { profile: saved, attachmentWarning, uploadedCv } = await saveCandidateProfileWithFiles(
+                data,
+                { avatar: pendingAvatarFile ?? undefined, cv: pendingCvFile, removeAvatar, removeCv },
+                profile
             );
+            onSaved(saved, attachmentWarning, uploadedCv);
+        } catch (cause) {
+            setError(apiErrorMessage(cause, "Không thể lưu hồ sơ. Vui lòng thử lại."));
             setSaving(false);
         }
     }
 
     return (
         <Modal
-            isOpen={!previewingCv}
+            isOpen
             className={cvSelection ? `${styles.dialog} ${styles.withPreview}` : styles.dialog}
             onClose={() => {
                 if (!saving) onClose();

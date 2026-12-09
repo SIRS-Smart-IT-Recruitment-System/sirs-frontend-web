@@ -31,7 +31,7 @@ function MainLayout({ role }: MainLayoutProps) {
                     <Header
                         role={role}
                         accountName={account.profile?.name?.trim() || getSessionAccountName()}
-                        avatarUrl={account.profile?.avatarUrl?.trim() || getSessionAvatarUrl()}
+                        avatarUrl={account.avatarUrl || getSessionAvatarUrl()}
                     />
                 </div>
 

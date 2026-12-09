@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 
 import { Building2, Plus, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ROUTES } from "../../../routers/routePaths";
 import ui from "../../../features/company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import Button from "../../../components/common/button/Button";
@@ -20,6 +20,8 @@ import { Spinner } from "../../../components/common";
 import { useJobListings } from "../../../components/shared/jobs/useJobListings";
 import { jobService } from "../../../services/jobService";
 import { getCompanyProfile } from "../../../services/companyProfileService";
+import { ensureRecruiterProfileForPosting } from "../../../services/recruiterProfileService";
+import { apiErrorMessage } from "../../../services/api";
 import type { CompanyProfileResponse } from "../../../types/authTypes";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import styles from "./CompanyProfile.module.css";
@@ -28,18 +30,29 @@ import RecruiterContact from "../../../features/company/profile/recruiter-contac
 type ProfileSection = "Tổng quan" | "Cá nhân" | "Doanh nghiệp" | "Đội ngũ";
 
 function CompanyProfile() {
-    const [section, setSection] = useState<ProfileSection>("Tổng quan");
+    const { state, key } = useLocation();
+    return <CompanyProfileContent key={key} initialSection={state?.profileSection} warning={state?.enrollmentWarning} />;
+}
+
+function CompanyProfileContent({ initialSection, warning }: { initialSection?: unknown; warning?: unknown }) {
+    const [section, setSection] = useState<ProfileSection>(
+        initialSection === "Đội ngũ" || initialSection === "Doanh nghiệp" ? initialSection : "Tổng quan"
+    );
+    const [setupWarning, setSetupWarning] = useState(typeof warning === "string" ? warning : "");
     const sections: ProfileSection[] = ["Tổng quan", "Cá nhân", "Doanh nghiệp", "Đội ngũ"];
 
     return (
         <div className={ui.page}>
             <nav className={ui.segmented} aria-label="Mục hồ sơ">
                 {sections.map(label => (
-                    <button key={label} aria-pressed={section === label} onClick={() => setSection(label)}>
+                    <button key={label} type="button" aria-pressed={section === label} onClick={() => { setSetupWarning(""); setSection(label); }}>
                         {label}
                     </button>
                 ))}
             </nav>
+            {setupWarning && <ProfileFeedback variant="error">
+                {setupWarning}{" "}<button type="button" className={ui.textButton} onClick={() => setSetupWarning("")}>Đóng thông báo</button>
+            </ProfileFeedback>}
             {section === "Cá nhân" ? <RecruiterContact /> : <LiveCompanyProfile section={section} onSectionChange={setSection} />}
         </div>
     );
@@ -105,48 +118,59 @@ function LiveCompanyProfile({ section, onSectionChange }: {
     const [requiresLogin, setRequiresLogin] = useState(false);
     const [editing, setEditing] = useState(false);
     const [saved, setSaved] = useState("");
+    const [linkError, setLinkError] = useState("");
     const [missing, setMissing] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        let active = true;
-        getCompanyProfile()
+        const controller = new AbortController();
+        const { signal } = controller;
+        getCompanyProfile(signal)
             .then((data) => {
-                if (!data?.companyId) throw new Error("Thiếu mã hồ sơ doanh nghiệp");
-                if (active) setCompany(data);
+                if (!signal.aborted) {
+                    setCompany(data);
+                    setMissing(!data);
+                }
             })
             .catch((err) => {
-                if (!active) return;
+                if (signal.aborted) return;
                 const status = isAxiosError(err) ? err.response?.status : undefined;
                 setRequiresLogin(status === 401);
                 switch (status) {
                     case 401: setError("Phiên đăng nhập không được chấp nhận. Vui lòng đăng nhập lại để xem hồ sơ."); break;
                     case 403: setError("Tài khoản hiện tại chưa có quyền xem hồ sơ doanh nghiệp."); break;
-                    case 404: setMissing(true); break;
-                    default: setError(status ? `Dịch vụ hồ sơ trả về lỗi ${status}. Bạn có thể thử tải lại.` : "Không nhận được phản hồi từ dịch vụ hồ sơ. Hãy kiểm tra kết nối rồi thử lại.");
+                    default: setError(apiErrorMessage(err, "Không tải được hồ sơ doanh nghiệp. Hãy thử lại."));
                 }
             })
             .finally(() => {
-                if (active) setLoading(false);
+                if (!signal.aborted) setLoading(false);
             });
-        return () => {
-            active = false;
-        };
+        return () => controller.abort();
     }, [attempt]);
 
     function retryCompany() {
         setLoading(true);
         setError("");
         setRequiresLogin(false);
+        setMissing(false);
         setAttempt((previous) => previous + 1);
     }
 
     function handleSaved(updated: CompanyProfileResponse) {
+        const wasMissing = !company;
         setCompany(updated);
-        setSaved(company ? "Đã cập nhật hồ sơ doanh nghiệp." : "Đã tạo hồ sơ doanh nghiệp.");
+        setSaved(wasMissing ? "Đã tạo hồ sơ doanh nghiệp." : "Đã cập nhật hồ sơ doanh nghiệp.");
         setMissing(false);
         setError("");
         setEditing(false);
+        setLinkError("");
+        if (wasMissing) {
+            void ensureRecruiterProfileForPosting(updated.companyId).then(() => {
+                setSaved("Đã tạo hồ sơ doanh nghiệp và liên kết tài khoản tuyển dụng.");
+            }).catch((error: unknown) => {
+                setLinkError(apiErrorMessage(error, "Chưa liên kết được tài khoản tuyển dụng."));
+            });
+        }
     }
 
     if (section === "Tổng quan") {
@@ -186,6 +210,9 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                         {saved}
                     </ProfileFeedback>
                 )}
+                {linkError && <ProfileFeedback variant="error">
+                    {linkError}{" "}<button type="button" className={ui.textButton} onClick={() => onSectionChange("Đội ngũ")}>Mở mục Đội ngũ</button>
+                </ProfileFeedback>}
                 {company && <CompanyRecords company={company} />}
             </>}
             {section === "Đội ngũ" && !loading && <div className={styles.stack}><CompanyTeam company={company} email={email} /></div>}

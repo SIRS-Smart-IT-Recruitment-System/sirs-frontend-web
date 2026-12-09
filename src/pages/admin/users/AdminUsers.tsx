@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import AdminUsersView from "../../../features/admin/users/AdminUsers";
 import { adminService } from "../../../services/adminService";
+import { apiErrorMessage } from "../../../services/api";
 import type { AdminManagedRole, AdminUserItem, UserAccountStatus } from "../../../types/adminTypes";
 
 export default function AdminUsers() {
@@ -32,8 +33,7 @@ export default function AdminUsers() {
             setTotal(result.total);
             setIsMockData(Boolean(result.isMockData));
         } catch (err) {
-            console.error("Lỗi tải danh sách người dùng:", err);
-            setToast({ message: "Không thể tải danh sách người dùng.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Không thể tải danh sách người dùng."), type: "error" });
         } finally {
             setIsLoading(false);
         }
@@ -50,7 +50,7 @@ export default function AdminUsers() {
     };
 
     const handleConfirmAction = async () => {
-        if (!actionTarget) return;
+        if (!actionTarget || isSubmitting) return;
         const { user, action } = actionTarget;
         if (action === "LOCK" && !lockReason.trim()) {
             setReasonError("Vui lòng nhập lý do khóa tài khoản vi phạm chính sách.");
@@ -58,17 +58,16 @@ export default function AdminUsers() {
         }
         try {
             setIsSubmitting(true);
-            await adminService.updateUserLockStatus(user.userId, action, action === "LOCK" ? lockReason.trim() : undefined);
+            await adminService.updateUserLockStatus(user.userId, action, action === "LOCK" ? lockReason.trim() : undefined, isMockData);
             setToast({
-                message: action === "LOCK" ? `Đã khóa tài khoản ${user.email}.` : `Đã mở khóa tài khoản ${user.email}.`,
+                message: (isMockData ? "Dữ liệu minh họa: " : "") + (action === "LOCK" ? `Đã khóa tài khoản ${user.email}.` : `Đã mở khóa tài khoản ${user.email}.`),
                 type: action === "LOCK" ? "info" : "success",
             });
             setActionTarget(null);
             setDetailUser(null);
             await loadUsers();
         } catch (err) {
-            console.error("Lỗi cập nhật trạng thái tài khoản:", err);
-            setToast({ message: "Thao tác thất bại. Vui lòng thử lại.", type: "error" });
+            setToast({ message: apiErrorMessage(err, "Thao tác thất bại. Vui lòng thử lại."), type: "error" });
         } finally {
             setIsSubmitting(false);
         }

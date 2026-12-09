@@ -8,20 +8,16 @@ import Input from "../../../../components/common/input/Input.tsx";
 import { Avatar, Dropdown, FileUpload } from "../../../../components/common";
 
 import type {
+    CandidateProfileAttachments,
     CandidateProfileRequest,
     CandidateJobStatus,
 } from "../../../../types/authTypes";
-
-export interface CandidateRegistrationFiles {
-    avatarFile: File | null;
-    cvFile: File | null;
-}
 
 interface CandidateFormProps {
     onBack?: () => void;
     onSubmit: (
         data: CandidateProfileRequest,
-        files?: CandidateRegistrationFiles
+        files: CandidateProfileAttachments
     ) => Promise<void>;
     initialPhone?: string;
     lockPhone?: boolean;
@@ -123,7 +119,10 @@ const CandidateForm = ({
                 jobStatus: workStatus,
             };
 
-            await onSubmit(candidateData, { avatarFile, cvFile });
+            await onSubmit(candidateData, {
+                avatar: avatarFile ?? undefined,
+                cv: cvFile ?? undefined,
+            });
         } catch (error) {
             console.error(
                 "Lỗi hoàn tất đăng ký ứng viên:",

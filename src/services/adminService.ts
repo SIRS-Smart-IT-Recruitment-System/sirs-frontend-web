@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import api from "./api";
 import type {
     AdminCompanyItem,
@@ -444,6 +445,15 @@ function buildMockDashboardStats(params: DashboardFilterParams): AdminDashboardS
     };
 }
 
+function isAdminEndpointUnavailable(error: unknown) {
+    return isAxiosError(error) && [404, 405, 501].includes(error.response?.status ?? 0);
+}
+
+function readAdminPage<T>(data: PaginatedResult<T>) {
+    if (!Array.isArray(data?.items)) throw new Error("API quản trị trả về danh sách không hợp lệ.");
+    return { ...data, isMockData: false };
+}
+
 export const adminService = {
     getDashboardStats: async (
         params: DashboardFilterParams = {
@@ -456,8 +466,13 @@ export const adminService = {
             const response = await api.get<AdminDashboardStats>("/api/v1/admin/dashboard", {
                 params,
             });
+            if (!Array.isArray(response.data?.trends) || !Array.isArray(response.data.pendingCompanyQueue)
+                || !Array.isArray(response.data.flaggedJobQueue)) {
+                throw new Error("API quản trị trả về dữ liệu thống kê không hợp lệ.");
+            }
             return { ...response.data, isMockData: false };
-        } catch {
+        } catch (error) {
+            if (!isAdminEndpointUnavailable(error)) throw error;
             return buildMockDashboardStats(params);
         }
     },
@@ -467,8 +482,9 @@ export const adminService = {
             const response = await api.get<PaginatedResult<AdminCompanyItem>>("/api/v1/admin/companies", {
                 params,
             });
-            return { ...response.data, isMockData: false };
-        } catch {
+            return readAdminPage(response.data);
+        } catch (error) {
+            if (!isAdminEndpointUnavailable(error)) throw error;
             const keyword = (params.keyword || "").trim().toLowerCase();
             const status = params.status || "ALL";
 
@@ -490,24 +506,22 @@ export const adminService = {
     verifyCompany: async (
         companyId: string,
         decision: "VERIFIED" | "REJECTED",
-        rejectionReason?: string
+        rejectionReason?: string,
+        isMockData = false
     ): Promise<AdminCompanyItem> => {
-        try {
-            const response = await api.put<AdminCompanyItem>(`/api/v1/admin/companies/${companyId}/verify`, {
+        if (!isMockData) {
+            const response = await api.put<AdminCompanyItem>(`/api/v1/admin/companies/${encodeURIComponent(companyId)}/verify`, {
                 verificationStatus: decision,
                 rejectionReason,
             });
             return response.data;
-        } catch {
-            const target = mockCompanies.find((c) => c.companyId === companyId);
-            if (!target) {
-                throw new Error("Không tìm thấy doanh nghiệp.");
-            }
-            target.verificationStatus = decision;
-            target.rejectionReason = decision === "REJECTED" ? rejectionReason : undefined;
-            target.reviewedAt = new Date().toISOString();
-            return { ...target };
         }
+        const target = mockCompanies.find((company) => company.companyId === companyId);
+        if (!target) throw new Error("Không tìm thấy doanh nghiệp trong dữ liệu minh họa.");
+        target.verificationStatus = decision;
+        target.rejectionReason = decision === "REJECTED" ? rejectionReason : undefined;
+        target.reviewedAt = new Date().toISOString();
+        return { ...target };
     },
 
     getUsers: async (params: UserQueryParams = {}): Promise<PaginatedResult<AdminUserItem>> => {
@@ -515,8 +529,9 @@ export const adminService = {
             const response = await api.get<PaginatedResult<AdminUserItem>>("/api/v1/admin/users", {
                 params,
             });
-            return { ...response.data, isMockData: false };
-        } catch {
+            return readAdminPage(response.data);
+        } catch (error) {
+            if (!isAdminEndpointUnavailable(error)) throw error;
             const keyword = (params.keyword || "").trim().toLowerCase();
             const role = params.role || "ALL";
             const status = params.status || "ALL";
@@ -538,24 +553,19 @@ export const adminService = {
     updateUserLockStatus: async (
         userId: string,
         action: "LOCK" | "UNLOCK",
-        reason?: string
+        reason?: string,
+        isMockData = false
     ): Promise<AdminUserItem> => {
-        try {
-            const endpoint =
-                action === "LOCK"
-                    ? `/api/v1/admin/users/${userId}/lock`
-                    : `/api/v1/admin/users/${userId}/unlock`;
+        if (!isMockData) {
+            const endpoint = `/api/v1/admin/users/${encodeURIComponent(userId)}/${action === "LOCK" ? "lock" : "unlock"}`;
             const response = await api.patch<AdminUserItem>(endpoint, { reason });
             return response.data;
-        } catch {
-            const target = mockUsers.find((u) => u.userId === userId);
-            if (!target) {
-                throw new Error("Không tìm thấy người dùng.");
-            }
-            target.status = action === "LOCK" ? "LOCKED" : "ACTIVE";
-            target.lockReason = action === "LOCK" ? reason : undefined;
-            return { ...target };
         }
+        const target = mockUsers.find((user) => user.userId === userId);
+        if (!target) throw new Error("Không tìm thấy người dùng trong dữ liệu minh họa.");
+        target.status = action === "LOCK" ? "LOCKED" : "ACTIVE";
+        target.lockReason = action === "LOCK" ? reason : undefined;
+        return { ...target };
     },
 
     getJobs: async (params: JobQueryParams = {}): Promise<PaginatedResult<AdminJobItem>> => {
@@ -563,8 +573,9 @@ export const adminService = {
             const response = await api.get<PaginatedResult<AdminJobItem>>("/api/v1/admin/jobs", {
                 params,
             });
-            return { ...response.data, isMockData: false };
-        } catch {
+            return readAdminPage(response.data);
+        } catch (error) {
+            if (!isAdminEndpointUnavailable(error)) throw error;
             const keyword = (params.keyword || "").trim().toLowerCase();
             const status = params.status || "ALL";
 
@@ -590,22 +601,20 @@ export const adminService = {
     moderateJob: async (
         jobId: string,
         status: JobModerationStatus,
-        reason?: string
+        reason?: string,
+        isMockData = false
     ): Promise<AdminJobItem> => {
-        try {
-            const response = await api.patch<AdminJobItem>(`/api/v1/admin/jobs/${jobId}/moderate`, {
+        if (!isMockData) {
+            const response = await api.patch<AdminJobItem>(`/api/v1/admin/jobs/${encodeURIComponent(jobId)}/moderate`, {
                 status,
                 reason,
             });
             return response.data;
-        } catch {
-            const target = mockJobs.find((j) => j.jobId === jobId);
-            if (!target) {
-                throw new Error("Không tìm thấy tin tuyển dụng.");
-            }
-            target.status = status;
-            target.moderationReason = status === "ACTIVE" ? undefined : reason;
-            return { ...target };
         }
+        const target = mockJobs.find((job) => job.jobId === jobId);
+        if (!target) throw new Error("Không tìm thấy tin tuyển dụng trong dữ liệu minh họa.");
+        target.status = status;
+        target.moderationReason = status === "ACTIVE" ? undefined : reason;
+        return { ...target };
     },
 };

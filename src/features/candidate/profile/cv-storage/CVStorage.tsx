@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 
 import { Button, FileUpload, Modal } from "../../../../components/common";
 import { deleteCandidateCv, getCandidateCvPreview, uploadCandidateCv } from "../../../../services/candidateProfileService";
+import { apiErrorMessage } from "../../../../services/api";
 import UploadedCvPreview from "../uploaded-cv-preview/UploadedCvPreview";
 import styles from "./CVStorage.module.css";
 
@@ -62,8 +63,8 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
             } catch {
                 setError("Hãy tải lại hồ sơ để xem thông tin CV mới.");
             }
-        } catch {
-            setError("Không cập nhật được CV. Vui lòng thử lại.");
+        } catch (cause) {
+            setError(apiErrorMessage(cause, "Không cập nhật được CV. Vui lòng thử lại."));
         } finally {
             setBusy(false);
         }
@@ -117,7 +118,7 @@ function previewErrorMessage(cause: unknown): string {
     if (status === 403) return "Tài khoản hiện tại không có quyền xem CV này.";
     if (data?.error === "STORAGE_ERROR") return "Dịch vụ lưu trữ chưa mở được tệp CV (HTTP " + status + ").";
     if (status === 400 && data?.error === "BUSINESS_ERROR" && typeof data.message === "string") {
-        return data.message;
+        return apiErrorMessage(cause, "Không lấy được liên kết xem CV.");
     }
     return `Dịch vụ xem CV trả về lỗi HTTP ${status}. Vui lòng thử lại sau.`;
 }

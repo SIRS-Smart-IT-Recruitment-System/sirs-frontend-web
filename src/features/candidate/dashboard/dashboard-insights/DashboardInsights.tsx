@@ -21,11 +21,12 @@ const nextInterview = CANDIDATE_INTERVIEWS_PREVIEW.find(
 );
 interface DashboardInsightsProps {
     profile: CandidateProfileResponse | null;
+    avatarUrl?: string;
     loading: boolean;
     jobs: JobPreview[];
 }
 
-function DashboardInsights({ profile, loading, jobs }: DashboardInsightsProps) {
+function DashboardInsights({ profile, avatarUrl, loading, jobs }: DashboardInsightsProps) {
     const seniorJobs = jobs.filter((job) => (job.level === "Senior" || job.level === "Lead") && job.salaryMax > 0);
     const seniorLow = Math.min(...seniorJobs.map((job) => job.salaryMin || job.salaryMax));
     const seniorHigh = Math.max(...seniorJobs.map((job) => job.salaryMax));
@@ -34,7 +35,7 @@ function DashboardInsights({ profile, loading, jobs }: DashboardInsightsProps) {
         profile?.bio?.trim(),
         profile?.phoneNumber?.trim(),
         profile?.cvUrl?.trim(),
-        profile?.avatarUrl?.trim(),
+        avatarUrl,
         profile?.jobStatus,
     ];
     const completion = Math.round((values.filter(Boolean).length / values.length) * 100);

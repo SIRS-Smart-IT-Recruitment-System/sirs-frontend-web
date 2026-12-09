@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { skillsInText } from "../features/company/jobs/jobSkills";
 import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";
 import { jobDeadlineISO } from "../constants/jobPreviewData";
@@ -86,7 +87,7 @@ function salaryLabel(job: ApiJob) {
 
 function toJobPreview(job: ApiJob): JobPreview {
     if (!job?.id) throw new Error("Phản hồi việc làm thiếu mã tin.");
-    const company = job.companyName ?? "Doanh nghiệp";
+    const company = job.companyName?.trim() || "Doanh nghiệp";
     const date = job.createdAt ? new Date(job.createdAt) : undefined;
     const hasDate = date && Number.isFinite(date.getTime());
     const status = job.status === "DRAFT" ? "Bản nháp"
@@ -111,7 +112,7 @@ function toJobPreview(job: ApiJob): JobPreview {
         postedAt: hasDate ? date.toLocaleDateString("vi-VN") : "—",
         postedDaysAgo: hasDate ? Math.max(0, Math.floor((Date.now() - date.getTime()) / 86_400_000)) : undefined,
         technologies: job.requiredSkills ?? [],
-        deadline: job.deadline ?? "",
+        deadline: job.deadline?.split("T", 1)[0] ?? "",
         description: job.description ?? "",
         requirements: splitText(job.requirements),
         benefits: splitText(job.benefits),
@@ -161,8 +162,8 @@ async function listJobs(path: string, signal?: AbortSignal) {
     return { jobs: [...jobs.values()].map(toJobPreview), total: first.totalElements };
 }
 
-async function getRawJob(id: string, signal?: AbortSignal) {
-    const { data } = await api.get<ApiJob>(publicPath + "/" + encodeURIComponent(id), { signal, timeout: 15000 });
+async function getRawJob(path: string, id: string, signal?: AbortSignal) {
+    const { data } = await api.get<ApiJob>(path + "/" + encodeURIComponent(id), { signal, timeout: 15000 });
     return data;
 }
 
@@ -239,11 +240,23 @@ export const jobService = {
     },
 
     async getJobById(id: string) {
-        return { job: toJobItem(await getRawJob(id)), isMockData: false };
+        return { job: toJobItem(await getRawJob(publicPath, id)), isMockData: false };
     },
 
     async getJobDetail(id: string, signal?: AbortSignal) {
-        return toJobPreview(await getRawJob(id, signal));
+        return toJobPreview(await getRawJob(publicPath, id, signal));
+    },
+
+    async getCompanyJobDetail(id: string, signal?: AbortSignal) {
+        try {
+            return toJobPreview(await getRawJob(companyPath, id, signal));
+        } catch (error) {
+            if (!isAxiosError(error) || ![404, 405].includes(error.response?.status ?? 0)) throw error;
+            const { jobs } = await listJobs(companyPath, signal);
+            const job = jobs.find((item) => item.id === id);
+            if (!job) throw error;
+            return job;
+        }
     },
 
     async getMatchingJobCatalog(signal?: AbortSignal): Promise<{ jobs: CompanyJobItem[]; source: string; companyTotal?: number }> {
@@ -273,11 +286,12 @@ export const jobService = {
         const { data } = await api.put<ApiJob>(
             companyPath + "/" + encodeURIComponent(job.id),
             jobPayload(draft, job, status),
+            { timeout: 15000 },
         );
         return toJobPreview(data);
     },
 
     async closeJob(id: string) {
-        await api.delete(companyPath + "/" + encodeURIComponent(id));
+        await api.delete(companyPath + "/" + encodeURIComponent(id), { timeout: 15000 });
     },
 };

@@ -1,4 +1,5 @@
 
+import { isAxiosError } from "axios";
 import api from "./api";
 import type {
     CompanyProfileRequest,
@@ -9,9 +10,10 @@ import type {
 export const createCompanyProfile = async (
     data: CompanyProfileRequest
 ): Promise<CompanyProfileResponse> => {
-    const response = await api.post(
+    const response = await api.post<CompanyProfileResponse>(
         "/api/v1/company/profile/create",
-        data
+        data,
+        { timeout: 15000 }
     );
 
     return response.data;
@@ -19,22 +21,31 @@ export const createCompanyProfile = async (
 
 // Lấy hồ sơ doanh nghiệp hiện tại
 export const getCompanyProfile = async (
-): Promise<CompanyProfileResponse> => {
-    const response = await api.get(
-        "/api/v1/company/profile",
-        { timeout: 12000 }
-    );
-
-    return response.data;
+    signal?: AbortSignal
+): Promise<CompanyProfileResponse | null> => {
+    try {
+        const { data, status } = await api.get<CompanyProfileResponse | null>(
+            "/api/v1/company/profile", { signal, timeout: 12000 }
+        );
+        if (status === 204 || data === null) return null;
+        if (typeof data?.companyId !== "string" || !data.companyId.trim()) {
+            throw new Error("Phản hồi hồ sơ doanh nghiệp thiếu mã hồ sơ.");
+        }
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 404) return null;
+        throw error;
+    }
 };
 
 // Cập nhật hồ sơ doanh nghiệp
 export const updateCompanyProfile = async (
     data: CompanyProfileRequest
 ): Promise<CompanyProfileResponse> => {
-    const response = await api.put(
+    const response = await api.put<CompanyProfileResponse>(
         "/api/v1/company/profile",
-        data
+        data,
+        { timeout: 15000 }
     );
 
     return response.data;

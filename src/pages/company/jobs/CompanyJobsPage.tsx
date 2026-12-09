@@ -26,6 +26,7 @@ import { useJobListings } from "../../../components/shared/jobs/useJobListings";
 import { useJobDetail } from "../../../components/shared/jobs/useJobDetail";
 import { type JobPreview } from "../../../types/jobTypes";
 import { jobService } from "../../../services/jobService";
+import { apiErrorMessage } from "../../../services/api";
 
 import s from "../../../features/company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import { searchable } from "../../../features/company/recruitment/recruitment-data/recruitmentUtils";
@@ -58,7 +59,7 @@ function CompanyJobsPage() {
     const [formSession, setFormSession] = useState(0);
 
     const formOpen =
-        location.pathname === "/company/jobs/create" || Boolean(editingJob);
+        location.pathname === ROUTES.RECRUITER.JOB_CREATE || Boolean(editingJob);
 
     const visibleJobs = useMemo(() => {
         return jobs.filter((job) => {
@@ -75,7 +76,7 @@ function CompanyJobsPage() {
             : sort === "title" ? a.title.localeCompare(b.title, "vi") : 0);
     }, [activeTab, jobs, search, category, sort]);
     const focused = visibleJobs.find(job => job.id === focusId) ?? visibleJobs[0];
-    const focusedDetail = useJobDetail(focused?.id);
+    const focusedDetail = useJobDetail(focused?.id, jobService.getCompanyJobDetail);
 
     const counts = useMemo(() => ({
         "Tất cả tin": jobs.length,
@@ -87,14 +88,14 @@ function CompanyJobsPage() {
     const handleOpenCreateForm = () => {
         setEditingJob(null);
         setFormSession((currentSession) => currentSession + 1);
-        navigate("/company/jobs/create");
+        navigate(ROUTES.RECRUITER.JOB_CREATE);
     };
 
     const handleCloseForm = () => {
         setEditingJob(null);
 
-        if (location.pathname === "/company/jobs/create") {
-            navigate("/company/jobs");
+        if (location.pathname === ROUTES.RECRUITER.JOB_CREATE) {
+            navigate(ROUTES.RECRUITER.JOBS, { replace: true });
         }
     };
 
@@ -104,9 +105,11 @@ function CompanyJobsPage() {
             : await jobService.createJob(draft);
         setFocusId(saved.id);
         setActiveTab(saved.status);
+        setStatusError("");
         setNotice(`Đã lưu tin “${saved.title}”.`);
         handleCloseForm();
         reload();
+        focusedDetail.reload();
     };
 
     const handleToggleStatus = (job: JobPreview) => {
@@ -123,12 +126,13 @@ function CompanyJobsPage() {
         setNotice("");
         setUpdatingId(job.id);
         try {
-            const detail = focusedDetail.job?.id === job.id ? focusedDetail.job : await jobService.getJobDetail(job.id);
+            const detail = focusedDetail.job?.id === job.id ? focusedDetail.job : await jobService.getCompanyJobDetail(job.id);
             await jobService.updateJob(detail, detail, "OPEN");
             setNotice(`Đã mở tuyển cho “${job.title}”.`);
             reload();
-        } catch {
-            setStatusError("Không lưu được trạng thái tin. Hãy thử lại.");
+            focusedDetail.reload();
+        } catch (error) {
+            setStatusError(apiErrorMessage(error, "Không lưu được trạng thái tin. Hãy thử lại."));
         } finally {
             setUpdatingId(null);
         }
@@ -144,8 +148,9 @@ function CompanyJobsPage() {
             setNotice(`Đã đóng tin “${deletingJob.title}”.`);
             setDeletingJob(null);
             reload();
-        } catch {
-            setStatusError("Không đóng được tin tuyển dụng. Hãy thử lại.");
+            focusedDetail.reload();
+        } catch (error) {
+            setStatusError(apiErrorMessage(error, "Không đóng được tin tuyển dụng. Hãy thử lại."));
         } finally {
             setUpdatingId(null);
         }
@@ -156,10 +161,10 @@ function CompanyJobsPage() {
         setUpdatingId(job.id);
         setStatusError("");
         try {
-            setEditingJob(focusedDetail.job?.id === job.id ? focusedDetail.job : await jobService.getJobDetail(job.id));
+            setEditingJob(focusedDetail.job?.id === job.id ? focusedDetail.job : await jobService.getCompanyJobDetail(job.id));
             setFormSession((currentSession) => currentSession + 1);
-        } catch {
-            setStatusError("Không tải được nội dung tin để chỉnh sửa.");
+        } catch (error) {
+            setStatusError(apiErrorMessage(error, "Không tải được nội dung tin để chỉnh sửa."));
         } finally {
             setUpdatingId(null);
         }
@@ -282,7 +287,7 @@ function CompanyJobsPage() {
                                 <div><dt>Cấp bậc</dt><dd>{focused.level || "—"}</dd></div>
                                 <div><dt>Hình thức</dt><dd>{focused.workType || "—"}</dd></div>
                             </dl>
-                            <p>{focusedDetail.loading ? "Đang tải mô tả…" : focusedDetail.job?.description || "Chưa tải được mô tả tin."}</p>
+                            <p>{focusedDetail.loading ? "Đang tải mô tả…" : focusedDetail.job?.description || focused.description || "Chưa có mô tả tin."}</p>
                             {focused.status === "Đang mở" && <Link className={s.primaryLink} to={ROUTES.RECRUITER.CANDIDATES + "?" + new URLSearchParams({job: focused.title})}>Xem ứng viên phù hợp →</Link>}
                         </aside></div>
                     ) : (
