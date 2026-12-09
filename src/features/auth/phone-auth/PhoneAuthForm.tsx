@@ -36,6 +36,7 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [otpSentTo, setOtpSentTo] = useState("");
+    const [verifiedAccount, setVerifiedAccount] = useState<AuthResponse | null>(null);
     const [cooldown, setCooldown] = useState(0);
     const [sendingOtp, setSendingOtp] = useState(false);
     const [verifyingOtp, setVerifyingOtp] = useState(false);
@@ -117,25 +118,8 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
             nextErrors.otp = "Mã OTP gồm 4 đến 8 chữ số";
         }
 
-        if (!password.trim()) {
-            nextErrors.password = "Vui lòng nhập mật khẩu";
-        } else if (password.length < 8) {
-            nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự";
-        }
-
-        if (!confirmPassword.trim()) {
-            nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
-        } else if (password !== confirmPassword) {
-            nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
-        }
-
         setFieldErrors(nextErrors);
-        if (
-            nextErrors.phone ||
-            nextErrors.otp ||
-            nextErrors.password ||
-            nextErrors.confirmPassword
-        ) {
+        if (nextErrors.phone || nextErrors.otp) {
             return;
         }
 
@@ -152,7 +136,8 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
                 phoneNumber:
                     result.phoneNumber?.trim() || otpSentTo || normalizedInputPhone,
             };
-            await onSuccess(resolvedAccount, password);
+            setVerifiedAccount(resolvedAccount);
+            setFieldErrors({ phone: "", otp: "", password: "", confirmPassword: "" });
         } catch (cause) {
             setErrorMessage(
                 extractApiError(cause, "Mã OTP không đúng hoặc đã hết hạn!")
@@ -161,6 +146,116 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
             setVerifyingOtp(false);
         }
     };
+
+    const handleSubmitPassword = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!verifiedAccount) return;
+
+        const nextErrors = {
+            phone: "",
+            otp: "",
+            password: "",
+            confirmPassword: "",
+        };
+
+        if (!password.trim()) {
+            nextErrors.password = "Vui lòng nhập mật khẩu";
+        } else if (password.length < 8) {
+            nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự";
+        }
+
+        if (!confirmPassword.trim()) {
+            nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
+        } else if (password !== confirmPassword) {
+            nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
+        }
+
+        setFieldErrors(nextErrors);
+        if (nextErrors.password || nextErrors.confirmPassword) {
+            return;
+        }
+
+        await onSuccess(verifiedAccount, password);
+    };
+
+    const handleResetPhone = () => {
+        setVerifiedAccount(null);
+        setOtpSentTo("");
+        setOtp("");
+        setPassword("");
+        setConfirmPassword("");
+        setStatusMessage("");
+        setErrorMessage("");
+        setFieldErrors({ phone: "", otp: "", password: "", confirmPassword: "" });
+    };
+
+    if (verifiedAccount) {
+        return (
+            <form
+                className={styles.phoneAuth}
+                onSubmit={(e) => void handleSubmitPassword(e)}
+                noValidate
+            >
+                <div className={styles.verifiedBanner} role="status">
+                    <span className={styles.verifiedText}>
+                        Đã xác minh SĐT: {verifiedAccount.phoneNumber}
+                    </span>
+                    <button
+                        type="button"
+                        className={styles.changePhoneBtn}
+                        onClick={handleResetPhone}
+                    >
+                        Đổi số khác
+                    </button>
+                </div>
+
+                <Input
+                    type="password"
+                    autoComplete="new-password"
+                    label="Mật khẩu"
+                    placeholder="Nhập mật khẩu (tối thiểu 8 ký tự)"
+                    leftIcon={<Lock size={18} />}
+                    value={password}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, password: "" }));
+                        setErrorMessage("");
+                    }}
+                    error={fieldErrors.password}
+                />
+
+                <Input
+                    type="password"
+                    autoComplete="new-password"
+                    label="Xác nhận mật khẩu"
+                    placeholder="Nhập lại mật khẩu"
+                    leftIcon={<Lock size={18} />}
+                    value={confirmPassword}
+                    onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                        setErrorMessage("");
+                    }}
+                    error={fieldErrors.confirmPassword}
+                />
+
+                {errorMessage && (
+                    <p className={styles.error} role="alert">
+                        {errorMessage}
+                    </p>
+                )}
+
+                <Button
+                    type="submit"
+                    variant="primary"
+                    className={styles.submitButton}
+                >
+                    <span>Tiếp tục</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                </Button>
+            </form>
+        );
+    }
 
     return (
         <form className={styles.phoneAuth} onSubmit={(e) => void handleVerifyOtp(e)} noValidate>
@@ -222,36 +317,6 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
                 error={fieldErrors.otp}
             />
 
-            <Input
-                type="password"
-                autoComplete="new-password"
-                label="Mật khẩu"
-                placeholder="Nhập mật khẩu (tối thiểu 8 ký tự)"
-                leftIcon={<Lock size={18} />}
-                value={password}
-                onChange={(e) => {
-                    setPassword(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, password: "" }));
-                    setErrorMessage("");
-                }}
-                error={fieldErrors.password}
-            />
-
-            <Input
-                type="password"
-                autoComplete="new-password"
-                label="Xác nhận mật khẩu"
-                placeholder="Nhập lại mật khẩu"
-                leftIcon={<Lock size={18} />}
-                value={confirmPassword}
-                onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, confirmPassword: "" }));
-                    setErrorMessage("");
-                }}
-                error={fieldErrors.confirmPassword}
-            />
-
             {errorMessage && (
                 <p className={styles.error} role="alert">
                     {errorMessage}
@@ -266,10 +331,10 @@ function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
                 className={styles.submitButton}
             >
                 {verifyingOtp ? (
-                    "Đang xác minh..."
+                    "Đang xác minh OTP..."
                 ) : (
                     <>
-                        <span>Tiếp tục</span>
+                        <span>Xác minh OTP</span>
                         <ArrowRight size={17} aria-hidden="true" />
                     </>
                 )}

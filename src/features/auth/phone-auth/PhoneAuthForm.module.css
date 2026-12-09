@@ -71,6 +71,38 @@
     border: 1px solid #a7f3d0;
 }
 
+.verifiedBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+
+.verifiedText {
+    font-size: var(--font-size-label);
+    color: #047857;
+    font-weight: var(--font-weight-medium);
+}
+
+.changePhoneBtn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--color-primary);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.changePhoneBtn:hover {
+    text-decoration: underline;
+}
+
 .error {
     margin: 0;
     color: var(--color-danger);
