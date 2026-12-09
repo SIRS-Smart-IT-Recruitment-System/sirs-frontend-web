@@ -46,7 +46,7 @@
 }
 
 .pages {
-    height: min(66dvh, 780px);
+    height: var(--cv-page-height, min(66dvh, 780px));
     overflow: auto;
     overscroll-behavior: contain;
     background: var(--color-workspace);
