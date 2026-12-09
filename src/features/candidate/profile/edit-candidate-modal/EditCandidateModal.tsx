@@ -37,6 +37,8 @@ import styles from "./EditCandidateModal.module.css";
 
 interface EditCandidateModalProps {
     profile: CandidateProfileResponse | null;
+    previewingCv: boolean;
+    onCvUploaded: (file: File) => void;
     onClose: () => void;
     onSaved: (profile: CandidateProfileResponse) => void;
 }
@@ -45,7 +47,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const AVATAR_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 const CV_EXTENSIONS = [".pdf"];
 
-function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalProps) {
+function EditCandidateModal({ profile, previewingCv, onCvUploaded, onClose, onSaved }: EditCandidateModalProps) {
     const [form, setForm] = useState({
         name: profile?.name ?? getSessionAccountName() ?? "",
         phoneNumber: profile?.phoneNumber ?? getSessionPhoneNumber() ?? "",
@@ -117,6 +119,7 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
 
             if (pendingCvFile) {
                 await uploadCandidateCv(pendingCvFile);
+                onCvUploaded(pendingCvFile);
             } else if (removeCv && saved.cvUrl?.trim()) {
                 await deleteCandidateCv();
             }
@@ -145,7 +148,7 @@ function EditCandidateModal({ profile, onClose, onSaved }: EditCandidateModalPro
 
     return (
         <Modal
-            isOpen
+            isOpen={!previewingCv}
             className={styles.dialog}
             onClose={() => {
                 if (!saving) onClose();

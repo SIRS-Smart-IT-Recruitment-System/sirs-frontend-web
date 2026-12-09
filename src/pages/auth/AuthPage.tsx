@@ -7,6 +7,7 @@ import RegisterForm from "../../features/auth/register/register-form/RegisterFor
 import RoleSelect from "../../features/auth/register/role-select/RoleSelect";
 import CandidateForm from "../../features/auth/register/candidate-form/CandidateForm";
 import type { CandidateRegistrationFiles } from "../../features/auth/register/candidate-form/CandidateForm";
+import UploadedCvPreview from "../../features/candidate/profile/uploaded-cv-preview/UploadedCvPreview";
 import CompanyForm from "../../features/auth/register/company-form/CompanyForm";
 import ForgotPasswordModal from "../../features/auth/forgot-password-modal/ForgotPasswordModal";
 import ResetPasswordModal from "../../features/auth/reset-password-modal/ResetPasswordModal";
@@ -70,6 +71,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
     const location = useLocation();
 
     const [currentPage, setCurrentPage] = useState<Page>(mode);
+    const [uploadedCv, setUploadedCv] = useState<File | null>(null);
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const toastMessage = location.state?.toastMessage as string | undefined;
 
@@ -161,9 +163,11 @@ function AuthPageContent({ mode }: AuthPageProps) {
                     uploadErrors.push("ảnh đại diện");
                 }
             }
+            let savedCv: File | null = null;
             if (files?.cvFile) {
                 try {
                     await uploadCandidateCv(files.cvFile);
+                    savedCv = files.cvFile;
                 } catch {
                     uploadErrors.push("CV");
                 }
@@ -173,12 +177,15 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 alert(
                     `Đăng ký tài khoản và hồ sơ thành công, nhưng chưa tải lên được ${uploadErrors.join(" và ")}. Bạn có thể tải lại trong trang Hồ sơ.`
                 );
-            } else {
+            } else if (!savedCv) {
                 alert("Đăng ký tài khoản và hồ sơ thành công");
             }
 
-            // Bước 3: Chuyển đến trang Candidate Profile
-            navigate(ROUTES.CANDIDATE.PROFILE);
+            if (savedCv) {
+                setUploadedCv(savedCv);
+            } else {
+                navigate(ROUTES.CANDIDATE.PROFILE);
+            }
 
         } catch (error) {
             console.error(
@@ -403,6 +410,9 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 onBack={() => setActiveModal("forgot")}
             />
 
+            {uploadedCv && (
+                <UploadedCvPreview file={uploadedCv} onClose={() => navigate(ROUTES.CANDIDATE.PROFILE, { replace: true })} />
+            )}
         </AuthLayout>
     );
 }

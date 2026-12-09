@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 
 import { Button, FileUpload, Modal } from "../../../../components/common";
 import { deleteCandidateCv, getCandidateCvPreview, uploadCandidateCv } from "../../../../services/candidateProfileService";
+import UploadedCvPreview from "../uploaded-cv-preview/UploadedCvPreview";
 import styles from "./CVStorage.module.css";
 
 interface CVStorageProps {
@@ -14,6 +15,7 @@ interface CVStorageProps {
 
 function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
     const [open, setOpen] = useState(false);
+    const [uploadedCv, setUploadedCv] = useState<File | null>(null);
     const [busy, setBusy] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [notice, setNotice] = useState("");
@@ -42,7 +44,7 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
         }
     }
 
-    async function changeCv(action: () => Promise<void>, message: string) {
+    async function changeCv(action: () => Promise<void>, message: string, file?: File) {
         if (busy) return;
         setBusy(true);
         setConfirmDelete(false);
@@ -51,6 +53,10 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
         try {
             await action();
             setNotice(message);
+            if (file) {
+                setOpen(false);
+                setUploadedCv(file);
+            }
             try {
                 await onChanged();
             } catch {
@@ -83,7 +89,7 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
                     label={cvUrl ? "Thay CV PDF" : "Tải CV PDF lên"}
                     extensions={[".pdf"]}
                     disabled={busy}
-                    onSelect={(file) => void changeCv(() => uploadCandidateCv(file), "Đã tải CV lên.")}
+                    onSelect={(file) => void changeCv(() => uploadCandidateCv(file), "Đã tải CV lên.", file)}
                 />
                 {cvUrl && <Button type="button" variant="outline" disabled={busy} onClick={preview}>Xem CV</Button>}
                 {cvUrl && (confirmDelete ? <>
@@ -97,6 +103,7 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
                 {error && <p role="alert">{error}</p>}
             </div>
         </Modal>
+        {uploadedCv && <UploadedCvPreview file={uploadedCv} onClose={() => setUploadedCv(null)} />}
     </>;
 }
 

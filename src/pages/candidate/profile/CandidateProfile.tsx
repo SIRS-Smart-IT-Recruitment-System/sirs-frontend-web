@@ -5,6 +5,7 @@ import CandidateProfileContent from "../../../features/candidate/profile/candida
 import CandidateProfileDetails from "../../../features/candidate/profile/candidate-profile-details/CandidateProfileDetails";
 import CandidateProfileSummary from "../../../features/candidate/profile/candidate-profile-summary/CandidateProfileSummary";
 import EditCandidateModal from "../../../features/candidate/profile/edit-candidate-modal/EditCandidateModal";
+import UploadedCvPreview from "../../../features/candidate/profile/uploaded-cv-preview/UploadedCvPreview";
 import ProfileStatistics from "../../../features/candidate/profile/profile-statistics/ProfileStatistics";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
 import type { CandidateAccount } from "../../../layouts/templates/main-layout/useCandidateAccount";
@@ -18,6 +19,7 @@ function CandidateProfile() {
         useOutletContext<CandidateAccount>();
     const [shareError, setShareError] = useState("");
     const [success, setSuccess] = useState("");
+    const [uploadedCv, setUploadedCv] = useState<File | null>(null);
     const [editing, setEditing] = useState(false);
     function handleSaved(saved: CandidateProfileResponse) {
         updateProfile(saved);
@@ -125,9 +127,12 @@ function CandidateProfile() {
                 <EditCandidateModal
                     profile={profile}
                     onClose={() => setEditing(false)}
+                    previewingCv={Boolean(uploadedCv)}
+                    onCvUploaded={setUploadedCv}
                     onSaved={handleSaved}
                 />
             )}
+            {uploadedCv && <UploadedCvPreview file={uploadedCv} onClose={() => setUploadedCv(null)} />}
         </>
     );
 }
