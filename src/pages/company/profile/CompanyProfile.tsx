@@ -86,7 +86,6 @@ function CompanyOverview({ company, email, onSectionChange }: {
             </div>
             <Button variant="outline" onClick={() => onSectionChange("Doanh nghiệp")}>Xem hồ sơ doanh nghiệp</Button>
         </section>
-        <p className={styles.previewNotice}>Chỉ số ứng tuyển, hiệu quả và lịch phỏng vấn là dữ liệu minh họa.</p>
         <div className={styles.columns}>
             <div className={styles.stack}>
                 {loading ? <Spinner label="Đang tải tin tuyển dụng…" /> : error ? (

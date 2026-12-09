@@ -50,3 +50,7 @@
     font-size: var(--font-size-body-default);
     pointer-events: none;
 }
+
+:global([data-guest-home]) .button.active {
+    color: var(--public-home-action-text);
+}

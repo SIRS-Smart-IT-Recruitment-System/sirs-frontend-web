@@ -6,7 +6,7 @@
  *   – AdminRejectCompanyModal : Modal nhập lý do từ chối
  *   – AdminCompaniesView      : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
-import { Eye, CheckCircle2, XCircle, Building2, FileText, ExternalLink, Info, Search } from "lucide-react";
+import { Eye, CheckCircle2, XCircle, Building2, FileText, ExternalLink, Search } from "lucide-react";
 import { Badge, Button, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminCompanyItem, CompanyVerificationStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
@@ -300,7 +300,6 @@ export interface AdminCompaniesViewProps {
     page: number;
     totalPages: number;
     total: number;
-    isMockData: boolean;
     isLoading: boolean;
     isSubmitting: boolean;
     selectedCompany: AdminCompanyItem | null;
@@ -327,7 +326,6 @@ export default function AdminCompaniesView({
     page,
     totalPages,
     total,
-    isMockData,
     isLoading,
     isSubmitting,
     selectedCompany,
@@ -357,13 +355,6 @@ export default function AdminCompaniesView({
                         <p>Xem xét giấy phép kinh doanh, mã số thuế và người đại diện pháp luật trước khi cấp phép đăng tin.</p>
                     </div>
                 </div>
-
-                {isMockData && (
-                    <div className={shared.mockNotice} role="status">
-                        <Info size={16} />
-                        <span>Đang dùng dữ liệu mô phỏng (chế độ dev) do API <code>/api/v1/admin/companies</code> chưa phản hồi.</span>
-                    </div>
-                )}
 
                 <div className={shared.toolbarCard}>
                     <div className={shared.tabsRow}>

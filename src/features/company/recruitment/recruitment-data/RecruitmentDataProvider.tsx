@@ -50,7 +50,7 @@ export default function RecruitmentDataProvider() {
         try {
             persist(enabled && !pipeline.submissions.length ? createPreviewPipeline() : { ...pipeline, enabled });
         } catch {
-            setStorageError("Không lưu được lựa chọn minh họa trong phiên.");
+            setStorageError("Không lưu được chế độ thử nghiệm trong phiên.");
         }
     }
 

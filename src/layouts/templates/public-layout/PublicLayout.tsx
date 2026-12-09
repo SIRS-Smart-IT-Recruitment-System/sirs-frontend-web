@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { FormEvent } from "react";
 import { Search } from "lucide-react";
 import {
     Link,
     Outlet,
+    useMatch,
     useNavigate,
     useSearchParams,
 } from "react-router-dom";
@@ -13,23 +14,14 @@ import styles from "./PublicLayout.module.css";
 
 function PublicLayout() {
     const [params] = useSearchParams();
+    const homeMatch = useMatch(ROUTES.HOME);
     const navigate = useNavigate();
     const searchRef = useRef<HTMLInputElement>(null);
     const keyword = params.get("q") ?? "";
-    const portal = localStorage.getItem("accessToken")
+    const accessToken = localStorage.getItem("accessToken");
+    const portal = accessToken
         ? getDashboardPath(localStorage.getItem("role"))
         : undefined;
-
-    useEffect(() => {
-        function focusSearch(event: KeyboardEvent) {
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-                event.preventDefault();
-                searchRef.current?.focus();
-            }
-        }
-        window.addEventListener("keydown", focusSearch);
-        return () => window.removeEventListener("keydown", focusSearch);
-    }, []);
 
     function search(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -42,7 +34,7 @@ function PublicLayout() {
     }
 
     return (
-        <div className={styles.layout}>
+        <div className={styles.layout} data-guest-home={homeMatch && !accessToken ? "" : undefined}>
             <header className={styles.header}>
                 <div className={styles.headerInner}>
                     <Link
@@ -56,12 +48,14 @@ function PublicLayout() {
                             className={styles.brandLogoImg}
                         />
                     </Link>
-                    <nav
-                        className={styles.browse}
-                        aria-label="Điều hướng công khai"
-                    >
-                        <Link to={ROUTES.PUBLIC_JOBS}>Khám phá việc làm</Link>
-                    </nav>
+                    {!homeMatch && (
+                        <nav
+                            className={styles.browse}
+                            aria-label="Điều hướng công khai"
+                        >
+                            <Link to={ROUTES.PUBLIC_JOBS}>Khám phá việc làm</Link>
+                        </nav>
+                    )}
                     <form
                         className={styles.search}
                         role="search"
@@ -78,7 +72,6 @@ function PublicLayout() {
                             aria-label="Tìm nhanh việc làm"
                             placeholder="Tìm kỹ năng, vị trí..."
                         />
-                        <kbd>Ctrl K</kbd>
                     </form>
                     <div className={styles.auth}>
                         {portal ? (

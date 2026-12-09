@@ -32,13 +32,14 @@ export default function SubmittedApplications() {
         catch { setError("Không lưu được trạng thái. Vui lòng thử lại."); }
     }
     return <>
-        <PipelineSource />
         <section className={c.ledger} aria-label="Danh sách đơn ứng tuyển">
             <div className={c.body}><h2>Đơn ứng tuyển</h2>
                 <div className={c.tools}><SearchField label="Tìm người nộp hoặc vị trí đã nộp" value={query} onChange={v => { setQuery(v); setPage(1); }} />
                     <select aria-label="Lọc trạng thái đơn" value={stage} onChange={e => { setStage(e.target.value); setPage(1); }}>
                         <option value="">Tất cả trạng thái</option>{sampleStages.map(value => <option key={value}>{value}</option>)}
-                    </select></div>
+                    </select>
+                    <PipelineSource />
+                </div>
             </div>
             <table><thead><tr><th>Ứng viên</th><th>Vị trí đã nộp</th><th>Ngày nộp</th><th>Điểm Git</th><th>Trạng thái</th></tr></thead>
                 <tbody>{filtered.slice((current - 1) * 25, current * 25).map(item => <tr key={item.id}>
@@ -47,7 +48,7 @@ export default function SubmittedApplications() {
                     <td><Status value={submissionStage(item, pipeline.interviews)} /></td>
                 </tr>)}</tbody></table>
             <footer className={c.foot}>
-                <small>{!pipeline.enabled ? "Chưa có nguồn dữ liệu đơn của doanh nghiệp." : filtered.length ? filtered.length + " đơn minh họa" : "Không có đơn phù hợp bộ lọc."}</small>
+                <small>{!pipeline.enabled ? "Chưa có nguồn dữ liệu đơn của doanh nghiệp." : filtered.length ? filtered.length + " đơn ứng tuyển" : "Không có đơn phù hợp bộ lọc."}</small>
                 <Pagination currentPage={current} totalPages={Math.ceil(filtered.length / 25)} onPageChange={setPage} />
             </footer>
         </section>

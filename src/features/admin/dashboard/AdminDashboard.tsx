@@ -15,7 +15,6 @@ import {
     GitBranch,
     ArrowRight,
     CalendarDays,
-    Info,
     RefreshCw,
     ShieldAlert,
 } from "lucide-react";
@@ -452,16 +451,6 @@ export default function AdminDashboardView({
                     </Button>
                 </div>
             </div>
-
-            {stats?.isMockData && (
-                <div className={shared.mockNotice} role="status">
-                    <Info size={16} />
-                    <span>
-                        Đang hiển thị dữ liệu mô phỏng (chế độ dev) do API{" "}
-                        <code>/api/v1/admin/dashboard</code> chưa phản hồi.
-                    </span>
-                </div>
-            )}
 
             {isLoading ? (
                 <div className={shared.loadingCenter}>

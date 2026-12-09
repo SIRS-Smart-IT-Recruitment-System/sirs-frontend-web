@@ -4,34 +4,3 @@
     padding-bottom: 24px;
     color: var(--color-text-primary);
 }
-
-.previewNotice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 16px;
-    padding: 10px 14px;
-    border: 1px solid #bfdbfe;
-    border-radius: 12px;
-    background: #eff6ff;
-    color: #315880;
-    font-size: var(--font-size-label);
-}
-
-.previewNotice strong {
-    color: #1554a5;
-}
-
-.previewNoticeIcon {
-    display: grid;
-    place-items: center;
-    color: #1554a5;
-}
-
-@media (max-width: 560px) {
-    .previewNotice {
-        align-items: flex-start;
-        padding: 9px 10px;
-        font-size: var(--font-size-label);
-    }
-}

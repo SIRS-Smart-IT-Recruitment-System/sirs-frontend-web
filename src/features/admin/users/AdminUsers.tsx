@@ -6,7 +6,7 @@
  *   – AdminUserActionModal : Modal xác nhận Khóa / Mở khóa tài khoản
  *   – AdminUsersView       : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
-import { Eye, Lock, Unlock, Users, Info, Search } from "lucide-react";
+import { Eye, Lock, Unlock, Users, Search } from "lucide-react";
 import { Avatar, Badge, Button, Dropdown, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminManagedRole, AdminUserItem, UserAccountStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
@@ -297,7 +297,6 @@ export interface AdminUsersViewProps {
     page: number;
     totalPages: number;
     total: number;
-    isMockData: boolean;
     isLoading: boolean;
     isSubmitting: boolean;
     detailUser: AdminUserItem | null;
@@ -325,7 +324,6 @@ export default function AdminUsersView({
     page,
     totalPages,
     total,
-    isMockData,
     isLoading,
     isSubmitting,
     detailUser,
@@ -355,13 +353,6 @@ export default function AdminUsersView({
                         <p>Theo dõi tài khoản Candidate &amp; Recruiter, lọc theo vai trò và khóa/mở khóa tài khoản vi phạm chính sách.</p>
                     </div>
                 </div>
-
-                {isMockData && (
-                    <div className={shared.mockNotice} role="status">
-                        <Info size={16} />
-                        <span>Đang dùng dữ liệu mô phỏng (chế độ dev) do API <code>/api/v1/admin/users</code> chưa phản hồi.</span>
-                    </div>
-                )}
 
                 <div className={shared.toolbarCard}>
                     <div className={shared.filtersRow}>

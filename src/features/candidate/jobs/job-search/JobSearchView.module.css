@@ -37,18 +37,6 @@
     font-weight: var(--font-weight-semibold);
 }
 
-.mockNotice {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    padding: var(--spacing-3) var(--spacing-4);
-    border-radius: var(--radius-lg);
-    background-color: #EFF6FF;
-    border: var(--border-width-thin) solid #BFDBFE;
-    color: #1E40AF;
-    font-size: 13px;
-}
-
 .filterCard {
     background-color: var(--color-surface);
     border: var(--border-width-thin) solid var(--color-border-light);

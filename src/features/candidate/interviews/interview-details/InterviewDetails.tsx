@@ -87,7 +87,7 @@ function InterviewDetails({
                         </a>
                     ) : (
                         <p className={styles.meetingNotice}>
-                            <Info size={17} /> Bản minh họa chưa có liên kết cuộc họp.
+                            <Info size={17} /> Chưa có liên kết cuộc họp.
                         </p>
                     ))}
                 <Link

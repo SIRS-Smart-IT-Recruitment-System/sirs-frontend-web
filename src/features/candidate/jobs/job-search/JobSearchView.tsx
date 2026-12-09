@@ -9,7 +9,6 @@ import {
     Building2,
     CalendarClock,
     DollarSign,
-    Info,
     MapPin,
     RotateCcw,
     Search,
@@ -73,7 +72,6 @@ export interface JobSearchViewProps {
     totalPages: number;
     total: number;
     isLoading: boolean;
-    isMockData: boolean;
     error: string;
     onKeywordChange: (value: string) => void;
     onLocationChange: (value: string) => void;
@@ -96,7 +94,6 @@ export default function JobSearchView({
     totalPages,
     total,
     isLoading,
-    isMockData,
     error,
     onKeywordChange,
     onLocationChange,
@@ -128,16 +125,6 @@ export default function JobSearchView({
                     <span>{total} việc làm đang mở</span>
                 </div>
             </div>
-
-            {isMockData && (
-                <div className={styles.mockNotice} role="status">
-                    <Info size={16} />
-                    <span>
-                        Đang hiển thị dữ liệu mô phỏng (chế độ dev) do API{" "}
-                        <code>GET /api/v1/jobs</code> chưa phản hồi.
-                    </span>
-                </div>
-            )}
 
             {/* Thanh tìm kiếm & bộ lọc */}
             <section className={styles.filterCard} aria-label="Bộ lọc tìm kiếm việc làm">

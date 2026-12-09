@@ -70,7 +70,7 @@ function NextInterview({ interview, onDetails, onDownload }: NextInterviewProps)
                     type="button"
                     onClick={onDownload}
                 >
-                    <CalendarPlus size={17} /> Tải lịch minh họa
+                    <CalendarPlus size={17} /> Tải lịch
                 </button>
             </div>
         </section>

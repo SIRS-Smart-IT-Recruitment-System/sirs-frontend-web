@@ -90,7 +90,7 @@ function CandidateInterviewsPage() {
                     <p>Xem thời gian, hình thức và ghi chú cho từng buổi phỏng vấn.</p>
                 </div>
                 <p className={styles.timezone}>
-                    GMT+07 · Giờ Việt Nam <span>Dữ liệu minh họa</span>
+                    GMT+07 · Giờ Việt Nam
                 </p>
             </header>
 

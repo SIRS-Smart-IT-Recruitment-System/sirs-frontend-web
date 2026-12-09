@@ -34,7 +34,7 @@
 .card {
     border: 1px solid #edeef6;
     border-radius: 16px;
-    background: #fff;
+    background: var(--color-surface);
     box-shadow: 0 1px 2px #22305a07;
 }
 
@@ -45,7 +45,7 @@
     width: 44px;
     height: 44px;
     border-radius: 11px;
-    color: #1554d6;
+    color: var(--public-home-action, #1554d6);
     background: #e8edff;
 }
 
@@ -77,15 +77,15 @@
 .tags span {
     padding: 3px 9px;
     border-radius: 99px;
-    background: #edf0ff;
-    color: #405581;
+    background: var(--public-home-surface-tint, #edf0ff);
+    color: var(--public-home-action, #405581);
     font-size: .75rem;
     font-weight: 700;
 }
 
 .tags span:first-child {
-    background: #dce8ff;
-    color: #174cbd;
+    background: var(--public-home-accent-background, #dce8ff);
+    color: var(--public-home-action, #174cbd);
 }
 
 .salary {
@@ -126,7 +126,7 @@
 .initials {
     width: 52px;
     height: 52px;
-    background: #edf3ff;
+    background: var(--public-home-surface-tint, #edf3ff);
     font-size: 1rem;
     font-weight: var(--font-weight-bold);
 }
@@ -153,7 +153,7 @@
 .stack {
     padding: 11px;
     border-radius: 11px;
-    background: #f0f2fd;
+    background: var(--public-home-surface-tint, #f0f2fd);
 }
 
 .stack ul {
@@ -195,7 +195,7 @@
     width: 42px;
     border: 0;
     border-radius: 9px;
-    background: #eff1fd;
+    background: var(--public-home-surface-tint, #eff1fd);
     color: #445570;
     cursor: pointer;
 }
@@ -205,7 +205,7 @@
 }
 
 .bookmark[aria-pressed="true"] svg {
-    fill: #b9cbff;
+    fill: var(--public-home-chip-hover, #b9cbff);
 }
 
 @media (max-width: 680px) {
@@ -218,5 +218,74 @@
     .initials {
         width: 40px;
         height: 40px;
+    }
+}
+
+:global([data-guest-home]) .card {
+    padding: 20px 23px;
+    border: var(--public-home-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+}
+
+:global([data-guest-home]) .tags span,
+:global([data-guest-home]) .initials,
+:global([data-guest-home]) .stack,
+:global([data-guest-home]) .stack li,
+:global([data-guest-home]) .bookmark {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+}
+
+:global([data-guest-home]) .tags span,
+:global([data-guest-home]) .initials,
+:global([data-guest-home]) .bookmark {
+    color: var(--public-home-accent);
+}
+
+:global([data-guest-home]) .jobIdentity h3 {
+    font-family: var(--public-home-display-font);
+    font-size: clamp(1.16rem, 2.2vw, 1.48rem);
+    overflow-wrap: anywhere;
+}
+
+:global([data-guest-home]) .salary strong {
+    color: var(--public-home-ink);
+}
+
+:global([data-guest-home]) .salary small,
+:global([data-guest-home]) .meta,
+:global([data-guest-home]) .stack small {
+    color: var(--color-text-secondary);
+}
+
+:global([data-guest-home]) .stack li {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+}
+
+:global([data-guest-home]) .cardBottom p {
+    color: var(--color-success);
+}
+
+:global([data-guest-home]) .bookmark:hover {
+    background: var(--public-home-chip-hover);
+}
+
+:global([data-guest-home]) .primary {
+    border: var(--public-home-outline);
+    border-radius: var(--radius-md);
+    background: var(--public-home-accent-background);
+    color: var(--public-home-ink);
+    transition: background-color var(--transition-fast);
+}
+
+:global([data-guest-home]) .primary:hover {
+    background: var(--public-home-chip-hover);
+}
+
+@media (max-width: 680px) {
+    :global([data-guest-home]) .card {
+        padding: 15px;
     }
 }

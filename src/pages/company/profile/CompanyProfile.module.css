@@ -39,14 +39,6 @@
     }
 }
 
-.previewNotice {
-    padding: 10px 14px;
-    border-inline-start: 3px solid #81a9de;
-    background: #edf3fd;
-    color: #385573;
-    font-size: 14px;
-}
-
 .loadError {
     display: flex;
     flex-wrap: wrap;

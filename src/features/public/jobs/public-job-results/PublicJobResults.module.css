@@ -3,7 +3,7 @@
     border-radius: 7px;
     padding: 5px 9px;
     color: #445570;
-    background: #eff1fd;
+    background: var(--public-home-surface-tint, #eff1fd);
     font: inherit;
     cursor: pointer;
 }
@@ -34,7 +34,7 @@
 .empty button {
     border: 0;
     padding: 4px 0;
-    color: #144cc6;
+    color: var(--public-home-action, #144cc6);
     background: transparent;
     font: inherit;
     font-size: .86rem;
@@ -64,7 +64,7 @@
     gap: 3px;
     padding: 4px;
     border-radius: 9px;
-    background: #eff1fd;
+    background: var(--public-home-surface-tint, #eff1fd);
     font-size: .82rem;
 }
 
@@ -94,7 +94,7 @@
 .banner p {
     max-width: 480px;
     margin-top: 9px;
-    color: #e2ebff;
+    color: var(--public-home-heading-accent, #e2ebff);
     font-size: .96rem;
 }
 
@@ -106,7 +106,7 @@
     padding: 9px 13px;
     border-radius: 8px;
     background: #fff;
-    color: #1947a5;
+    color: var(--public-home-action, #1947a5);
     font-size: .87rem;
     font-weight: 700;
 }
@@ -140,4 +140,70 @@
     .results {
         scroll-margin-top: 72px;
     }
+}
+
+:global([data-guest-home]) .resultsHeader,
+:global([data-guest-home]) .empty,
+:global([data-guest-home]) .pagination,
+:global([data-guest-home]) .banner {
+    border: var(--public-home-outline);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+    box-shadow: none;
+    color: var(--color-text-primary);
+}
+
+:global([data-guest-home]) .resultsHeader h2 {
+    font-family: var(--public-home-display-font);
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 400;
+}
+
+:global([data-guest-home]) .resultsHeader h2 strong {
+    color: var(--public-home-ink);
+}
+
+:global([data-guest-home]) .sort {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+:global([data-guest-home]) .sort button {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+}
+
+:global([data-guest-home]) .sort button:hover:not(:disabled) {
+    background: var(--public-home-chip-hover);
+}
+
+:global([data-guest-home]) .sort button[aria-pressed="true"] {
+    background: var(--public-home-accent-background);
+    color: var(--public-home-ink);
+}
+
+:global([data-guest-home]) .sort button:disabled {
+    color: var(--color-disabled);
+    cursor: not-allowed;
+}
+
+:global([data-guest-home]) .empty h3 {
+    color: var(--color-text-primary);
+}
+
+:global([data-guest-home]) .banner {
+    background: var(--public-home-accent-background);
+}
+
+:global([data-guest-home]) .banner h2 {
+    font-family: var(--public-home-display-font);
+    font-weight: 400;
+}
+
+:global([data-guest-home]) .banner a {
+    border-radius: var(--radius-md);
+    background: var(--public-home-action);
+    color: var(--public-home-action-text);
 }

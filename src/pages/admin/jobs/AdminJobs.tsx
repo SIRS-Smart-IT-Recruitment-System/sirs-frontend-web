@@ -66,7 +66,8 @@ export default function AdminJobs() {
             setIsSubmitting(true);
             await adminService.moderateJob(job.jobId, nextStatus, finalReason, isMockData);
             setToast({
-                message: (isMockData ? "Dữ liệu minh họa: " : "") + (nextStatus === "HIDDEN" ? `Đã ẩn tin "${job.title}".` : `Đã gỡ bỏ tin vi phạm "${job.title}".`),
+                message: (nextStatus === "HIDDEN" ? `Đã ẩn tin "${job.title}".` : `Đã gỡ bỏ tin vi phạm "${job.title}".`) +
+                    (isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""),
                 type: "info",
             });
             setModerateTarget(null);
@@ -84,7 +85,7 @@ export default function AdminJobs() {
         try {
             setIsSubmitting(true);
             await adminService.moderateJob(job.jobId, "ACTIVE", undefined, isMockData);
-            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã khôi phục hiển thị tin "${job.title}".`, type: "success" });
+            setToast({ message: `Đã khôi phục hiển thị tin "${job.title}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "success" });
             setDetailJob(null);
             await loadJobs();
         } catch (err) {
@@ -102,7 +103,6 @@ export default function AdminJobs() {
             page={page}
             totalPages={totalPages}
             total={total}
-            isMockData={isMockData}
             isLoading={isLoading}
             isSubmitting={isSubmitting}
             detailJob={detailJob}

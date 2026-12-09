@@ -27,3 +27,29 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+:global([data-guest-home]) .container {
+    width: min(var(--public-width), 100% - 2 * var(--public-home-gutter));
+    margin-top: clamp(24px, 4vw, 42px);
+}
+
+:global([data-guest-home]) .columns {
+    gap: clamp(18px, 2.5vw, 32px);
+    margin-top: clamp(24px, 3vw, 36px);
+}
+
+:global([data-guest-home]) .columns > [role="alert"] {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 20px;
+    border: var(--public-home-outline);
+    background: var(--color-surface);
+    color: var(--color-danger);
+}
+
+@media (min-width: 681px) {
+    :global([data-guest-home]) .columns {
+        grid-template-columns: minmax(200px, 284px) minmax(0, 1fr);
+    }
+}

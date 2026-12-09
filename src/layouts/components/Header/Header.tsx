@@ -99,7 +99,7 @@ function Header({
         } finally {
             setIsLoggingOut(false);
             setShowLogoutModal(false);
-            navigate(ROUTES.LOGIN, {
+            navigate(ROUTES.HOME, {
                 replace: true,
                 state: { toastMessage: "Đăng xuất thành công" },
             });
