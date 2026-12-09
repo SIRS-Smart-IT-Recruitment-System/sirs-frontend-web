@@ -12,7 +12,7 @@ import type { AuthResponse } from "../../../../types/authTypes.ts";
 interface RegisterFormProps {
     onLogin: () => void;
     onContinue: (email: string, password: string) => void;
-    onPhoneVerified?: (account: AuthResponse) => void | Promise<void>;
+    onPhoneVerified?: (account: AuthResponse, password: string) => void | Promise<void>;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -198,8 +198,9 @@ const RegisterForm = ({
 
             {authMethod === "phone" ? (
                 <PhoneAuthForm
-                    mode="register"
-                    onSuccess={(account) => onPhoneVerified?.(account)}
+                    onSuccess={(account, verifiedPassword) =>
+                        onPhoneVerified?.(account, verifiedPassword)
+                    }
                 />
             ) : (
             <form

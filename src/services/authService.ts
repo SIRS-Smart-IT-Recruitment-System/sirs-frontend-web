@@ -87,10 +87,26 @@ export const verifyPhoneOtp = async (payload: {
 export const completePhoneRegistration = async (payload: {
     accessToken: string;
     role: OAuthRole;
+    password: string;
 }): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>(
         "/api/v1/auth/phone/complete-registration",
         payload,
+        { timeout: 25000 }
+    );
+    return response.data;
+};
+
+export const loginWithPhone = async (payload: {
+    phoneNumber: string;
+    password: string;
+}): Promise<AuthResponse> => {
+    const response = await api.post<AuthResponse>(
+        "/api/v1/auth/phone/login",
+        {
+            phoneNumber: payload.phoneNumber.trim(),
+            password: payload.password,
+        },
         { timeout: 25000 }
     );
     return response.data;

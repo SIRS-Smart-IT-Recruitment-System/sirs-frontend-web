@@ -19,6 +19,7 @@ api.interceptors.request.use((config) => {
         "/api/v1/auth/phone/send-otp",
         "/api/v1/auth/phone/verify-otp",
         "/api/v1/auth/phone/complete-registration",
+        "/api/v1/auth/phone/login",
         "/api/v1/auth/oauth/callback",
     ];
 

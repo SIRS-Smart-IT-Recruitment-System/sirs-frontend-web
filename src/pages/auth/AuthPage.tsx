@@ -74,7 +74,10 @@ function AuthPageContent({ mode }: AuthPageProps) {
         password: "",
         role: ROLE.CANDIDATE,
     });
-    const [pendingPhoneAuth, setPendingPhoneAuth] = useState<AuthResponse | null>(null);
+    const [pendingPhoneAuth, setPendingPhoneAuth] = useState<{
+        account: AuthResponse;
+        password: string;
+    } | null>(null);
 
     // Trạng thái xử lý đăng ký
     const [isRegistering, setIsRegistering] = useState(false);
@@ -97,8 +100,8 @@ function AuthPageContent({ mode }: AuthPageProps) {
         navigate(dashboard ?? ROUTES.HOME, { replace: true });
     };
 
-    const handlePhoneVerified = (verifiedAccount: AuthResponse) => {
-        setPendingPhoneAuth(verifiedAccount);
+    const handlePhoneVerified = (verifiedAccount: AuthResponse, password: string) => {
+        setPendingPhoneAuth({ account: verifiedAccount, password });
         setRegisterData({
             email: "",
             password: "",
@@ -120,14 +123,15 @@ function AuthPageContent({ mode }: AuthPageProps) {
             let registerResult: AuthResponse;
             let sessionIdentifier: string;
 
-            if (pendingPhoneAuth?.accessToken) {
+            if (pendingPhoneAuth?.account.accessToken) {
                 registerResult = await completePhoneRegistration({
-                    accessToken: pendingPhoneAuth.accessToken,
+                    accessToken: pendingPhoneAuth.account.accessToken,
                     role: "CANDIDATE",
+                    password: pendingPhoneAuth.password,
                 });
                 sessionIdentifier =
                     registerResult.phoneNumber?.trim() ||
-                    pendingPhoneAuth.phoneNumber?.trim() ||
+                    pendingPhoneAuth.account.phoneNumber?.trim() ||
                     "";
             } else {
                 const accountData: RegisterRequest = {
@@ -217,14 +221,15 @@ function AuthPageContent({ mode }: AuthPageProps) {
             let registerResult: AuthResponse;
             let sessionIdentifier: string;
 
-            if (pendingPhoneAuth?.accessToken) {
+            if (pendingPhoneAuth?.account.accessToken) {
                 registerResult = await completePhoneRegistration({
-                    accessToken: pendingPhoneAuth.accessToken,
+                    accessToken: pendingPhoneAuth.account.accessToken,
                     role: "RECRUITER",
+                    password: pendingPhoneAuth.password,
                 });
                 sessionIdentifier =
                     registerResult.phoneNumber?.trim() ||
-                    pendingPhoneAuth.phoneNumber?.trim() ||
+                    pendingPhoneAuth.account.phoneNumber?.trim() ||
                     "";
             } else {
                 const accountData: RegisterRequest = {
@@ -343,8 +348,8 @@ function AuthPageContent({ mode }: AuthPageProps) {
                 <CandidateForm
                     onBack={() => setCurrentPage("roleSelect")}
                     onSubmit={handleRegisterCandidate}
-                    initialPhone={pendingPhoneAuth?.phoneNumber ?? undefined}
-                    lockPhone={Boolean(pendingPhoneAuth?.phoneNumber)}
+                    initialPhone={pendingPhoneAuth?.account.phoneNumber ?? undefined}
+                    lockPhone={Boolean(pendingPhoneAuth?.account.phoneNumber)}
                 />
             )}
 

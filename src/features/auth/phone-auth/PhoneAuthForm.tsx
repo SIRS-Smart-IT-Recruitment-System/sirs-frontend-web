@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
-import { KeyRound, Phone, ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, Lock, Phone } from "lucide-react";
 
 import { Button, Input } from "../../../components/common";
 import {
-    saveSession,
     sendPhoneOtp,
     verifyPhoneOtp,
 } from "../../../services/authService";
@@ -12,8 +11,7 @@ import type { AuthResponse } from "../../../types/authTypes";
 import styles from "./PhoneAuthForm.module.css";
 
 interface PhoneAuthFormProps {
-    mode: "login" | "register";
-    onSuccess: (account: AuthResponse) => void | Promise<void>;
+    onSuccess: (account: AuthResponse, password: string) => void | Promise<void>;
 }
 
 const PHONE_INPUT_REGEX = /^(0\d{9,10}|\+?84\d{9,10}|\+[1-9]\d{7,14})$/;
@@ -32,16 +30,23 @@ function extractApiError(cause: unknown, fallback: string): string {
     return fallback;
 }
 
-function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
+function PhoneAuthForm({ onSuccess }: PhoneAuthFormProps) {
     const [phone, setPhone] = useState("");
     const [otp, setOtp] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [otpSentTo, setOtpSentTo] = useState("");
     const [cooldown, setCooldown] = useState(0);
     const [sendingOtp, setSendingOtp] = useState(false);
     const [verifyingOtp, setVerifyingOtp] = useState(false);
     const [statusMessage, setStatusMessage] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
-    const [fieldErrors, setFieldErrors] = useState({ phone: "", otp: "" });
+    const [fieldErrors, setFieldErrors] = useState({
+        phone: "",
+        otp: "",
+        password: "",
+        confirmPassword: "",
+    });
 
     useEffect(() => {
         if (cooldown <= 0) return;
@@ -71,10 +76,9 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             setErrorMessage("");
             setStatusMessage("");
             setFieldErrors((prev) => ({ ...prev, phone: "" }));
-            const res = await sendPhoneOtp(
-                normalizedInputPhone,
-                mode === "register" ? { checkNotRegistered: true } : undefined
-            );
+            const res = await sendPhoneOtp(normalizedInputPhone, {
+                checkNotRegistered: true,
+            });
             setOtpSentTo(res.phoneNumber);
             setStatusMessage(
                 res.message || `Đã gửi mã OTP về số điện thoại ${res.phoneNumber}.`
@@ -93,7 +97,13 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
         event.preventDefault();
         if (verifyingOtp) return;
 
-        const nextErrors = { phone: "", otp: "" };
+        const nextErrors = {
+            phone: "",
+            otp: "",
+            password: "",
+            confirmPassword: "",
+        };
+
         if (!normalizedInputPhone) {
             nextErrors.phone = "Vui lòng nhập số điện thoại";
         } else if (!PHONE_INPUT_REGEX.test(normalizedInputPhone)) {
@@ -107,8 +117,27 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             nextErrors.otp = "Mã OTP gồm 4 đến 8 chữ số";
         }
 
+        if (!password.trim()) {
+            nextErrors.password = "Vui lòng nhập mật khẩu";
+        } else if (password.length < 8) {
+            nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự";
+        }
+
+        if (!confirmPassword.trim()) {
+            nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
+        } else if (password !== confirmPassword) {
+            nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
+        }
+
         setFieldErrors(nextErrors);
-        if (nextErrors.phone || nextErrors.otp) return;
+        if (
+            nextErrors.phone ||
+            nextErrors.otp ||
+            nextErrors.password ||
+            nextErrors.confirmPassword
+        ) {
+            return;
+        }
 
         try {
             setVerifyingOtp(true);
@@ -116,17 +145,14 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
             const result = await verifyPhoneOtp({
                 phoneNumber: otpSentTo || normalizedInputPhone,
                 otp: trimmedOtp,
-                createAccount: mode === "login",
+                createAccount: false,
             });
             const resolvedAccount: AuthResponse = {
                 ...result,
                 phoneNumber:
                     result.phoneNumber?.trim() || otpSentTo || normalizedInputPhone,
             };
-            if (mode === "login") {
-                saveSession(resolvedAccount, resolvedAccount.phoneNumber || normalizedInputPhone);
-            }
-            await onSuccess(resolvedAccount);
+            await onSuccess(resolvedAccount, password);
         } catch (cause) {
             setErrorMessage(
                 extractApiError(cause, "Mã OTP không đúng hoặc đã hết hạn!")
@@ -183,7 +209,7 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                label="Mã OTP"
+                label="Mã OTP xác minh"
                 placeholder="Nhập mã OTP 6 chữ số"
                 maxLength={8}
                 leftIcon={<KeyRound size={18} />}
@@ -194,6 +220,36 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                     setErrorMessage("");
                 }}
                 error={fieldErrors.otp}
+            />
+
+            <Input
+                type="password"
+                autoComplete="new-password"
+                label="Mật khẩu"
+                placeholder="Nhập mật khẩu (tối thiểu 8 ký tự)"
+                leftIcon={<Lock size={18} />}
+                value={password}
+                onChange={(e) => {
+                    setPassword(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, password: "" }));
+                    setErrorMessage("");
+                }}
+                error={fieldErrors.password}
+            />
+
+            <Input
+                type="password"
+                autoComplete="new-password"
+                label="Xác nhận mật khẩu"
+                placeholder="Nhập lại mật khẩu"
+                leftIcon={<Lock size={18} />}
+                value={confirmPassword}
+                onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                    setErrorMessage("");
+                }}
+                error={fieldErrors.confirmPassword}
             />
 
             {errorMessage && (
@@ -210,14 +266,10 @@ function PhoneAuthForm({ mode, onSuccess }: PhoneAuthFormProps) {
                 className={styles.submitButton}
             >
                 {verifyingOtp ? (
-                    "Đang xác thực..."
+                    "Đang xác minh..."
                 ) : (
                     <>
-                        <span>
-                            {mode === "register"
-                                ? "Tiếp tục"
-                                : "Xác nhận & Đăng nhập"}
-                        </span>
+                        <span>Tiếp tục</span>
                         <ArrowRight size={17} aria-hidden="true" />
                     </>
                 )}
