@@ -6,15 +6,17 @@ import styles from "./CandidateForm.module.css";
 import Button from "../../../../components/common/button/Button.tsx";
 import Input from "../../../../components/common/input/Input.tsx";
 import { Dropdown } from "../../../../components/common";
+import CandidateProfileAttachments from "../../../candidate/profile/candidate-profile-attachments/CandidateProfileAttachments";
 
 import type {
+    CandidateProfileAttachments as Attachments,
     CandidateProfileRequest,
     CandidateJobStatus,
 } from "../../../../types/authTypes";
 
 interface CandidateFormProps {
     onBack?: () => void;
-    onSubmit: (data: CandidateProfileRequest) => Promise<void>;
+    onSubmit: (data: CandidateProfileRequest, files: Attachments) => Promise<void>;
 }
 
 const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
@@ -23,8 +25,7 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
     const [bio, setBio] = useState("");
-    const [cvUrl, setCvUrl] = useState("");
-    const [avatarUrl, setAvatarUrl] = useState("");
+    const [files, setFiles] = useState<Attachments>({});
 
     const [workStatus, setWorkStatus] =
         useState<CandidateJobStatus>("OPEN_FOR_WORK");
@@ -77,17 +78,10 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
                 name: fullName.trim(),
                 phoneNumber: phone.trim(),
                 bio: bio.trim(),
-                cvUrl: cvUrl.trim(),
-                avatarUrl: avatarUrl.trim(),
                 jobStatus: workStatus,
             };
 
-            await onSubmit(candidateData);
-        } catch (error) {
-            console.error(
-                "Lỗi hoàn tất đăng ký ứng viên:",
-                error
-            );
+            await onSubmit(candidateData, files);
         } finally {
             setIsLoading(false);
         }
@@ -173,25 +167,7 @@ const CandidateForm = ({ onSubmit }: CandidateFormProps) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                    <Input
-                        type="url"
-                        label="Liên kết ảnh đại diện (tùy chọn)"
-                        placeholder="https://..."
-                        pattern="https?://.+"
-                        value={avatarUrl}
-                        onChange={(event) => setAvatarUrl(event.target.value)}
-                    />
-                </div>
-
-                <div className={styles.formGroup}>
-                    <Input
-                        type="url"
-                        label="Liên kết CV (tùy chọn)"
-                        placeholder="https://..."
-                        pattern="https?://.+"
-                        value={cvUrl}
-                        onChange={(event) => setCvUrl(event.target.value)}
-                    />
+                    <CandidateProfileAttachments files={files} onChange={setFiles} disabled={isLoading} />
                 </div>
 
                 <Button

@@ -16,6 +16,7 @@ import styles from "./CandidateProfileSummary.module.css";
 
 interface CandidateProfileSummaryProps {
     profile: CandidateProfileResponse | null;
+    avatarUrl?: string;
     email?: string;
     loading: boolean;
     canEdit: boolean;
@@ -26,6 +27,7 @@ interface CandidateProfileSummaryProps {
 
 function CandidateProfileSummary({
     profile,
+    avatarUrl,
     email,
     loading,
     canEdit,
@@ -34,7 +36,7 @@ function CandidateProfileSummary({
     onShare,
 }: CandidateProfileSummaryProps) {
     const name = profile?.name?.trim() || getSessionAccountName() || email || "Chưa cập nhật tên";
-    const avatarSrc = profile?.avatarUrl?.trim() || getSessionAvatarUrl();
+    const avatarSrc = avatarUrl || getSessionAvatarUrl();
     const status = JOB_STATUS_OPTIONS.find((option) => option.value === profile?.jobStatus);
     const updatedAt = profile?.updatedAt ? new Date(profile.updatedAt) : null;
 

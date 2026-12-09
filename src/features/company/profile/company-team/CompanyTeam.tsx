@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { isAxiosError } from "axios";
 import { Building2, ContactRound, Users } from "lucide-react";
 
 import Button from "../../../../components/common/button/Button";
 import Spinner from "../../../../components/common/spinner/Spinner";
+import { apiErrorMessage } from "../../../../services/api";
 import {
-    createRecruiterProfile,
     getCompanyRecruiters,
     getRecruiterProfile,
-    updateRecruiterProfile,
+    linkRecruiterToCompany,
 } from "../../../../services/recruiterProfileService";
 import type {
     CompanyProfileResponse,
@@ -28,65 +27,54 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [identityUnavailable, setIdentityUnavailable] = useState(false);
-    const [missingSelf, setMissingSelf] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveMessage, setSaveMessage] = useState("");
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        let active = true;
+        const controller = new AbortController();
+        const { signal } = controller;
 
         async function loadTeam() {
             setLoading(true);
             setError("");
             try {
                 let recruiter: RecruiterProfileResponse | null = null;
-                let missing = false;
+                let unavailable = false;
                 try {
-                    recruiter = await getRecruiterProfile();
+                    recruiter = await getRecruiterProfile(signal);
                 } catch (err) {
-                    missing = isAxiosError(err) && err.response?.status === 404;
-                    if (!missing && !companyId) throw err;
-                    if (active) {
-                        setIdentityUnavailable(!missing);
-                    }
+                    if (signal.aborted || !companyId) throw err;
+                    unavailable = true;
                 }
-                if (!active) return;
+                if (signal.aborted) return;
+                setSelf(recruiter);
+                setIdentityUnavailable(unavailable);
                 const teamId = companyId || recruiter?.companyId;
-                const roster = teamId ? await getCompanyRecruiters(teamId) : [];
-                if (active) {
-                    setSelf(recruiter);
-                    setMissingSelf(missing);
-                    setMembers(roster);
-                    if (recruiter) setIdentityUnavailable(false);
-                }
-            } catch {
-                if (active) setError("Không thể tải đội ngũ tuyển dụng.");
+                const roster = teamId ? await getCompanyRecruiters(teamId, signal) : [];
+                if (!signal.aborted) setMembers(roster);
+            } catch (error) {
+                if (!signal.aborted) setError(apiErrorMessage(error, "Không thể tải đội ngũ tuyển dụng."));
             } finally {
-                if (active) setLoading(false);
+                if (!signal.aborted) setLoading(false);
             }
         }
 
         void loadTeam();
-        return () => {
-            active = false;
-        };
+        return () => controller.abort();
     }, [companyId, attempt]);
 
     async function linkRecruiter() {
-        if (!companyId || saving || (!missingSelf && !self)) return;
+        if (!companyId || saving || identityUnavailable) return;
         setSaving(true);
         setSaveMessage("");
         try {
-            const profile = await (missingSelf
-                ? createRecruiterProfile(companyId)
-                : updateRecruiterProfile(companyId));
+            const profile = await linkRecruiterToCompany(companyId, self);
             setSelf(profile);
-            setMissingSelf(false);
             setSaveMessage("Đã liên kết hồ sơ nhà tuyển dụng với doanh nghiệp.");
             setAttempt((current) => current + 1);
-        } catch {
-            setSaveMessage("Không lưu được liên kết doanh nghiệp. Vui lòng thử lại.");
+        } catch (error) {
+            setSaveMessage(apiErrorMessage(error, "Không lưu được liên kết doanh nghiệp. Vui lòng thử lại."));
         } finally {
             setSaving(false);
         }
@@ -169,7 +157,7 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
             ) : (
                 <p>Chưa có thành viên trong đội ngũ.</p>
             )}
-            {!loading && !error && identityUnavailable && (
+            {!loading && identityUnavailable && !error && (
                 <p>
                     Chưa xác định được tài khoản của bạn trong danh sách.{" "}
                     <button
@@ -180,9 +168,9 @@ function CompanyTeam({ company, email }: CompanyTeamProps) {
                     </button>
                 </p>
             )}
-            {!loading && !error && companyId && (missingSelf || (self && self.companyId !== companyId)) && (
+            {!loading && !identityUnavailable && companyId && self?.companyId !== companyId && (
                 <Button type="button" variant="outline" loading={saving} onClick={linkRecruiter}>
-                    {missingSelf ? "Tạo hồ sơ nhà tuyển dụng" : "Cập nhật liên kết doanh nghiệp"}
+                    {self ? "Cập nhật liên kết doanh nghiệp" : "Liên kết tài khoản với doanh nghiệp"}
                 </Button>
             )}
             {saveMessage && <p role="status">{saveMessage}</p>}

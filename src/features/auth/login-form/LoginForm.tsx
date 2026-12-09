@@ -83,8 +83,6 @@ const LoginForm = ({
 
             onLoginSuccess(result);
         } catch (error) {
-            console.error("Login failed:", error);
-
             if (axios.isAxiosError(error)) {
                 const status = error.response?.status;
                 const backendMessage =

@@ -13,12 +13,15 @@ import { hasOAuthCallbackParams } from "../../features/auth/social-login/socialO
 import Toast from "../../components/common/toast/Toast";
 import SocialLoginCallback from "./SocialLoginCallback";
 import { register, saveSession } from "../../services/authService";
-import { createCandidateProfile } from "../../services/candidateProfileService";
+import { saveCandidateProfileWithFiles } from "../../services/candidateProfileService";
 import { createCompanyProfile } from "../../services/companyProfileService";
+import { ensureRecruiterProfileForPosting } from "../../services/recruiterProfileService";
+import { apiErrorMessage } from "../../services/api";
 
 import type {
     AuthResponse,
     RegisterRequest,
+    CandidateProfileAttachments,
     CandidateProfileRequest,
     CompanyProfileRequest,
 } from "../../types/authTypes";
@@ -44,6 +47,18 @@ const backMap: Partial<Record<Page, Page>> = {
 
 interface AuthPageProps {
     mode: "login" | "register";
+}
+
+function registrationErrorMessage(error: unknown, conflictMessage: string) {
+    if (!axios.isAxiosError(error)) return apiErrorMessage(error, "Đăng ký thất bại. Vui lòng thử lại.");
+    if (!error.response) return "Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng.";
+
+    const status = error.response.status;
+    if (status === 400) return apiErrorMessage(error, "Thông tin đăng ký không hợp lệ.");
+    if (status === 403) return apiErrorMessage(error, "Bạn không có quyền thực hiện thao tác này.");
+    if (status === 409) return apiErrorMessage(error, conflictMessage);
+    if (status >= 500) return "Máy chủ đang gặp sự cố. Vui lòng thử lại sau.";
+    return apiErrorMessage(error, "Đăng ký thất bại. Vui lòng thử lại.");
 }
 
 function AuthPage({ mode }: AuthPageProps) {
@@ -89,10 +104,12 @@ function AuthPageContent({ mode }: AuthPageProps) {
 
     // Đăng ký tài khoản và tạo hồ sơ Candidate
     const handleRegisterCandidate = async (
-        candidateData: CandidateProfileRequest
+        candidateData: CandidateProfileRequest,
+        files: CandidateProfileAttachments
     ) => {
         if (isRegistering) return;
 
+        let accountCreated = false;
         try {
             setIsRegistering(true);
 
@@ -106,63 +123,24 @@ function AuthPageContent({ mode }: AuthPageProps) {
             const registerResult = await register(accountData);
 
             saveSession(registerResult, accountData.email);
-            await createCandidateProfile(candidateData);
+            accountCreated = true;
+            const { attachmentWarning } = await saveCandidateProfileWithFiles(candidateData, files);
 
-            // Thông báo đăng ký thành công
-            alert("Đăng ký tài khoản và hồ sơ thành công");
+            alert(attachmentWarning
+                ? `Đã tạo tài khoản và hồ sơ. ${attachmentWarning}`
+                : "Đăng ký tài khoản và hồ sơ thành công");
 
             // Bước 3: Chuyển đến trang Candidate Profile
             navigate(ROUTES.CANDIDATE.PROFILE);
 
         } catch (error) {
-            console.error(
-                "Candidate registration failed:",
-                error
-            );
-
-            if (axios.isAxiosError(error)) {
-                const status = error.response?.status;
-
-                const backendMessage =
-                    error.response?.data?.message;
-
-                if (status === 400) {
-                    alert(
-                        backendMessage ||
-                        "Thông tin đăng ký không hợp lệ"
-                    );
-                } else if (status === 401) {
-                    alert(
-                        backendMessage ||
-                        "Bạn chưa được xác thực. Vui lòng đăng nhập lại"
-                    );
-                } else if (status === 403) {
-                    alert(
-                        backendMessage ||
-                        "Bạn không có quyền thực hiện thao tác này"
-                    );
-                } else if (status === 409) {
-                    alert(
-                        backendMessage ||
-                        "Email hoặc thông tin đã tồn tại"
-                    );
-                } else if (status === 500) {
-                    alert(
-                        "Máy chủ đang gặp sự cố. Vui lòng thử lại sau"
-                    );
-                } else if (error.response) {
-                    alert(
-                        "Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng"
-                    );
-                } else {
-                    alert(
-                        backendMessage ||
-                        "Đăng ký thất bại. Vui lòng thử lại"
-                    );
-                }
-            } else {
-                alert("Đã xảy ra lỗi. Vui lòng thử lại");
+            if (accountCreated) {
+                alert(`Tài khoản đã được tạo. ${apiErrorMessage(error, "Hồ sơ ứng viên chưa được lưu. Bạn có thể hoàn tất trên trang hồ sơ.")}`);
+                navigate(ROUTES.CANDIDATE.PROFILE, { replace: true });
+                return;
             }
+
+            alert(registrationErrorMessage(error, "Email hoặc thông tin đã tồn tại."));
 
         } finally {
             setIsRegistering(false);
@@ -175,6 +153,8 @@ function AuthPageContent({ mode }: AuthPageProps) {
     ) => {
         if (isRegistering) return;
 
+        let accountCreated = false;
+        let companyCreated = false;
         try {
             setIsRegistering(true);
 
@@ -188,7 +168,11 @@ function AuthPageContent({ mode }: AuthPageProps) {
             const registerResult = await register(accountData);
 
             saveSession(registerResult, accountData.email);
-            await createCompanyProfile(companyData);
+            accountCreated = true;
+            const company = await createCompanyProfile(companyData);
+            if (!company?.companyId) throw new Error("API chưa xác nhận mã hồ sơ doanh nghiệp.");
+            companyCreated = true;
+            await ensureRecruiterProfileForPosting(company.companyId);
 
             // Thông báo thành công
             alert("Đăng ký tài khoản và hồ sơ doanh nghiệp thành công");
@@ -197,30 +181,19 @@ function AuthPageContent({ mode }: AuthPageProps) {
             navigate(ROUTES.RECRUITER.PROFILE);
 
         } catch (error) {
-            console.error("Company registration failed:", error);
-
-            if (axios.isAxiosError(error)) {
-                const status = error.response?.status;
-                const backendMessage = error.response?.data?.message;
-
-                if (status === 400) {
-                    alert(backendMessage || "Thông tin đăng ký không hợp lệ");
-                } else if (status === 401) {
-                    alert(backendMessage || "Bạn chưa được xác thực. Vui lòng đăng nhập lại");
-                } else if (status === 403) {
-                    alert(backendMessage || "Bạn không có quyền thực hiện thao tác này");
-                } else if (status === 409) {
-                    alert(backendMessage || "Email hoặc mã số doanh nghiệp đã tồn tại");
-                } else if (status === 500) {
-                    alert("Máy chủ đang gặp sự cố. Vui lòng thử lại sau");
-                } else if (error.response) {
-                    alert("Không thể kết nối đến API Gateway. Vui lòng kiểm tra kết nối mạng");
-                } else {
-                    alert(backendMessage || "Đăng ký thất bại. Vui lòng thử lại");
-                }
-            } else {
-                alert("Đã xảy ra lỗi. Vui lòng thử lại");
+            if (accountCreated) {
+                const fallback = companyCreated ? "Chưa hoàn tất liên kết nhà tuyển dụng." : "Chưa xác nhận được hồ sơ doanh nghiệp.";
+                navigate(ROUTES.RECRUITER.PROFILE, {
+                    replace: true,
+                    state: {
+                        profileSection: companyCreated ? "Đội ngũ" : "Doanh nghiệp",
+                        enrollmentWarning: `Tài khoản đã được tạo. ${apiErrorMessage(error, fallback)}`,
+                    },
+                });
+                return;
             }
+
+            alert(registrationErrorMessage(error, "Email hoặc mã số doanh nghiệp đã tồn tại."));
         } finally {
             setIsRegistering(false);
         }

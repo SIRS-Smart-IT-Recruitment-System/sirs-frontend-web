@@ -3,6 +3,7 @@ import { useState } from "react";
 import Button from "../../../../components/common/button/Button";
 import Input from "../../../../components/common/input/Input";
 import Modal from "../../../../components/common/modal/Modal";
+import { apiErrorMessage } from "../../../../services/api";
 import {
     createCompanyProfile,
     updateCompanyProfile,
@@ -85,12 +86,12 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
                 : await createCompanyProfile(trimmedData);
             if (!updated?.companyId) throw new Error("Thiếu mã hồ sơ doanh nghiệp");
             onSaved(updated);
-        } catch {
-            setError(
+        } catch (error) {
+            setError(apiErrorMessage(error,
                 company
                     ? "Cập nhật hồ sơ thất bại. Vui lòng thử lại."
                     : "Tạo hồ sơ doanh nghiệp thất bại. Vui lòng thử lại."
-            );
+            ));
         } finally {
             setIsSaving(false);
         }

@@ -14,15 +14,17 @@ import styles from "./CandidateProfile.module.css";
 
 function CandidateProfile() {
     const email = localStorage.getItem("accountEmail")?.trim();
-    const { profile, loading, missing, error, retry, updateProfile } =
+    const { profile, avatarUrl, isLocalAvatar, loading, missing, error, retry, updateProfile } =
         useOutletContext<CandidateAccount>();
     const [shareError, setShareError] = useState("");
     const [success, setSuccess] = useState("");
+    const [attachmentWarning, setAttachmentWarning] = useState("");
     const [editing, setEditing] = useState(false);
-    function handleSaved(saved: CandidateProfileResponse) {
+    function handleSaved(saved: CandidateProfileResponse, warning: string) {
         updateProfile(saved);
         setEditing(false);
         setSuccess("Đã lưu hồ sơ cá nhân.");
+        setAttachmentWarning(warning);
     }
 
     async function shareProfile() {
@@ -37,6 +39,7 @@ function CandidateProfile() {
 
     function openEditor() {
         setSuccess("");
+        setAttachmentWarning("");
         setEditing(true);
     }
 
@@ -54,12 +57,12 @@ function CandidateProfile() {
             complete: Boolean(profile?.phoneNumber?.trim()),
         },
         {
-            label: "Liên kết CV",
+            label: "CV",
             complete: Boolean(profile?.cvUrl?.trim()),
         },
         {
             label: "Ảnh đại diện",
-            complete: Boolean(profile?.avatarUrl?.trim()),
+            complete: Boolean(avatarUrl),
         },
         {
             label: "Trạng thái tìm việc",
@@ -74,6 +77,7 @@ function CandidateProfile() {
             <div className={styles.page}>
                 <CandidateProfileSummary
                     profile={profile}
+                    avatarUrl={avatarUrl}
                     email={email}
                     loading={loading}
                     canEdit={Boolean(profile || missing)}
@@ -83,6 +87,8 @@ function CandidateProfile() {
                 />
 
                 {success && <ProfileFeedback variant="success">{success}</ProfileFeedback>}
+                {isLocalAvatar && <p role="status">Ảnh đại diện được lưu trên trình duyệt này.</p>}
+                {attachmentWarning && <ProfileFeedback variant="error">{attachmentWarning}</ProfileFeedback>}
                 {shareError && (
                     <ProfileFeedback
                         variant="error"
@@ -124,6 +130,7 @@ function CandidateProfile() {
             {editing && (
                 <EditCandidateModal
                     profile={profile}
+                    hasAvatar={Boolean(avatarUrl)}
                     onClose={() => setEditing(false)}
                     onSaved={handleSaved}
                 />

@@ -4,6 +4,7 @@ import { ExternalLink, FileText } from "lucide-react";
 
 import { Button, FileUpload, Modal } from "../../../../components/common";
 import { deleteCandidateCv, getCandidateCvPreview, uploadCandidateCv } from "../../../../services/candidateProfileService";
+import { apiErrorMessage } from "../../../../services/api";
 import styles from "./CVStorage.module.css";
 
 interface CVStorageProps {
@@ -30,7 +31,7 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
             if (isAxiosError(cause) && cause.response?.status === 404 && /^https?:\/\//i.test(cvUrl ?? "")) {
                 setPreviewUrl(cvUrl ?? "");
             } else {
-                setError("Không lấy được liên kết xem CV.");
+                setError(apiErrorMessage(cause, "Không lấy được liên kết xem CV."));
             }
         } finally {
             setBusy(false);
@@ -52,8 +53,8 @@ function CVStorage({ cvUrl, className, onChanged }: CVStorageProps) {
             } catch {
                 setError("Hãy tải lại hồ sơ để xem thông tin CV mới.");
             }
-        } catch {
-            setError("Không cập nhật được CV. Vui lòng thử lại.");
+        } catch (cause) {
+            setError(apiErrorMessage(cause, "Không cập nhật được CV. Vui lòng thử lại."));
         } finally {
             setBusy(false);
         }

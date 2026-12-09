@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import AdminDashboardView from "../../../features/admin/dashboard/AdminDashboard";
 import { ROUTES } from "../../../routers/routePaths";
 import { adminService } from "../../../services/adminService";
+import { apiErrorMessage } from "../../../services/api";
 import type { AdminDashboardStats, DashboardGranularity } from "../../../types/adminTypes";
 
 export default function AdminDashboard() {
@@ -23,8 +24,7 @@ export default function AdminDashboard() {
             const data = await adminService.getDashboardStats({ startDate, endDate, granularity });
             setStats(data);
         } catch (err) {
-            console.error("Lỗi tải thống kê Admin Dashboard:", err);
-            setError("Không thể tải dữ liệu thống kê quản trị.");
+            setError(apiErrorMessage(err, "Không thể tải dữ liệu thống kê quản trị."));
         } finally {
             setIsLoading(false);
         }

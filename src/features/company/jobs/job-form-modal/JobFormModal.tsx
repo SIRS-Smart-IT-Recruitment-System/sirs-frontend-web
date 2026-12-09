@@ -14,6 +14,7 @@ import Modal from "../../../../components/common/modal/Modal";
 import Dropdown from "../../../../components/common/dropdown/Dropdown";
 import Textarea from "../../../../components/common/textarea/Textarea";
 import { jobDeadlineISO } from "../../../../constants/jobPreviewData";
+import { apiErrorMessage } from "../../../../services/api";
 import type { JobPreview } from "../../../../types/jobTypes";
 
 import styles from "./JobFormModal.module.css";
@@ -92,15 +93,12 @@ function getJobDraft(job?: JobPreview | null): JobDraft {
 }
 
 function saveErrorMessage(error: unknown) {
-    if (!isAxiosError<{ message?: unknown }>(error)) {
-        return error instanceof Error ? error.message : "Không lưu được tin tuyển dụng.";
-    }
+    if (!isAxiosError(error)) return apiErrorMessage(error, "Không lưu được tin tuyển dụng.");
 
     const status = error.response?.status;
     const isProfileRequest = error.config?.url?.includes("/profile");
     const operation = isProfileRequest ? "Kiểm tra hồ sơ nhà tuyển dụng" : "Lưu tin tuyển dụng";
-    if (status === 401) return "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử lại.";
-    if (status === 403) return `${operation} bị từ chối (403). Hãy kiểm tra quyền nhà tuyển dụng và liên kết doanh nghiệp.`;
+    if (status === 403) return apiErrorMessage(error, `${operation} bị từ chối. Hãy kiểm tra quyền và liên kết doanh nghiệp.`);
     if (!status) {
         return isProfileRequest
             ? "Không nhận được phản hồi khi kiểm tra hồ sơ nhà tuyển dụng. Hãy thử lại."
@@ -111,9 +109,7 @@ function saveErrorMessage(error: unknown) {
             ? `Dịch vụ hồ sơ gặp lỗi (${status}). Tin chưa được gửi.`
             : `API tuyển dụng gặp lỗi (${status}). Hãy kiểm tra danh sách tin trước khi gửi lại.`;
     }
-    const message = error.response?.data?.message;
-    if (typeof message === "string" && message.trim()) return message.trim();
-    return `${operation} không thành công (HTTP ${status}).`;
+    return apiErrorMessage(error, `${operation} không thành công (HTTP ${status}).`);
 }
 
 function JobFormModal({
@@ -160,6 +156,12 @@ function JobFormModal({
             return;
         }
 
+        const requirements = requirementsText.split("\n").map((item) => item.trim()).filter(Boolean);
+        if (!requirements.length && (!job || job.requirements.length)) {
+            setError("Vui lòng nhập ít nhất một yêu cầu cho vị trí.");
+            return;
+        }
+
         if (draft.deadline && draft.deadline !== job?.deadline && !jobDeadlineISO(draft.deadline)) {
             setError("Nhập hạn nộp hợp lệ theo dạng DD/MM/YYYY hoặc YYYY-MM-DD.");
             return;
@@ -170,10 +172,7 @@ function JobFormModal({
         try {
             await onSave({
                 ...draft,
-                requirements: requirementsText
-                    .split("\n")
-                    .map((item) => item.trim())
-                    .filter(Boolean),
+                requirements,
                 benefits: benefitsText
                     .split("\n")
                     .map((item) => item.trim())

@@ -5,54 +5,80 @@ import type { RecruiterProfileResponse } from "../types/authTypes";
 
 const profilePath = "/api/v1/recruiters/profile";
 
-export async function getRecruiterProfile() {
-    const response = await api.get<RecruiterProfileResponse>(profilePath, { timeout: 12000 });
-    return response.data;
+export async function getRecruiterProfile(signal?: AbortSignal): Promise<RecruiterProfileResponse | null> {
+    try {
+        const { data, status } = await api.get<RecruiterProfileResponse | null>(profilePath, { signal, timeout: 12000 });
+        if (status === 204 || data === null) return null;
+        if (typeof data?.recruiterId !== "string" || !data.recruiterId.trim()) {
+            throw new Error("Phản hồi hồ sơ nhà tuyển dụng thiếu mã hồ sơ.");
+        }
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 404) return null;
+        throw error;
+    }
 }
 
-export async function createRecruiterProfile(companyId: string) {
+async function createRecruiterProfile(companyId: string) {
     const response = await api.post<RecruiterProfileResponse>(
         `${profilePath}/create`, { companyId }, { timeout: 12000 }
     );
     return response.data;
 }
 
-export async function ensureRecruiterProfileForPosting() {
-    const recruiter = await getRecruiterProfile().catch(async (error: unknown) => {
-        if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+export async function linkRecruiterToCompany(companyId: string, recruiter: RecruiterProfileResponse | null) {
+    if (recruiter?.companyId === companyId) return recruiter;
 
-        const company = await getCompanyProfile().catch((cause: unknown) => {
-            if (isAxiosError(cause) && cause.response?.status === 404) {
-                throw new Error("Tài khoản chưa có hồ sơ doanh nghiệp. Hãy hoàn tất hồ sơ trước khi đăng tin.");
-            }
-            throw cause;
-        });
-        if (!company?.companyId) {
-            throw new Error("Không xác định được doanh nghiệp của tài khoản. Hãy kiểm tra trang Hồ sơ doanh nghiệp.");
-        }
-
+    let saved: RecruiterProfileResponse | null;
+    if (recruiter) {
+        saved = await updateRecruiterProfile(companyId);
+    } else {
         try {
-            return await createRecruiterProfile(company.companyId);
-        } catch (cause) {
-            // A setup request in another tab may already have created the profile.
-            if (isAxiosError(cause) && cause.response?.status === 409) return getRecruiterProfile();
-            throw cause;
+            saved = await createRecruiterProfile(companyId);
+        } catch (error) {
+            if (!isAxiosError(error) || error.response?.status !== 409) throw error;
+            // Another request may have created the profile since it was read.
+            const current = await getRecruiterProfile();
+            if (!current) throw error;
+            saved = current.companyId ? current : await updateRecruiterProfile(companyId);
         }
-    });
-
-    if (!recruiter?.recruiterId || !recruiter.companyId) {
-        throw new Error("Hồ sơ nhà tuyển dụng chưa liên kết doanh nghiệp. Hãy kiểm tra mục Đội ngũ trong Hồ sơ doanh nghiệp.");
     }
+
+    if (!saved?.recruiterId || saved.companyId !== companyId) saved = await getRecruiterProfile();
+    if (saved?.companyId !== companyId) {
+        throw new Error("API chưa xác nhận liên kết với doanh nghiệp này. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
+    }
+    return saved;
 }
 
-export async function updateRecruiterProfile(companyId: string) {
-    const response = await api.put<RecruiterProfileResponse>(profilePath, { companyId });
+export async function ensureRecruiterProfileForPosting(companyId?: string) {
+    const recruiter = await getRecruiterProfile();
+    if (recruiter?.companyId?.trim()) {
+        if (companyId && recruiter.companyId !== companyId) {
+            throw new Error("Hồ sơ nhà tuyển dụng đang liên kết với doanh nghiệp khác. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
+        }
+        return recruiter;
+    }
+
+    if (!companyId) {
+        companyId = (await getCompanyProfile())?.companyId;
+    }
+    if (!companyId?.trim()) {
+        throw new Error("Tài khoản chưa có hồ sơ doanh nghiệp. Hãy tạo hồ sơ ở mục Doanh nghiệp trước khi đăng tin.");
+    }
+
+    return linkRecruiterToCompany(companyId, recruiter);
+}
+
+async function updateRecruiterProfile(companyId: string) {
+    const response = await api.put<RecruiterProfileResponse>(profilePath, { companyId }, { timeout: 12000 });
     return response.data;
 }
 
-export async function getCompanyRecruiters(companyId: string) {
+export async function getCompanyRecruiters(companyId: string, signal?: AbortSignal) {
     const response = await api.get<RecruiterProfileResponse[]>(
-        `${profilePath}/company/${encodeURIComponent(companyId)}`
+        `${profilePath}/company/${encodeURIComponent(companyId)}`, { signal, timeout: 12000 }
     );
+    if (!Array.isArray(response.data)) throw new Error("Phản hồi danh sách đội ngũ không hợp lệ.");
     return response.data;
 }

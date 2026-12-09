@@ -34,6 +34,11 @@ export interface CandidateProfileRequest {
     jobStatus?: CandidateJobStatus;
 }
 
+export interface CandidateProfileAttachments {
+    avatar?: File;
+    cv?: File;
+}
+
 export interface CandidateProfileResponse {
     candidateId: string;
     userId: string;
@@ -68,7 +73,7 @@ export interface CompanyProfileResponse {
 export interface RecruiterProfileResponse {
     recruiterId: string;
     userId: string;
-    companyId: string;
+    companyId?: string | null;
     createdAt?: string;
     updatedAt?: string;
 }

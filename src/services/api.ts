@@ -1,41 +1,55 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
-    headers: {
-        "Content-Type": "application/json",
-    },
+    baseURL: import.meta.env.VITE_API_BASE_URL?.trim()
+        || (import.meta.env.PROD ? "https://sirs-api-gateway-production.up.railway.app" : undefined),
 });
+
+api.interceptors.response.use((response) => {
+    const contentType = response.headers["content-type"];
+    if (typeof contentType === "string" && /^text\/html\b/i.test(contentType)) {
+        throw new Error("API trả về trang HTML. Hãy kiểm tra địa chỉ API Gateway.");
+    }
+    return response;
+});
+
+const publicAuthPaths = new Set([
+    "/api/v1/auth/login",
+    "/api/v1/auth/register",
+    "/api/v1/auth/check-email",
+    "/api/v1/auth/oauth/callback",
+]);
 
 // Tự động đính kèm Access Token
 api.interceptors.request.use((config) => {
-    const url = config.url || "";
-
-    // Những API không cần Access Token
-    const publicEndpoints = [
-        "/api/v1/auth/login",
-        "/api/v1/auth/register",
-        "/api/v1/auth/check-email",
-        "/api/v1/auth/oauth/callback",
-    ];
-
-    const isPublicEndpoint = publicEndpoints.some(
-        (endpoint) => url.includes(endpoint)
-    );
-
-    // Chỉ gửi token khi API không phải public
-    if (!isPublicEndpoint) {
+    const path = config.url?.split("?", 1)[0] ?? "";
+    const isPublicJobRequest = config.method === "get" && (path === "/api/v1/jobs" || path.startsWith("/api/v1/jobs/"));
+    if (publicAuthPaths.has(path) || isPublicJobRequest) {
+        config.headers.delete("Authorization");
+    } else {
         const token = localStorage.getItem("accessToken");
-
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
-    } else {
-        // Đảm bảo không gửi token cũ vào Login/Register
-        delete config.headers.Authorization;
     }
 
     return config;
 });
+
+export function apiErrorMessage(error: unknown, fallback: string) {
+    if (!isAxiosError<{ message?: unknown; detail?: unknown }>(error)) {
+        return error instanceof Error ? error.message : fallback;
+    }
+    const status = error.response?.status;
+    if (status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+    if (!status || status >= 500) return fallback;
+
+    const { message, detail } = error.response?.data ?? {};
+    const internalDatabaseError = /could not execute statement|\bSQL\s*\[|\bSQLState\b|org\.(?:hibernate|postgresql)\./i;
+    return [message, detail].find((value): value is string =>
+        typeof value === "string" && Boolean(value.trim()) && !internalDatabaseError.test(value)
+    )?.trim()
+        ?? fallback;
+}
 
 export default api;
