@@ -64,14 +64,6 @@
     overflow: hidden;
 }
 
-.card::before {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: #2b64ec;
-    content: "";
-}
-
 .cardTop {
     align-items: flex-start;
 }
