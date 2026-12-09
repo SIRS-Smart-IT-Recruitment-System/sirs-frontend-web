@@ -39,32 +39,22 @@
 .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    line-height: 1.08;
-    white-space: nowrap;
+    height: 52px;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
-.brand b, .browse a {
-    color: var(--color-primary);
-}
-
-.brand small {
+.brandLogoImg {
+    height: 76px;
+    width: auto;
+    object-fit: contain;
     display: block;
-    margin-top: 4px;
-    color: #596c88;
-    font-size: .69rem;
-    letter-spacing: .07em;
-    text-transform: uppercase;
+    transform: translateY(-2px);
+    mix-blend-mode: multiply;
 }
 
-.mark {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--color-primary);
-    color: #fff;
+.browse a {
+    color: var(--color-primary);
 }
 
 .browse {

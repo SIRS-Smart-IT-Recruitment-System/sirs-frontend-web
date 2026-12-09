@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { FormEvent } from "react";
-import { BrainCircuit, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
     Link,
     Outlet,
     useNavigate,
     useSearchParams,
 } from "react-router-dom";
+import logoSrc from "../../../assets/logo.png";
 import { getDashboardPath, ROUTES } from "../../../routers/routePaths";
 import styles from "./PublicLayout.module.css";
 
@@ -47,18 +48,13 @@ function PublicLayout() {
                     <Link
                         to={ROUTES.HOME}
                         className={styles.brand}
-                        aria-label="SIRS AI OS, trang chủ"
+                        aria-label="SIRS, trang chủ"
                     >
-                        <span className={styles.mark}>
-                            <BrainCircuit
-                                size={22}
-                                aria-hidden="true"
-                            />
-                        </span>
-                        <span>
-                            SIRS <b>AI OS</b>
-                            <small>Recruitment Intelligence</small>
-                        </span>
+                        <img
+                            src={logoSrc}
+                            alt="SIRS"
+                            className={styles.brandLogoImg}
+                        />
                     </Link>
                     <nav
                         className={styles.browse}
@@ -114,16 +110,13 @@ function PublicLayout() {
                     <Link
                         to={ROUTES.HOME}
                         className={styles.brand}
+                        aria-label="SIRS, trang chủ"
                     >
-                        <span className={styles.mark}>
-                            <BrainCircuit
-                                size={20}
-                                aria-hidden="true"
-                            />
-                        </span>
-                        <span>
-                            SIRS <b>AI OS</b>
-                        </span>
+                        <img
+                            src={logoSrc}
+                            alt="SIRS"
+                            className={styles.brandLogoImg}
+                        />
                     </Link>
                     <small>Smart IT Recruitment System</small>
                     <Link to={ROUTES.PUBLIC_JOBS}>Việc làm IT</Link>
