@@ -11,7 +11,6 @@ import {
     CalendarClock,
     CheckCircle2,
     DollarSign,
-    Info,
     MapPin,
     Send,
     ShieldAlert,
@@ -34,7 +33,6 @@ function getJobTypeLabel(jobType?: string): string {
 export interface JobDetailViewProps {
     job: JobItem | null;
     isLoading: boolean;
-    isMockData: boolean;
     error: string;
     onBack: () => void;
     onApply?: (job: JobItem) => void;
@@ -43,7 +41,6 @@ export interface JobDetailViewProps {
 export default function JobDetailView({
     job,
     isLoading,
-    isMockData,
     error,
     onBack,
     onApply,
@@ -77,16 +74,6 @@ export default function JobDetailView({
                     Quay lại tìm kiếm việc làm
                 </button>
             </div>
-
-            {isMockData && (
-                <div className={styles.mockNotice} role="status">
-                    <Info size={16} />
-                    <span>
-                        Đang hiển thị dữ liệu mô phỏng (chế độ dev) do API{" "}
-                        <code>GET /api/v1/jobs/{job.jobId}</code> chưa phản hồi.
-                    </span>
-                </div>
-            )}
 
             {/* Header Card */}
             <section className={styles.heroCard}>

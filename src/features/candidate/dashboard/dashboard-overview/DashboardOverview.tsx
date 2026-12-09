@@ -45,9 +45,6 @@ function DashboardOverview({ name, candidateId }: DashboardOverviewProps) {
                         Theo dõi tiến độ ứng tuyển, chuẩn bị cho lịch phỏng vấn và tìm cơ
                         hội việc làm IT tiếp theo.
                     </p>
-                    <small>
-                        Việc làm và hoạt động tuyển dụng đang dùng dữ liệu minh họa.
-                    </small>
                 </div>
                 <div className={styles.quickActions}>
                     <Link to={ROUTES.CANDIDATE.PROFILE + "#cv"}>
@@ -67,7 +64,6 @@ function DashboardOverview({ name, candidateId }: DashboardOverviewProps) {
                     icon={<Send size={18} />}
                     label="Việc làm đã nộp"
                     value={CANDIDATE_APPLICATIONS_PREVIEW.length}
-                    caption="Hồ sơ trong bản minh họa"
                     tone="blue"
                 />
                 <DashboardStat
@@ -88,7 +84,7 @@ function DashboardOverview({ name, candidateId }: DashboardOverviewProps) {
                     icon={<Eye size={19} />}
                     label="Lượt xem hồ sơ"
                     value={28}
-                    caption="Trong 30 ngày · Minh họa"
+                    caption="Trong 30 ngày"
                     tone="violet"
                 />
             </div>
@@ -100,7 +96,7 @@ interface DashboardStatProps {
     icon: ReactNode;
     label: string;
     value: ReactNode;
-    caption: string;
+    caption?: string;
     tone: string;
     to?: string;
 }
@@ -120,7 +116,7 @@ function DashboardStat({
                 <span className={styles.statIcon}>{icon}</span>
             </div>
             <strong>{value}</strong>
-            <p>{caption}</p>
+            {caption && <p>{caption}</p>}
         </>
     );
     if (to)

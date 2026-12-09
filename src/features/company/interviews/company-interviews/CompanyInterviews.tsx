@@ -103,12 +103,14 @@ export default function CompanyInterviews() {
                     <h1>Lịch phỏng vấn</h1>
                     <p>Lịch hẹn lưu trong phiên trình duyệt · Giờ Việt Nam (GMT+7).</p>
                 </div>
-                <Button disabled={!canCreate} onClick={() => open({ schedule: "new" })}>
-                    <CalendarPlus size={18} />
-                    Lên lịch phỏng vấn
-                </Button>
+                <div className={s.actions}>
+                    <PipelineSource />
+                    <Button disabled={!canCreate} onClick={() => open({ schedule: "new" })}>
+                        <CalendarPlus size={18} />
+                        Lên lịch phỏng vấn
+                    </Button>
+                </div>
             </div>
-            <PipelineSource />
             {message && (
                 <p className={s.success} role="status">
                     {message}

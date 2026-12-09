@@ -54,17 +54,6 @@
 .heading p {
     margin-top: 6px;
 }
-.notice {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: #ebf2fc;
-    padding: 8px 13px;
-    color: #385573;
-    border-radius: 5px;
-    font-size: 12px;
-}
-.notice svg,
 .textButton svg,
 .listRow > svg,
 .meetingBody svg {

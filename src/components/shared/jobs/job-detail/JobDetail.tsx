@@ -97,7 +97,6 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
         <>
             <JobsPreviewLayout
                 className={publicView ? styles.publicDetail : undefined}
-                showPreviewNotice={false}
             >
                 <button
                     type="button"
@@ -207,9 +206,6 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                 <h2>
                                     {job.salary}
                                 </h2>
-                                <p className={styles.salaryCaption}>
-                                    mức lương minh họa
-                                </p>
 
                                 <div className={styles.applyFacts}>
                                     <div>
@@ -267,7 +263,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                             {job.company}
                                         </strong>
                                         <span>
-                                            Công ty công nghệ · minh họa
+                                            Công ty công nghệ
                                         </span>
                                     </div>
                                 </div>

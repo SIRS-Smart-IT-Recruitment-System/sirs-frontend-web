@@ -16,6 +16,7 @@ export interface PublicJobSearchValues {
 }
 
 interface PublicJobSearchProps {
+    home: boolean;
     values: PublicJobSearchValues;
     locations: readonly string[];
     levels: readonly string[];
@@ -25,6 +26,7 @@ interface PublicJobSearchProps {
 }
 
 function PublicJobSearch({
+    home,
     values: {
         q: keyword,
         location,
@@ -54,86 +56,87 @@ function PublicJobSearch({
             className={styles.hero}
             aria-labelledby="public-jobs-heading"
         >
-            <span className={styles.preview}>
-                <span /> Khám phá việc làm IT · Dữ liệu minh họa
-            </span>
-            <h1 id="public-jobs-heading">
-                Khám phá <em>việc làm IT</em> phù hợp với năng lực của bạn
-            </h1>
-            <p>
-                Tìm vị trí theo công nghệ, cấp bậc và mức lương. Xem chi tiết công việc
-                ngay cả khi chưa có tài khoản.
-            </p>
-            <form
-                className={styles.searchPanel}
-                role="search"
-                onSubmit={submitSearch}
-                key={JSON.stringify([keyword, location, salary, level])}
-                aria-label="Tìm kiếm và lọc việc làm"
-            >
-                <label className={styles.keyword}>
-                    <Search
-                        size={20}
-                        aria-hidden="true"
-                    />
-                    <input
-                        name="q"
-                        defaultValue={keyword}
-                        placeholder="Ví dụ: AI Engineer, Golang hoặc React"
-                        aria-label="Từ khóa việc làm"
-                    />
-                </label>
-                <div className={styles.searchFields}>
-                    <SearchSelect
-                        name="location"
-                        label="Địa điểm"
-                        icon={<MapPin size={18} />}
-                        current={location}
-                        emptyLabel="Tất cả địa điểm"
-                        options={locations.map((value) => ({ value, label: value }))}
-                    />
-                    <SearchSelect
-                        name="min"
-                        label="Mức lương"
-                        icon={<Wallet size={18} />}
-                        current={salary}
-                        emptyLabel="Tất cả mức lương"
-                        options={salaryOptions.map((value) => ({
-                            value: String(value),
-                            label: "Từ " + value + " triệu",
-                        }))}
-                    />
-                    <SearchSelect
-                        name="level"
-                        label="Cấp bậc"
-                        icon={<BriefcaseBusiness size={18} />}
-                        current={level}
-                        emptyLabel="Tất cả cấp bậc"
-                        options={levels.map((value) => ({ value, label: value }))}
-                    />
-                    <button
-                        className={styles.primary}
-                        type="submit"
-                    >
-                        <Search size={18} /> Tìm kiếm việc làm
-                    </button>
+            <div className={styles.heroInner}>
+                <div className={styles.intro}>
+                    <h1 id="public-jobs-heading">
+                        {home ? <><em>Việc làm IT</em> đúng với bạn.</> : <>Khám phá <em>việc làm IT</em> phù hợp với năng lực của bạn</>}
+                    </h1>
+                    <p>
+                        Tìm vị trí theo công nghệ, cấp bậc và mức lương. Xem chi tiết công việc
+                        ngay cả khi chưa có tài khoản.
+                    </p>
                 </div>
-                <div className={styles.quickSearch}>
-                    <strong>Tìm kiếm nhanh</strong>
-                    {["AI Engineer", "Golang", "DevOps", "React", "Java"].map(
-                        (value) => (
-                            <button
-                                key={value}
-                                type="button"
-                                onClick={() => onQuickSearch(value)}
-                                aria-pressed={keyword === value}
-                            >
-                                {value}
-                            </button>
-                        )
-                    )}
-                </div>
-            </form>
+                <form
+                    className={styles.searchPanel}
+                    role="search"
+                    onSubmit={submitSearch}
+                    key={JSON.stringify([keyword, location, salary, level])}
+                    aria-label="Tìm kiếm và lọc việc làm"
+                >
+                    <label className={styles.keywordField}>
+                        {home && <span className={styles.keywordLabel}>Từ khóa việc làm</span>}
+                        <span className={styles.keyword}>
+                            <Search size={20} aria-hidden="true" />
+                            <input
+                                name="q"
+                                defaultValue={keyword}
+                                placeholder={home ? "Vị trí hoặc kỹ năng" : "Ví dụ: AI Engineer, Golang hoặc React"}
+                                aria-label="Từ khóa việc làm"
+                            />
+                        </span>
+                    </label>
+                    <div className={styles.searchFields}>
+                        <SearchSelect
+                            name="location"
+                            label="Địa điểm"
+                            icon={<MapPin size={18} />}
+                            current={location}
+                            emptyLabel={home ? "Mọi địa điểm" : "Tất cả địa điểm"}
+                            options={locations.map((value) => ({ value, label: value }))}
+                        />
+                        <SearchSelect
+                            name="min"
+                            label="Mức lương"
+                            icon={<Wallet size={18} />}
+                            current={salary}
+                            emptyLabel={home ? "Mọi mức lương" : "Tất cả mức lương"}
+                            options={salaryOptions.map((value) => ({
+                                value: String(value),
+                                label: "Từ " + value + " triệu",
+                            }))}
+                        />
+                        <SearchSelect
+                            name="level"
+                            label="Cấp bậc"
+                            icon={<BriefcaseBusiness size={18} />}
+                            current={level}
+                            emptyLabel={home ? "Mọi cấp bậc" : "Tất cả cấp bậc"}
+                            options={levels.map((value) => ({ value, label: value }))}
+                        />
+                        <button
+                            className={styles.primary}
+                            type="submit"
+                        >
+                            <Search size={18} /> Tìm kiếm việc làm
+                        </button>
+                    </div>
+                    <div className={styles.quickSearch}>
+                        <strong>Tìm kiếm nhanh</strong>
+                        {["AI Engineer", "Golang", "DevOps", "React", "Java"].map(
+                            (value) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() => onQuickSearch(value)}
+                                    aria-pressed={keyword === value}
+                                >
+                                    {value}
+                                </button>
+                            )
+                        )}
+                    </div>
+                </form>
+            </div>
         </section>
     );
 }

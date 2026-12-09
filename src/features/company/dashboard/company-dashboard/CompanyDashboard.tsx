@@ -60,6 +60,7 @@ export default function CompanyDashboard() {
                     <p>Theo dõi hồ sơ cần xem xét và lịch hẹn trong tuần.</p>
                 </div>
                 <div className={s.actions}>
+                    <PipelineSource />
                     <select
                         value={days}
                         aria-label="Kỳ thống kê hồ sơ"
@@ -77,7 +78,6 @@ export default function CompanyDashboard() {
                     </Link>
                 </div>
             </div>
-            <PipelineSource />
             <div className={c.strip}>
                 <Link to={routes.CANDIDATES}>{pipeline.enabled ? cohort.length : "—"} đơn mới trong {days} ngày</Link> ·
                 <Link to={routes.JOBS}>
@@ -108,7 +108,7 @@ export default function CompanyDashboard() {
                             <td><Status value={submissionStage(a, pipeline.interviews)} /></td>
                             <td>{!interviewed.has(a.id) && a.stage !== "Đã từ chối" ? <Link className={s.textButton} to={routes.INTERVIEWS + "?schedule=" + encodeURIComponent(a.id)}>Xếp lịch</Link> : <Link className={s.textButton} to={routes.CANDIDATES + "?submission=" + encodeURIComponent(a.id)}>Xem đơn</Link>}</td>
                         </tr>)}</tbody></table> : <Empty title="Không có hồ sơ trong danh sách này" />}
-                    <footer className={c.foot}><small>{rows.length} đơn minh họa</small><Pagination currentPage={current} totalPages={Math.ceil(rows.length / 10)} onPageChange={setPage} /></footer>
+                    <footer className={c.foot}><small>{rows.length} đơn ứng tuyển</small><Pagination currentPage={current} totalPages={Math.ceil(rows.length / 10)} onPageChange={setPage} /></footer>
                 </section>
             )}
             <section className={s.card}>
@@ -148,7 +148,7 @@ export default function CompanyDashboard() {
             </section>
             {pipeline.enabled && <details className={s.card}>
                 <summary className={s.disclosure}><ChartNoAxesColumn size={18} /> Tiến trình tuyển dụng</summary>
-                <p className={s.periodNote}>Theo các đơn minh họa đã nộp trong {days} ngày qua và lịch trong phiên.</p>
+                <p className={s.periodNote}>Theo các đơn đã nộp trong {days} ngày qua và lịch trong phiên.</p>
                 <div className={s.pipeline}>
                     {stages.map((stage) => (
                         <div key={stage.label}>

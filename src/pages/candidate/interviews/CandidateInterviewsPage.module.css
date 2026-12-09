@@ -51,14 +51,6 @@
     font-size: .8rem;
 }
 
-.timezone span {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: #edf1ff;
-    color: #2253c5;
-    font-weight: 700;
-}
-
 .toolbar, .empty {
     border: 1px solid #eaedf6;
     border-radius: 14px;

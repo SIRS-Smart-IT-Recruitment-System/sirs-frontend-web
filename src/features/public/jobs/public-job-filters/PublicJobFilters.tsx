@@ -1,6 +1,4 @@
-import { SlidersHorizontal, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
-import { ROUTES } from "../../../../routers/routePaths";
+import { SlidersHorizontal } from "lucide-react";
 import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./PublicJobFilters.module.css";
 
@@ -159,13 +157,6 @@ function PublicJobFilters({
                     />
                     Chỉ xem tin đã lưu <small>{savedCount}</small>
                 </label>
-            </section>
-            <section className={styles.cvCallout}>
-                <h2>
-                    <Sparkles size={20} /> Chuẩn bị hồ sơ ứng viên
-                </h2>
-                <p>Tạo tài khoản để cập nhật CV và đánh giá năng lực Git.</p>
-                <Link to={ROUTES.REGISTER}>Tạo hồ sơ ứng viên</Link>
             </section>
         </aside>
     );

@@ -60,7 +60,8 @@ export default function AdminUsers() {
             setIsSubmitting(true);
             await adminService.updateUserLockStatus(user.userId, action, action === "LOCK" ? lockReason.trim() : undefined, isMockData);
             setToast({
-                message: (isMockData ? "Dữ liệu minh họa: " : "") + (action === "LOCK" ? `Đã khóa tài khoản ${user.email}.` : `Đã mở khóa tài khoản ${user.email}.`),
+                message: (action === "LOCK" ? `Đã khóa tài khoản ${user.email}.` : `Đã mở khóa tài khoản ${user.email}.`) +
+                    (isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""),
                 type: action === "LOCK" ? "info" : "success",
             });
             setActionTarget(null);
@@ -82,7 +83,6 @@ export default function AdminUsers() {
             page={page}
             totalPages={totalPages}
             total={total}
-            isMockData={isMockData}
             isLoading={isLoading}
             isSubmitting={isSubmitting}
             detailUser={detailUser}

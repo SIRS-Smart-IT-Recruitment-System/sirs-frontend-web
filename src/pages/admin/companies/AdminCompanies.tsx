@@ -47,7 +47,7 @@ export default function AdminCompanies() {
         try {
             setIsSubmitting(true);
             await adminService.verifyCompany(company.companyId, "VERIFIED", undefined, isMockData);
-            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".`, type: "success" });
+            setToast({ message: `Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "success" });
             setSelectedCompany(null);
             await loadCompanies();
         } catch (err) {
@@ -73,7 +73,7 @@ export default function AdminCompanies() {
         try {
             setIsSubmitting(true);
             await adminService.verifyCompany(rejectTarget.companyId, "REJECTED", trimmed, isMockData);
-            setToast({ message: `${isMockData ? "Dữ liệu minh họa: " : ""}Đã từ chối hồ sơ "${rejectTarget.companyName}".`, type: "info" });
+            setToast({ message: `Đã từ chối hồ sơ "${rejectTarget.companyName}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "info" });
             setRejectTarget(null);
             setSelectedCompany(null);
             await loadCompanies();
@@ -92,7 +92,6 @@ export default function AdminCompanies() {
             page={page}
             totalPages={totalPages}
             total={total}
-            isMockData={isMockData}
             isLoading={isLoading}
             isSubmitting={isSubmitting}
             selectedCompany={selectedCompany}

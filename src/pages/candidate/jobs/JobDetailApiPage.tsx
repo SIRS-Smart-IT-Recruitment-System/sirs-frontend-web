@@ -13,7 +13,6 @@ export default function JobDetailApiPage() {
 
     const [job, setJob] = useState<JobItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [isMockData, setIsMockData] = useState(false);
     const [error, setError] = useState("");
     const [toast, setToast] = useState<{ message: string; type: "success" | "info" } | null>(null);
 
@@ -28,7 +27,6 @@ export default function JobDetailApiPage() {
             setError("");
             const result = await jobService.getJobById(id);
             setJob(result.job);
-            setIsMockData(Boolean(result.isMockData));
         } catch (err) {
             console.error("Lỗi tải chi tiết việc làm:", err);
             setError("Không tìm thấy tin tuyển dụng hoặc dữ liệu chưa sẵn sàng.");
@@ -54,7 +52,6 @@ export default function JobDetailApiPage() {
             <JobDetailView
                 job={job}
                 isLoading={isLoading}
-                isMockData={isMockData}
                 error={error}
                 onBack={() => navigate(ROUTES.CANDIDATE.JOBS)}
                 onApply={(selectedJob) =>

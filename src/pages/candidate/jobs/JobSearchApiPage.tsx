@@ -19,7 +19,6 @@ export default function JobSearchApiPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [total, setTotal] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
-    const [isMockData, setIsMockData] = useState(false);
     const [error, setError] = useState("");
 
     const loadJobs = useCallback(async () => {
@@ -38,7 +37,6 @@ export default function JobSearchApiPage() {
             setJobs(result.items);
             setTotalPages(result.totalPages);
             setTotal(result.total);
-            setIsMockData(Boolean(result.isMockData));
         } catch (err) {
             console.error("Lỗi tải danh sách việc làm:", err);
             setError("Không thể tải danh sách việc làm. Vui lòng thử lại sau.");
@@ -72,7 +70,6 @@ export default function JobSearchApiPage() {
             totalPages={totalPages}
             total={total}
             isLoading={isLoading}
-            isMockData={isMockData}
             error={error}
             onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
             onLocationChange={(value) => { setLocation(value); setPage(1); }}

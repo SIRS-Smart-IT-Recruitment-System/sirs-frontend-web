@@ -35,13 +35,6 @@
     color: #394d69;
 }
 
-.welcome small {
-    display: block;
-    margin-top: 7px;
-    color: var(--dashboard-muted);
-    font-size: .79rem;
-}
-
 .quickActions {
     display: grid;
     gap: 8px;

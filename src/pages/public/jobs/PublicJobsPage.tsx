@@ -54,7 +54,7 @@ function loadSavedJobs() {
     }
 }
 
-function PublicJobsPage() {
+function PublicJobsPage({ home = false }: { home?: boolean }) {
     const [params, setParams] = useSearchParams();
     const [saved, setSaved] = useState(loadSavedJobs);
     const { jobs, loading, error, reload } = useJobListings(jobService.listPublicJobs);
@@ -154,6 +154,7 @@ function PublicJobsPage() {
     return (
         <>
             <PublicJobSearch
+                home={home}
                 values={{
                     q: keyword,
                     location,

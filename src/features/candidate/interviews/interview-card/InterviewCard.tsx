@@ -78,7 +78,7 @@ function InterviewCard({ interview, onSelect, onDownload }: InterviewCardProps) 
                         type="button"
                         onClick={onDownload}
                     >
-                        <CalendarPlus size={16} /> Tải lịch minh họa
+                        <CalendarPlus size={16} /> Tải lịch
                     </button>
                 )}
                 <button

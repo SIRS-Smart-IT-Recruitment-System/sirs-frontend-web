@@ -6,7 +6,7 @@
  *   – AdminModerateJobModal : Modal Ẩn / Gỡ bỏ tin tuyển dụng vi phạm
  *   – AdminJobsView         : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
-import { Eye, EyeOff, Trash2, RotateCcw, BriefcaseBusiness, Info, Search } from "lucide-react";
+import { Eye, EyeOff, Trash2, RotateCcw, BriefcaseBusiness, Search } from "lucide-react";
 import { Badge, Button, Dropdown, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminJobItem, JobModerationStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
@@ -338,7 +338,6 @@ export interface AdminJobsViewProps {
     page: number;
     totalPages: number;
     total: number;
-    isMockData: boolean;
     isLoading: boolean;
     isSubmitting: boolean;
     detailJob: AdminJobItem | null;
@@ -367,7 +366,6 @@ export default function AdminJobsView({
     page,
     totalPages,
     total,
-    isMockData,
     isLoading,
     isSubmitting,
     detailJob,
@@ -399,13 +397,6 @@ export default function AdminJobsView({
                         <p>Giám sát toàn bộ tin tuyển dụng trên sàn; ẩn hoặc gỡ bỏ tin spam, lừa đảo và vi phạm tiêu chuẩn.</p>
                     </div>
                 </div>
-
-                {isMockData && (
-                    <div className={shared.mockNotice} role="status">
-                        <Info size={16} />
-                        <span>Đang dùng dữ liệu mô phỏng (chế độ dev) do API <code>/api/v1/admin/jobs</code> chưa phản hồi.</span>
-                    </div>
-                )}
 
                 <div className={shared.toolbarCard}>
                     <div className={shared.tabsRow}>
