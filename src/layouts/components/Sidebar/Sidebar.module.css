@@ -27,6 +27,7 @@
     max-width: none;
     object-fit: contain;
     display: block;
+    mix-blend-mode: multiply;
     transform: translateY(-6px);
 }
 
@@ -60,7 +61,7 @@
 
 .sidebarLink:hover,
 .sidebarLink.active {
-    background: var(--color-info-bg);
+    background: var(--color-primary-subtle);
     color: var(--color-primary);
 }
 

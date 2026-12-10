@@ -1,62 +1,3 @@
-/* ---- Keyframes ---- */
-@keyframes floatSlow {
-    0%   {
-        transform: translateY(0px) rotate(0deg);
-    }
-    50%  {
-        transform: translateY(-10px) rotate(0.5deg);
-    }
-    100% {
-        transform: translateY(0px) rotate(0deg);
-    }
-}
-
-@keyframes floatDelayed {
-    0%   {
-        transform: translateY(0px) rotate(0deg);
-    }
-    50%  {
-        transform: translateY(12px) rotate(-0.5deg);
-    }
-    100% {
-        transform: translateY(0px) rotate(0deg);
-    }
-}
-
-@keyframes pulseGlow {
-    0%, 100% {
-        opacity: 0.35;
-        transform: scale(1);
-    }
-    50%       {
-        opacity: 0.55;
-        transform: scale(1.08);
-    }
-}
-
-@keyframes ping {
-    75%, 100% {
-        transform: scale(2);
-        opacity: 0;
-    }
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .profileCard,
-    .aiScorePill,
-    .glowOrb,
-    .pingInner,
-    .heroBadgeDot {
-        animation: none !important;
-    }
-}
-
 /* Dot-grid ambient */
 .ambientGrid {
     position: absolute;
@@ -72,7 +13,6 @@
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    animation: pulseGlow 9s ease-in-out infinite;
 }
 
 .glowOrbTop {
@@ -80,7 +20,7 @@
     left: -128px;
     width: 384px;
     height: 384px;
-    background: radial-gradient(circle, rgba(96, 165, 250, 0.25) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 18%, transparent) 0%, transparent 70%);
     filter: blur(64px);
 }
 
@@ -89,9 +29,8 @@
     right: 0;
     width: 500px;
     height: 500px;
-    background: radial-gradient(circle, rgba(34, 211, 238, 0.20) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-primary-soft) 10%, transparent) 0%, transparent 70%);
     filter: blur(64px);
-    animation-delay: -3s;
 }
 
 /* ---- Hero top section ---- */
@@ -113,7 +52,7 @@
     font-size: 12px;
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.025em;
-    color: #bae6fd;
+    color: var(--color-text-on-dark-muted);
     margin-bottom: 24px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
@@ -123,8 +62,7 @@
     width: 8px;
     height: 8px;
     border-radius: 9999px;
-    background-color: #34d399; /* bg-emerald-400 */
-    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    background-color: var(--color-success-border);
     flex-shrink: 0;
 }
 
@@ -132,23 +70,20 @@
     font-size: var(--font-size-display);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-heading);
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     letter-spacing: var(--letter-spacing-heading);
     margin: 0;
 }
 
-.heroTitleGradient {
-    background: linear-gradient(to right, #bae6fd, #dbeafe, #ffffff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+.heroTitleAccent {
+    color: var(--color-primary-soft);
 }
 
 .heroDesc {
     margin-top: 16px;
     font-size: 16px;
     line-height: 1.625;
-    color: rgba(226, 232, 240, 0.9);
+    color: var(--color-text-on-dark-muted);
     max-width: 576px;
     font-weight: 400;
 }
@@ -170,7 +105,7 @@
     width: 288px;
     height: 288px;
     border-radius: 50%;
-    border: 1px solid rgba(125, 211, 252, 0.2);
+    border: 1px solid color-mix(in srgb, var(--color-primary-soft) 20%, transparent);
     transform: scale(1.25);
     pointer-events: none;
 }
@@ -210,11 +145,10 @@
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.25);
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     font-size: 12px;
     font-weight: var(--font-weight-regular);
     white-space: nowrap;
-    animation: floatDelayed 9s ease-in-out infinite;
 }
 
 .pingWrapper {
@@ -225,22 +159,13 @@
     flex-shrink: 0;
 }
 
-.pingInner {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: #38bdf8;
-    opacity: 0.75;
-    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
 .pingDot {
     position: relative;
     display: inline-flex;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #38bdf8;
+    background: var(--color-primary-soft);
 }
 
 /* Main candidate profile card (Hero Main Card) */
@@ -256,7 +181,6 @@
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
     transform: rotate(-1deg);
     transition: transform 0.5s ease;
-    animation: floatSlow 7s ease-in-out infinite;
 }
 
 .profileCard:hover {
@@ -289,11 +213,11 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    background: var(--color-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     font-weight: 700;
     font-size: 18px;
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
@@ -306,11 +230,11 @@
 }
 
 .verifiedBadge {
-    background: #3b82f6;
-    color: #ffffff;
+    background: var(--color-primary);
+    color: var(--color-text-on-dark);
     border-radius: 50%;
     padding: 3px;
-    box-shadow: 0 0 0 2px #0f2757;
+    box-shadow: 0 0 0 2px var(--color-surface-inverse);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -325,7 +249,7 @@
 .candidateName {
     font-size: 16px;
     font-weight: var(--font-weight-bold);
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     letter-spacing: 0.025em;
     display: flex;
     align-items: center;
@@ -336,7 +260,7 @@
     font-size: 12px;
     font-weight: 400;
     background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
+    color: var(--color-success-border);
     border: 1px solid rgba(52, 211, 153, 0.4);
     padding: 2px 8px;
     border-radius: 9999px;
@@ -344,16 +268,16 @@
 
 .candidateRole {
     font-size: 12px;
-    color: #bae6fd;
+    color: var(--color-text-on-dark-muted);
     margin-top: 2px;
 }
 
 .cardHeader .matchScore {
     font-size: 12px;
     font-weight: 700;
-    color: #ffffff;
-    background: rgba(37, 99, 235, 0.8);
-    border: 1px solid rgba(96, 165, 250, 0.5);
+    color: var(--color-text-on-dark);
+    background: var(--color-primary);
+    border: 1px solid color-mix(in srgb, var(--color-primary-soft) 40%, transparent);
     padding: 4px 10px;
     border-radius: 8px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -376,12 +300,12 @@
     font-size: 12px;
     font-weight: var(--font-weight-regular);
     background: rgba(255, 255, 255, 0.10);
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .skillTags .skillTagAccent {
-    color: #bae6fd;
+    color: var(--color-text-on-dark-muted);
 }
 
 .breakLine {
@@ -398,25 +322,25 @@
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
     font-size: 12px;
-    color: #cbd5e1;
+    color: var(--color-text-on-dark-muted);
 }
 
 .readyStatus {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #6ee7b7;
+    color: var(--color-success-border);
 }
 
 .readyDot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #34d399;
+    background: var(--color-success-border);
 }
 
 .atsVerified {
-    color: #bae6fd;
+    color: var(--color-text-on-dark-muted);
     font-weight: var(--font-weight-regular);
 }
 
@@ -436,7 +360,6 @@
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.25);
-    animation: floatDelayed 8.5s ease-in-out infinite;
     white-space: nowrap;
 }
 
@@ -449,7 +372,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #6ee7b7;
+    color: var(--color-success-border);
     flex-shrink: 0;
 }
 
@@ -461,12 +384,12 @@
 .aiScoreTitle {
     font-size: 12px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text-on-dark);
 }
 
 .aiScoreSub {
     font-size: 11px;
-    color: #bae6fd;
+    color: var(--color-text-on-dark-muted);
     margin-top: 2px;
 }
 
@@ -482,7 +405,7 @@
     padding-top: 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.10);
     font-size: 12px;
-    color: rgba(186, 230, 253, 0.8);
+    color: var(--color-text-on-dark-muted);
 }
 
 .heroFooterItem {
@@ -494,7 +417,7 @@
 .shieldIcon {
     width: 16px;
     height: 16px;
-    color: #7dd3fc;
+    color: var(--color-primary-soft);
     flex-shrink: 0;
 }
 
@@ -502,6 +425,57 @@
     display: flex;
     align-items: center;
     gap: 16px;
+}
+
+@keyframes floatSlow {
+    from, to {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(0.5deg);
+    }
+}
+
+@keyframes floatDelayed {
+    from, to {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(12px) rotate(-0.5deg);
+    }
+}
+
+@keyframes ping {
+    75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .profileCard {
+        animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .floatingBadgeTop {
+        animation: floatDelayed 9s ease-in-out infinite;
+    }
+
+    .aiScorePill {
+        animation: floatDelayed 8.5s ease-in-out infinite;
+    }
+
+    .pingWrapper::before {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: var(--color-primary-soft);
+        opacity: 0.75;
+        animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        content: "";
+    }
 }
 
 @media (max-width: 1280px) {

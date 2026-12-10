@@ -12,18 +12,18 @@
     border: 0;
     border-bottom: 3px solid transparent;
     padding: 11px 4px;
-    background: white;
+    background: var(--color-surface);
     font-weight: var(--font-weight-bold);
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .tabs button[aria-pressed="true"] {
-    color: var(--blue);
-    border-bottom-color: var(--blue);
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
 }
 .tabs small {
     padding: 3px 6px;
     border-radius: 6px;
-    background: #f0f4fa;
+    background: var(--color-surface-inset);
     color: inherit;
 }
 .tableScroll {
@@ -37,9 +37,9 @@
 }
 .tableScroll th {
     text-align: left;
-    color: var(--muted);
+    color: var(--color-text-muted);
     font-size: 12px;
-    background: #f7f9fc;
+    background: var(--color-surface-inset);
 }
 .tableScroll td,
 .tableScroll th {
@@ -47,7 +47,7 @@
     vertical-align: middle;
 }
 .tableScroll td {
-    border-top: 1px solid #edf0f5;
+    border-top: 1px solid var(--color-border-light);
 }
 @media (max-width: 1150px) {
     .tableScroll td,

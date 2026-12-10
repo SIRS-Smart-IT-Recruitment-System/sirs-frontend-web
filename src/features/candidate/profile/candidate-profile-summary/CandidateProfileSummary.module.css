@@ -2,9 +2,9 @@
     --inset: clamp(16px, 2.5cqi, 30px);
     min-width: 0;
     overflow: hidden;
-    border: 1px solid #dfe7f3;
+    border: 1px solid var(--color-border-light);
     border-radius: 18px;
-    background: #fff;
+    background: var(--color-surface);
     box-shadow: 0 3px 14px rgb(27 49 84 / 5%);
 }
 
@@ -12,7 +12,7 @@
     min-height: clamp(98px, 12cqi, 140px);
     background:
         repeating-radial-gradient(ellipse at 80% -150%, transparent 0 61px, #ffffff21 62px, transparent 64px 82px),
-        linear-gradient(112deg, #4273ee, #5a59de 49%, #42b8e9);
+        var(--gradient-ink);
 }
 
 .identity {
@@ -33,9 +33,9 @@
     height: auto;
     aspect-ratio: 1;
     margin-top: -48px;
-    border: 5px solid white;
+    border: 5px solid var(--color-surface);
     border-radius: 22px;
-    background: #2458dc;
+    background: var(--color-primary);
     box-shadow: 0 5px 16px rgb(28 50 85 / 15%);
 }
 
@@ -67,18 +67,18 @@
     font-size: var(--font-size-page-title);
     line-height: var(--line-height-heading);
     letter-spacing: var(--letter-spacing-heading);
-    color: #17233d;
+    color: var(--color-text-primary);
 }
 
 .jobStatus {
     display: inline-flex;
     gap: 6px;
     align-items: center;
-    border: 1px solid #bdebd8;
+    border: 1px solid var(--color-success-border);
     padding: 4px 9px;
     border-radius: 999px;
-    color: #086548;
-    background: #effbf5;
+    color: var(--color-success);
+    background: var(--color-surface-inset);
     font-size: 12px;
     font-weight: var(--font-weight-bold);
 }
@@ -94,13 +94,13 @@
 .identityDescription {
     line-height: 1.65;
     white-space: pre-line;
-    color: #40526e;
+    color: var(--color-text-muted);
 }
 
 .detail {
     gap: 6px;
     min-width: 0;
-    color: #526580;
+    color: var(--color-text-muted);
     font-size: 14px;
 }
 
@@ -122,16 +122,16 @@
     justify-content: center;
     gap: 7px;
     padding: 9px 13px;
-    border: 1px solid #d7e2f2;
+    border: 1px solid var(--color-border-light);
     border-radius: 8px;
-    color: #294578;
+    color: var(--color-primary);
     font-size: 14px;
     font-weight: var(--font-weight-bold);
     text-decoration: none;
 }
 
 .secondaryAction:hover {
-    background: #f0f5ff;
+    background: var(--color-surface-inset);
 }
 
 @container (max-width: 900px) {

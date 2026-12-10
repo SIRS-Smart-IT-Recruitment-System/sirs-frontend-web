@@ -82,19 +82,19 @@ function RepositorySelection({
                         flexWrap: "wrap",
                     }}
                 >
-                    <SlidersHorizontal size={15} color="#64748B" />
+                    <SlidersHorizontal size={15} color="var(--color-text-muted)" />
                     <button
                         type="button"
                         style={{
                             background:
                                 selectedLanguageFilter === "ALL"
-                                    ? "#0F172A"
-                                    : "#FFFFFF",
+                                    ? "var(--color-text-primary)"
+                                    : "var(--color-surface)",
                             color:
                                 selectedLanguageFilter === "ALL"
-                                    ? "#FFFFFF"
-                                    : "#64748B",
-                            border: "1px solid #E2E8F0",
+                                    ? "var(--color-surface)"
+                                    : "var(--color-text-muted)",
+                            border: "1px solid var(--color-border-light)",
                             borderRadius: 20,
                             padding: "5px 12px",
                             fontSize: 12.5,
@@ -112,13 +112,13 @@ function RepositorySelection({
                             style={{
                                 background:
                                     selectedLanguageFilter === lang
-                                        ? "#0F172A"
-                                        : "#FFFFFF",
+                                        ? "var(--color-text-primary)"
+                                        : "var(--color-surface)",
                                 color:
                                     selectedLanguageFilter === lang
-                                        ? "#FFFFFF"
-                                        : "#64748B",
-                                border: "1px solid #E2E8F0",
+                                        ? "var(--color-surface)"
+                                        : "var(--color-text-muted)",
+                                border: "1px solid var(--color-border-light)",
                                 borderRadius: 20,
                                 padding: "5px 12px",
                                 fontSize: 12.5,
@@ -136,7 +136,7 @@ function RepositorySelection({
                                     height: 7,
                                     borderRadius: "50%",
                                     backgroundColor:
-                                        GIT_LANGUAGE_COLORS[lang] || "#94A3B8",
+                                        GIT_LANGUAGE_COLORS[lang] || "var(--color-text-muted)",
                                 }}
                             />
                             {lang}
@@ -151,14 +151,14 @@ function RepositorySelection({
                     style={{
                         textAlign: "center",
                         padding: "60px 20px",
-                        background: "#FFFFFF",
+                        background: "var(--color-surface)",
                         borderRadius: 16,
-                        border: "1px solid #E2E8F0",
+                        border: "1px solid var(--color-border-light)",
                     }}
                 >
                     <p
                         style={{
-                            color: "#64748B",
+                            color: "var(--color-text-muted)",
                             margin: 0,
                             fontSize: 14,
                         }}
@@ -172,7 +172,7 @@ function RepositorySelection({
                         const isSel = selectedRepoIds.includes(repo.id);
                         const dotColor =
                             GIT_LANGUAGE_COLORS[repo.primaryLanguage || ""] ||
-                            "#94A3B8";
+                            "var(--color-text-muted)";
 
                         return (
                             <div
@@ -187,8 +187,8 @@ function RepositorySelection({
                                                 size={16}
                                                 color={
                                                     isSel
-                                                        ? "#2563EB"
-                                                        : "#64748B"
+                                                        ? "var(--color-primary)"
+                                                        : "var(--color-text-muted)"
                                                 }
                                             />
                                             {repo.repoName}
@@ -196,10 +196,10 @@ function RepositorySelection({
                                         {isSel ? (
                                             <CheckSquare
                                                 size={20}
-                                                color="#2563EB"
+                                                color="var(--color-primary)"
                                             />
                                         ) : (
-                                            <Square size={20} color="#CBD5E1" />
+                                            <Square size={20} color="var(--color-border)" />
                                         )}
                                     </div>
                                     <p className={styles.repoDescText}>
@@ -266,7 +266,7 @@ function RepositorySelection({
                 >
                     <span
                         style={{
-                            background: "#2563EB",
+                            background: "var(--color-primary)",
                             color: "white",
                             padding: "4px 10px",
                             borderRadius: 8,
@@ -282,7 +282,7 @@ function RepositorySelection({
                                 ? "Hãy chọn từ 1 đến 5 repository tiêu biểu"
                                 : `Đã chọn ${selectedRepoIds.length} repository tiêu biểu`}
                         </div>
-                        <div style={{ fontSize: 12, color: "#94A3B8" }}>
+                        <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
                             Nên chọn dự án có commit cá nhân thực tế và cấu trúc
                             kiểm thử
                         </div>
@@ -293,8 +293,8 @@ function RepositorySelection({
                     type="button"
                     style={{
                         background:
-                            "linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%)",
-                        color: "#FFFFFF",
+                            "linear-gradient(90deg, var(--color-primary) 0%, #1D4ED8 100%)",
+                        color: "var(--color-surface)",
                         border: "none",
                         borderRadius: "999px",
                         padding: "10px 24px",

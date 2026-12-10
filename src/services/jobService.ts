@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import { skillsInText } from "../features/company/jobs/jobSkills";
 import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";
 import { jobDeadlineISO } from "../constants/jobPreviewData";
-import type { JobItem, JobPreview, JobSearchParams, JobSearchResult } from "../types/jobTypes";
+import type { JobPreview } from "../types/jobTypes";
 import api from "./api";
 import { ensureRecruiterProfileForPosting } from "./recruiterProfileService";
 
@@ -35,7 +35,6 @@ interface ApiJob {
     title: string;
     companyId?: string;
     companyName?: string;
-    companyLogoUrl?: string;
     description?: string;
     requirements?: string;
     benefits?: string;
@@ -120,29 +119,6 @@ function toJobPreview(job: ApiJob): JobPreview {
     };
 }
 
-function toJobItem(raw: ApiJob): JobItem {
-    const job = toJobPreview(raw);
-    return {
-        jobId: job.id,
-        title: job.title,
-        companyId: raw.companyId,
-        companyName: job.company,
-        companyLogoUrl: raw.companyLogoUrl,
-        location: job.location,
-        salaryRange: job.salary,
-        jobType: raw.employmentType,
-        experienceLevel: raw.experienceLevel,
-        category: job.category,
-        skills: job.technologies ?? [],
-        description: job.description,
-        requirements: job.requirements,
-        benefits: job.benefits,
-        deadline: job.deadline,
-        createdAt: raw.createdAt ?? "",
-        status: raw.status,
-    };
-}
-
 async function readJobPage(path: string, params: Record<string, string | number | string[] | undefined>, signal?: AbortSignal) {
     const { data } = await api.get<JobPage>(path, { params, signal, timeout: 15000 });
     if (!Array.isArray(data?.content)) throw new Error("Phản hồi danh sách việc làm không hợp lệ.");
@@ -218,29 +194,6 @@ export const jobService = {
 
     async listCompanyJobs(signal?: AbortSignal) {
         return (await listJobs(companyPath, signal)).jobs;
-    },
-
-    async getJobs(params: JobSearchParams = {}): Promise<JobSearchResult> {
-        const pageSize = params.pageSize ?? 6;
-        const result = await readJobPage(publicPath, {
-            page: Math.max(0, (params.page ?? 1) - 1),
-            size: pageSize,
-            keyword: params.keyword?.trim() || undefined,
-            location: params.location && params.location !== "ALL" ? params.location : undefined,
-            level: enumValue(levels, params.experienceLevel),
-            type: enumValue(workTypes, params.jobType),
-        });
-        return {
-            items: result.content.map(toJobItem),
-            total: result.totalElements,
-            page: result.page + 1,
-            pageSize: result.size,
-            totalPages: Math.max(1, result.totalPages),
-        };
-    },
-
-    async getJobById(id: string) {
-        return { job: toJobItem(await getRawJob(publicPath, id)), isMockData: false };
     },
 
     async getJobDetail(id: string, signal?: AbortSignal) {

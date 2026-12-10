@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
+    INTERVIEW_STATUS_LABELS,
     formatInterviewTime,
     vietnamDateKey,
-} from "../../../../constants/candidateActivityPreview";
+} from "../candidateInterviewSchedule";
 import type { CandidateInterview } from "../../../../types/interviewTypes";
+import { INTERVIEW_STATUS_GROUPS, getInterviewStatusGroup } from "../interviewStatusGroups";
 import styles from "./InterviewCalendar.module.css";
 
 const weekdays = [
@@ -88,6 +90,16 @@ function InterviewCalendar({ interviews, onSelect }: InterviewCalendarProps) {
                     </button>
                 </div>
             </header>
+            <div className={styles.legend}>
+                <span id="interview-calendar-legend">Chú giải</span>
+                <ul role="list" aria-labelledby="interview-calendar-legend">
+                    {Object.values(INTERVIEW_STATUS_GROUPS).map(({ id, label, Icon }) => (
+                        <li key={id} data-status={id}>
+                            <Icon size={15} aria-hidden="true" /> {label}
+                        </li>
+                    ))}
+                </ul>
+            </div>
             <div className={styles.grid}>
                 {weekdays.map((day, index) => (
                     <div
@@ -112,22 +124,27 @@ function InterviewCalendar({ interviews, onSelect }: InterviewCalendarProps) {
                             >
                                 {day.getUTCDate()}
                             </time>
-                            {events.get(key)?.map((interview) => (
-                                <button
-                                    key={interview.id}
-                                    type="button"
-                                    data-status={interview.status}
-                                    aria-label={
-                                        interview.company +
-                                        ", " +
-                                        formatInterviewTime(interview)
-                                    }
-                                    onClick={() => onSelect(interview.id)}
-                                >
-                                    <span aria-hidden="true" />
-                                    <strong>{interview.company}</strong>
-                                </button>
-                            ))}
+                            {events.get(key)?.map((interview) => {
+                                const { id, Icon } = getInterviewStatusGroup(interview.status);
+                                const label = [
+                                    interview.company,
+                                    formatInterviewTime(interview),
+                                    INTERVIEW_STATUS_LABELS[interview.status],
+                                ].join(", ");
+                                return (
+                                    <button
+                                        key={interview.id}
+                                        type="button"
+                                        data-status={id}
+                                        aria-label={label}
+                                        title={label}
+                                        onClick={() => onSelect(interview.id)}
+                                    >
+                                        <Icon size={14} aria-hidden="true" />
+                                        <strong>{interview.company}</strong>
+                                    </button>
+                                );
+                            })}
                         </div>
                     );
                 })}

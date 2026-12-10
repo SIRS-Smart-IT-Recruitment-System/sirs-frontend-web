@@ -252,7 +252,7 @@ function CompanyJobsPage() {
                     {statusError && <p className={s.error} role="alert">{statusError}</p>}
                     {notice && (
                         <div className={styles.inlineNotice} role="status" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                            <CheckCircle2 size={16} color="#16a34a" />
+                            <CheckCircle2 size={16} color="var(--color-success)" />
                             <span style={{ flex: 1 }}>{notice}</span>
                             <button
                                 type="button"

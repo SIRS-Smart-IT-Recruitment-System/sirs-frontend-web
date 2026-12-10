@@ -1,10 +1,11 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { matchPath, Outlet, useLocation } from "react-router-dom";
 
 import Sidebar from "../../components/Sidebar/Sidebar.tsx";
 import Header from "../../components/Header/Header.tsx";
 
 import type { SidebarRole } from "../../../constants/navigation.ts";
 import { getSessionAccountName, getSessionAvatarUrl } from "../../../services/authService.ts";
+import { ROUTES } from "../../../routers/routePaths";
 import { useCandidateAccount } from "./useCandidateAccount";
 import styles from "./MainLayout.module.css";
 
@@ -16,6 +17,29 @@ function MainLayout({ role }: MainLayoutProps) {
     const { pathname } = useLocation();
     const isCandidate = role === "candidate";
     const account = useCandidateAccount(isCandidate, pathname);
+    const header = (
+        <Header
+            role={role}
+            accountName={account.profile?.name?.trim() || getSessionAccountName()}
+            avatarUrl={account.avatarUrl || getSessionAvatarUrl()}
+        />
+    );
+
+    if (isCandidate) {
+        const isJobHome = Boolean(matchPath(ROUTES.CANDIDATE.DASHBOARD, pathname));
+        return (
+            <div
+                className={`${styles.layout} ${styles.candidateLayout}`}
+                data-role={role}
+                data-job-home={isJobHome || undefined}
+            >
+                <div className={styles.headerArea}>{header}</div>
+                <main className={styles.candidateContent}>
+                    <Outlet context={account} />
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div
@@ -27,16 +51,10 @@ function MainLayout({ role }: MainLayoutProps) {
             </div>
 
             <div className={styles.mainArea}>
-                <div className={styles.headerArea}>
-                    <Header
-                        role={role}
-                        accountName={account.profile?.name?.trim() || getSessionAccountName()}
-                        avatarUrl={account.avatarUrl || getSessionAvatarUrl()}
-                    />
-                </div>
+                <div className={styles.headerArea}>{header}</div>
 
                 <main className={styles.contentArea}>
-                    <Outlet context={isCandidate ? account : undefined} />
+                    <Outlet />
                 </main>
             </div>
         </div>

@@ -11,8 +11,8 @@ import SocialLoginCallback from "../pages/auth/SocialLoginCallback";
 import CandidateDashboardPage from "../pages/candidate/dashboard/CandidateDashboardPage";
 import GitVerificationPage from "../pages/candidate/git-verification/GitVerificationPage";
 import CandidateInterviewsPage from "../pages/candidate/interviews/CandidateInterviewsPage";
+import CandidateSavedJobsPage from "../pages/candidate/jobs/CandidateSavedJobsPage";
 import JobDetailPage from "../pages/candidate/jobs/JobDetailPage";
-import JobSearchPage from "../pages/candidate/jobs/JobSearchPage";
 import CandidateProfile from "../pages/candidate/profile/CandidateProfile";
 import CandidatesPage from "../pages/company/candidates/CandidatesPage";
 import DashboardPage from "../pages/company/dashboard/DashboardPage";
@@ -78,7 +78,7 @@ function AppRoutes() {
                 />
                 <Route
                     path={ROUTES.CANDIDATE.JOBS}
-                    element={<JobSearchPage />}
+                    element={<CandidateSavedJobsPage />}
                 />
                 <Route
                     path={ROUTES.CANDIDATE.JOB_DETAIL}

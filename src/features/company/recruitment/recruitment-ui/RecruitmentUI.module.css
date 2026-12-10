@@ -1,14 +1,10 @@
 .page {
-    --ink: #11263e;
-    --muted: #5e6f84;
-    --blue: var(--color-primary);
-    --line: #dfe6ef;
     display: grid;
     gap: 18px;
     container-type: inline-size;
     max-width: 1560px;
     margin: 0 auto;
-    color: var(--ink);
+    color: var(--color-text-primary);
 }
 .page > *,
 .columns > *,
@@ -34,10 +30,10 @@
 }
 .page small {
     font-size: 12px;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .page p {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .heading,
 .quick,
@@ -70,8 +66,8 @@
 .quick,
 .meeting,
 .state {
-    background: white;
-    border: 1px solid var(--line);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
     border-radius: 15px;
     box-shadow: 0 3px 12px rgba(33, 55, 87, 0.045);
 }
@@ -87,27 +83,27 @@
     justify-content: space-between;
     gap: 6px;
     font-weight: 600;
-    color: #4e627a;
+    color: var(--color-text-muted);
 }
 .metric i {
     display: inline-grid;
     place-items: center;
-    background: #eaf1ff;
-    color: #235eba;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
     padding: 9px;
     border-radius: 11px;
 }
 .metric:nth-child(2) i {
-    background: #f4efff;
-    color: #7856b4;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
 }
 .metric:nth-child(3) i {
-    background: #e9f6f0;
-    color: #257555;
+    background: var(--color-success-bg);
+    color: var(--color-success);
 }
 .metric:nth-child(4) i {
-    background: #fff4e6;
-    color: #96641b;
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
 }
 .metric > strong {
     font-size: 29px;
@@ -117,7 +113,7 @@
 .metric a,
 .cardHead a,
 .textButton {
-    color: var(--blue);
+    color: var(--color-primary);
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -166,20 +162,20 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-border-light);
     border-radius: 8px;
     padding: 0 11px;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .search:focus-within {
-    outline: 2px solid #5286cb;
+    outline: 2px solid var(--color-border);
 }
 .page input:not([type="checkbox"]),
 .page select,
 .page textarea {
-    background: white;
-    color: var(--ink);
-    border: 1px solid #ccd7e4;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-light);
     border-radius: 8px;
     padding: 9px 11px;
     min-width: 0;
@@ -199,18 +195,18 @@
     border: 0;
     border-bottom: 3px solid transparent;
     padding: 11px 4px;
-    background: white;
+    background: var(--color-surface);
     font-weight: 600;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .tabs button[aria-pressed="true"] {
-    color: var(--blue);
-    border-bottom-color: var(--blue);
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
 }
 .tabs small {
     padding: 3px 6px;
     border-radius: 6px;
-    background: #f0f4fa;
+    background: var(--color-surface-inset);
     color: inherit;
 }
 .cardHead,
@@ -219,10 +215,10 @@
     padding: 18px 20px;
 }
 .cardHead {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border-light);
 }
 .cardFoot {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border-light);
 }
 .card h2,
 .inset h3 {
@@ -248,8 +244,8 @@
     align-self: flex-start;
     min-width: 64px;
     text-align: center;
-    background: #edf3fd;
-    color: #1e508f;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
     font-variant-numeric: tabular-nums;
 }
 .time b {
@@ -266,7 +262,7 @@
     margin-bottom: 4px;
 }
 .agenda > header svg {
-    color: var(--blue);
+    color: var(--color-primary);
 }
 .meeting {
     display: flex;
@@ -275,7 +271,7 @@
 }
 .meetingBody {
     flex: 1;
-    border-left: 2px solid #dce8fa;
+    border-left: 2px solid var(--color-border-light);
     padding-left: 17px;
     display: grid;
     gap: 8px;
@@ -306,14 +302,14 @@
     overflow-wrap: anywhere;
 }
 .listRow + .listRow {
-    border-top: 1px solid #eff2f7;
+    border-top: 1px solid var(--color-border-light);
 }
 .listRow > svg {
     margin-left: auto;
-    color: var(--blue);
+    color: var(--color-primary);
 }
 .listRow:hover {
-    background: #f7faff;
+    background: var(--color-surface-inset);
 }
 .pipeline {
     display: grid;
@@ -324,7 +320,7 @@
 .pipeline > div {
     display: grid;
     gap: 6px;
-    background: #f4f7fd;
+    background: var(--color-surface-inset);
     padding: 15px;
     border-radius: 10px;
 }
@@ -338,13 +334,13 @@
     border: 0;
     border-radius: 5px;
     overflow: hidden;
-    accent-color: #2565c7;
+    accent-color: var(--color-primary);
 }
 .page progress::-webkit-progress-bar {
-    background: #dce5f2;
+    background: var(--color-primary-subtle);
 }
 .page progress::-webkit-progress-value {
-    background: #3674ce;
+    background: var(--color-primary);
 }
 .primaryLink,
 .secondaryLink {
@@ -356,12 +352,12 @@
     font-weight: 600;
 }
 .primaryLink {
-    background: var(--blue);
-    color: white;
+    background: var(--color-primary);
+    color: var(--color-text-on-dark);
 }
 .secondaryLink {
-    background: #edf3fc;
-    color: var(--blue);
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
 }
 .state {
     padding: 42px 20px;
@@ -370,7 +366,7 @@
     align-content: center;
     text-align: center;
     gap: 10px;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .card .state {
     border: 0;
@@ -385,10 +381,10 @@
     border: 0;
     border-radius: 16px;
     margin: auto;
-    color: var(--ink);
+    color: var(--color-text-primary);
     width: min(640px, 95vw);
     max-height: calc(100dvh - 40px);
-    box-shadow: 0 16px 70px #10264140;
+    box-shadow: 0 16px 70px color-mix(in srgb, var(--color-surface-inverse) 25%, transparent);
 }
 .dialog[open],
 .drawer[open] {
@@ -404,18 +400,18 @@
 }
 .drawer::backdrop,
 .dialog::backdrop {
-    background: #0c1b3255;
+    background: color-mix(in srgb, var(--color-surface-inverse) 33%, transparent);
 }
 .surfaceHead,
 .surfaceFoot {
     flex: none;
     padding: 16px 22px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border-light);
 }
 .surfaceHead button {
     border: 0;
-    background: #f0f4f9;
-    color: var(--muted);
+    background: var(--color-surface-inset);
+    color: var(--color-text-muted);
     border-radius: 8px;
     width: 32px;
     height: 32px;
@@ -442,7 +438,7 @@
 .surfaceFoot {
     justify-content: flex-end;
     border-bottom: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border-light);
 }
 .details {
     display: grid;
@@ -450,12 +446,12 @@
     gap: 8px 15px;
 }
 .details dt {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .inset,
 .warning {
     padding: 16px;
-    background: #f4f7fb;
+    background: var(--color-surface-inset);
     border-radius: 11px;
     display: grid;
     gap: 10px;
@@ -465,12 +461,12 @@
 }
 .inset summary {
     cursor: pointer;
-    color: var(--blue);
+    color: var(--color-primary);
     font-weight: 600;
 }
 .score {
     font-size: 30px;
-    color: var(--ink);
+    color: var(--color-text-primary);
 }
 .tags {
     margin-top: 8px;
@@ -499,7 +495,7 @@
 }
 .form fieldset {
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border-light);
     padding: 0 0 16px;
 }
 .form legend {
@@ -530,7 +526,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #f3f6fb;
+    background: var(--color-surface-inset);
     padding: 7px 10px;
     border-radius: 7px;
 }
@@ -561,13 +557,13 @@
 .skeletonCards i,
 .skeletonList {
     border-radius: 12px;
-    border: 1px solid var(--line);
-    background: white;
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
     padding: 20px;
 }
 .skeletonCards i {
     height: 110px;
-    background: linear-gradient(120deg, white, #eff4fa);
+    background: linear-gradient(120deg, var(--color-surface), var(--color-surface-inset));
 }
 .skeletonList {
     display: grid;
@@ -576,7 +572,7 @@
 .skeletonList i {
     width: 75%;
     height: 16px;
-    background: #eef2f7;
+    background: var(--color-surface-inset);
     border-radius: 4px;
 }
 
@@ -587,7 +583,7 @@
 .disclosure {
     cursor: pointer;
     padding: 16px 20px;
-    color: var(--ink);
+    color: var(--color-text-primary);
     font-weight: 650;
 }
 .disclosure svg { vertical-align: middle; margin-inline: 4px; }
@@ -598,7 +594,7 @@
     align-content: center;
     gap: 8px;
     padding: 24px;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .segmented {
     display: flex;
@@ -606,17 +602,17 @@
     gap: 3px;
     width: fit-content;
     padding: 4px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-border-light);
     border-radius: 12px;
-    background: #eef2f7;
+    background: var(--color-surface-inset);
 }
 .segmented button {
     padding: 7px 16px;
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--muted);
+    color: var(--color-text-muted);
     font-size: 14px;
     font-weight: 600;
 }
-.segmented button[aria-pressed="true"] { color: var(--blue); background: white; box-shadow: 0 1px 4px #14284918; }
+.segmented button[aria-pressed="true"] { color: var(--color-primary); background: var(--color-surface); box-shadow: 0 1px 4px color-mix(in srgb, var(--color-surface-inverse) 9%, transparent); }

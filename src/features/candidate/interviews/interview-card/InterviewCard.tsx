@@ -1,94 +1,52 @@
-import {
-    Building2,
-    CalendarPlus,
-    FileText,
-    Lightbulb,
-    Video,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
     INTERVIEW_STATUS_LABELS,
     formatInterviewDate,
     formatInterviewTime,
-} from "../../../../constants/candidateActivityPreview";
+    vietnamDateKey,
+} from "../candidateInterviewSchedule";
 import type { CandidateInterview } from "../../../../types/interviewTypes";
 import styles from "./InterviewCard.module.css";
 
 interface InterviewCardProps {
     interview: CandidateInterview;
     onSelect: () => void;
-    onDownload: () => void;
 }
 
-function InterviewCard({ interview, onSelect, onDownload }: InterviewCardProps) {
-    const upcoming = interview.status === "upcoming";
+function InterviewCard({ interview, onSelect }: InterviewCardProps) {
+    const dateKey = vietnamDateKey(interview.startsAt);
+    const [, month, day] = dateKey.split("-");
+    const rescheduled = interview.status === "rescheduled";
+
     return (
-        <article
-            className={styles.card}
-            data-status={interview.status}
-        >
-            <div className={styles.cardBody}>
-                <div className={styles.cardHeading}>
-                    <span className={styles.companyIcon}>
-                        <Building2 size={24} />
-                    </span>
-                    <div>
-                        <div>
-                            <h2>{interview.company}</h2>
-                            <span className={styles.status}>
-                                {INTERVIEW_STATUS_LABELS[interview.status]}
-                            </span>
-                        </div>
-                        <p>
-                            {interview.round} · {interview.position}
-                        </p>
-                    </div>
-                </div>
-                <div className={styles.cardTime}>
-                    <strong>{formatInterviewTime(interview)}</strong>
-                    <p>
-                        {formatInterviewDate(interview.startsAt)} · {interview.duration}{" "}
-                        phút
-                    </p>
-                </div>
-                {upcoming && (
-                    <p className={styles.format}>
-                        <Video size={16} /> {interview.format}
-                    </p>
-                )}
-                <div className={styles.notes}>
-                    <FileText size={18} />
-                    <div>
-                        <strong>Ghi chú buổi phỏng vấn</strong>
-                        <p>{interview.notes}</p>
-                    </div>
-                </div>
-                {interview.preparation && (
-                    <div className={styles.preparation}>
-                        <Lightbulb size={18} />
-                        <div>
-                            <strong>Gợi ý chuẩn bị</strong>
-                            <p>{interview.preparation}</p>
-                        </div>
-                    </div>
-                )}
+        <article className={styles.row}>
+            <time
+                className={styles.date}
+                dateTime={dateKey}
+                aria-label={formatInterviewDate(interview.startsAt)}
+            >
+                <span>{day}</span>
+                <small>Tháng {Number(month)}</small>
+            </time>
+            <div className={styles.content}>
+                <h3>{interview.position}</h3>
+                <p>
+                    {interview.company}
+                    {interview.status === "offer" && ` · ${INTERVIEW_STATUS_LABELS.offer}`}
+                </p>
+                <p className={styles.when}>
+                    {rescheduled && "Giờ hẹn cũ · "}
+                    <strong>{formatInterviewTime(interview)}</strong> · {interview.format}
+                </p>
             </div>
-            <footer className={styles.cardFooter}>
-                {upcoming && (
-                    <button
-                        type="button"
-                        onClick={onDownload}
-                    >
-                        <CalendarPlus size={16} /> Tải lịch
-                    </button>
-                )}
-                <button
-                    type="button"
-                    className={styles.primary}
-                    onClick={onSelect}
-                >
-                    Chi tiết buổi hẹn
-                </button>
-            </footer>
+            <button
+                type="button"
+                className={styles.action}
+                aria-label={`Xem chi tiết: ${interview.position} tại ${interview.company}`}
+                onClick={onSelect}
+            >
+                Xem chi tiết <ArrowRight size={16} aria-hidden="true" />
+            </button>
         </article>
     );
 }

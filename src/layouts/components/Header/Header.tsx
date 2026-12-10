@@ -6,7 +6,7 @@ import {
     useNavigate,
 } from "react-router-dom";
 
-import { Bell, UserRound, LogOut } from "lucide-react";
+import { Bell, ChevronDown, GitBranch, UserRound, LogOut } from "lucide-react";
 
 import { ROUTES } from "../../../routers/routePaths.ts";
 import { navigation } from "../../../constants/navigation";
@@ -23,6 +23,7 @@ import {
 } from "../../../services/authService";
 
 import styles from "./Header.module.css";
+import CandidateNavigation from "./CandidateNavigation";
 
 interface HeaderProps {
     role: SidebarRole;
@@ -51,7 +52,8 @@ function Header({
     avatarUrl,
 }: HeaderProps) {
     const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const { pathname, key } = useLocation();
+    const isCandidate = role === "candidate";
     const [showNotifications, setShowNotifications] = useState(false);
     const [showAccount, setShowAccount] = useState(false);
     const accountArea = useRef<HTMLDivElement>(null);
@@ -111,8 +113,8 @@ function Header({
     };
 
     return (
-        <header className={styles.header}>
-            <nav
+        <header className={isCandidate ? `${styles.header} ${styles.candidateHeader}` : styles.header}>
+            {isCandidate ? <CandidateNavigation key={key} /> : <nav
                 className={styles.breadcrumb}
                 aria-label="Đường dẫn điều hướng"
             >
@@ -128,9 +130,9 @@ function Header({
                         </strong>
                     </>
                 )}
-            </nav>
+            </nav>}
             <div className={styles.headerRight}>
-                <span className={styles.language} title="Tiếng Việt">VI</span>
+                {!isCandidate && <span className={styles.language} title="Tiếng Việt">VI</span>}
                 <button
                     type="button"
                     className={styles.iconButton}
@@ -178,6 +180,12 @@ function Header({
                             className={styles.avatar}
                             size="sm"
                         />
+                        {isCandidate && (
+                            <>
+                                <span className={styles.candidateName}>{displayName}</span>
+                                <ChevronDown className={styles.accountChevron} size={15} aria-hidden="true" />
+                            </>
+                        )}
                     </button>
 
                     {showAccount && (
@@ -198,6 +206,17 @@ function Header({
                                 <UserRound size={17} />
                                 Hồ sơ cá nhân
                             </NavLink>
+
+                            {isCandidate && (
+                                <NavLink
+                                    to={ROUTES.CANDIDATE.GIT_VERIFICATION}
+                                    className="dropdown-item"
+                                    onClick={() => setShowAccount(false)}
+                                >
+                                    <GitBranch size={17} aria-hidden="true" />
+                                    Đánh giá năng lực Git
+                                </NavLink>
+                            )}
 
                             <button
                                 type="button"

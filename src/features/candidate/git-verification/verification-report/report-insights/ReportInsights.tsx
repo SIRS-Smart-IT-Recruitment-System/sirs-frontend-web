@@ -12,8 +12,8 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
     return (
         <div
             style={{
-                background: "#FFFFFF",
-                border: "1px solid #E2E8F0",
+                background: "var(--color-surface)",
+                border: "1px solid var(--color-border-light)",
                 borderRadius: 16,
                 padding: 24,
             }}
@@ -26,10 +26,10 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                     fontSize: 16,
                     fontWeight: 700,
                     margin: "0 0 16px 0",
-                    color: "#0F172A",
+                    color: "var(--color-text-primary)",
                 }}
             >
-                <Sparkles size={18} color="#2563EB" />
+                <Sparkles size={18} color="var(--color-primary)" />
                 Đánh giá & Gợi ý từ Hệ thống
             </h4>
 
@@ -43,8 +43,8 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
             >
                 <div
                     style={{
-                        background: "#F8FAFC",
-                        border: "1px solid #E2E8F0",
+                        background: "var(--color-surface-inset)",
+                        border: "1px solid var(--color-border-light)",
                         borderRadius: 12,
                         padding: 16,
                     }}
@@ -52,7 +52,7 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                     <strong
                         style={{
                             fontSize: 13,
-                            color: "#10B981",
+                            color: "var(--color-success)",
                             display: "flex",
                             alignItems: "center",
                             gap: 6,
@@ -68,8 +68,8 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                                     key={idx}
                                     style={{
                                         fontSize: 13,
-                                        color: "#065F46",
-                                        background: "#ECFDF5",
+                                        color: "var(--color-success)",
+                                        background: "var(--color-success-bg)",
                                         padding: "6px 10px",
                                         borderRadius: 6,
                                         marginBottom: 6,
@@ -81,7 +81,7 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                         )
                     ) : (
                         <span
-                            style={{ fontSize: 12, color: "#94A3B8" }}
+                            style={{ fontSize: 12, color: "var(--color-text-muted)" }}
                         >
                             Chưa có ghi nhận đặc biệt.
                         </span>
@@ -90,8 +90,8 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
 
                 <div
                     style={{
-                        background: "#F8FAFC",
-                        border: "1px solid #E2E8F0",
+                        background: "var(--color-surface-inset)",
+                        border: "1px solid var(--color-border-light)",
                         borderRadius: 12,
                         padding: 16,
                     }}
@@ -99,7 +99,7 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                     <strong
                         style={{
                             fontSize: 13,
-                            color: "#F59E0B",
+                            color: "var(--color-warning)",
                             display: "flex",
                             alignItems: "center",
                             gap: 6,
@@ -115,8 +115,8 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                                     key={idx}
                                     style={{
                                         fontSize: 13,
-                                        color: "#92400E",
-                                        background: "#FFFBEB",
+                                        color: "var(--color-warning)",
+                                        background: "var(--color-warning-bg)",
                                         padding: "6px 10px",
                                         borderRadius: 6,
                                         marginBottom: 6,
@@ -128,7 +128,7 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
                         )
                     ) : (
                         <span
-                            style={{ fontSize: 12, color: "#10B981" }}
+                            style={{ fontSize: 12, color: "var(--color-success)" }}
                         >
                             Các dự án đều đáp ứng chuẩn rất tốt!
                         </span>
@@ -139,12 +139,12 @@ function ReportInsights({ summary }: { summary: ReportSummary }) {
             {summary.recommendation && (
                 <div
                     style={{
-                        background: "#EFF6FF",
-                        border: "1px solid #BFDBFE",
+                        background: "var(--color-primary-subtle)",
+                        border: "1px solid var(--color-border-light)",
                         borderRadius: 10,
                         padding: "14px 18px",
                         fontSize: 13.5,
-                        color: "#1E40AF",
+                        color: "var(--color-primary-hover)",
                         lineHeight: 1.6,
                     }}
                 >

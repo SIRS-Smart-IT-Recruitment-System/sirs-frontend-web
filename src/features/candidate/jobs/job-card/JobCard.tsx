@@ -3,7 +3,6 @@ import {
     Bookmark,
     BriefcaseBusiness,
     MapPin,
-    Sparkles,
 } from "lucide-react";
 import { generatePath, Link, useLocation } from "react-router-dom";
 import { ROUTES } from "../../../../routers/routePaths";
@@ -12,17 +11,10 @@ import styles from "./JobCard.module.css";
 
 interface JobCardProps {
     job: JobPreview;
-    saved: boolean;
-    suggestion?: string;
-    onToggleSaved: () => void;
+    onRemove: () => void;
 }
 
-function JobCard({
-    job,
-    saved,
-    suggestion,
-    onToggleSaved,
-}: JobCardProps) {
+function JobCard({ job, onRemove }: JobCardProps) {
     const { search } = useLocation();
     const detailPath = generatePath(ROUTES.CANDIDATE.JOB_DETAIL, { id: job.id });
 
@@ -42,9 +34,9 @@ function JobCard({
                 <button
                     type="button"
                     className={styles.bookmark}
-                    aria-label={(saved ? "Bỏ lưu " : "Lưu ") + job.title}
-                    aria-pressed={saved}
-                    onClick={onToggleSaved}
+                    aria-label={"Bỏ lưu " + job.title}
+                    title="Bỏ lưu"
+                    onClick={onRemove}
                 >
                     <Bookmark
                         size={19}
@@ -73,16 +65,6 @@ function JobCard({
                 </span>
             </div>
 
-            {suggestion && (
-                <p className={styles.suggestion}>
-                    <Sparkles
-                        size={16}
-                        aria-hidden="true"
-                    />{" "}
-                    {suggestion}
-                </p>
-            )}
-
             <ul
                 className={styles.tags}
                 aria-label="Công nghệ và lĩnh vực"
@@ -93,7 +75,7 @@ function JobCard({
             </ul>
 
             <footer className={styles.footer}>
-                <span>{job.postedAt}</span>
+                {job.postedAt && job.postedAt !== "—" && <span>{job.postedAt}</span>}
                 <Link
                     className={styles.detailLink}
                     to={detailPath}

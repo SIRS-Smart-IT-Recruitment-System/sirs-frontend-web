@@ -1,16 +1,16 @@
 .report {
     min-width: 0;
     padding: clamp(16px, 2vw, 24px);
-    border: 1px solid #d7e3fc;
+    border: 1px solid var(--color-border-light);
     border-radius: var(--radius-xl);
-    background: linear-gradient(115deg, white, #f2f6ff);
+    background: linear-gradient(115deg, var(--color-surface), var(--color-surface-inset));
 }
 
 .summary,
 .total,
 .breakdown {
     padding: 18px;
-    background: white;
+    background: var(--color-surface);
     border-radius: 12px;
     border: 1px solid var(--color-border-light);
     min-width: 0;
@@ -41,8 +41,8 @@
     box-sizing: content-box;
     padding: 9px;
     border-radius: 12px;
-    background: linear-gradient(140deg, #1853e0, #5349dc);
-    color: white;
+    background: var(--color-primary);
+    color: var(--color-text-on-dark);
 }
 
 .reportBody {
@@ -72,8 +72,8 @@
     width: 112px;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, white 82%, transparent 84%),
-        conic-gradient(#2769e9 var(--score), #e7edfd 0);
+    background: radial-gradient(closest-side, var(--color-surface) 82%, transparent 84%),
+        conic-gradient(var(--color-primary) var(--score), var(--color-surface-inset) 0);
 }
 
 .scoreRing strong {
@@ -116,7 +116,7 @@
     flex-wrap: wrap;
     gap: 10px;
     padding-top: 14px;
-    color: #50617d;
+    color: var(--color-text-muted);
     font-size: 14px;
 }
 
@@ -125,7 +125,7 @@
     align-items: center;
     gap: 6px;
     margin-left: auto;
-    color: #2458cb;
+    color: var(--color-primary);
     font-weight: var(--font-weight-bold);
 }
 

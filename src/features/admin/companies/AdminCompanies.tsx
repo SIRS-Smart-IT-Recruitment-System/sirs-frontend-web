@@ -56,7 +56,7 @@ export function AdminCompanyTable({
     if (companies.length === 0) {
         return (
             <div className={shared.emptyState}>
-                <Building2 size={36} color="#94A3B8" />
+                <Building2 size={36} color="var(--color-text-muted)" />
                 <p>Không có hồ sơ doanh nghiệp nào phù hợp với bộ lọc.</p>
             </div>
         );

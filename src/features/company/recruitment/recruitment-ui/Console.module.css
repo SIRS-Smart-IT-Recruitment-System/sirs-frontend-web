@@ -7,12 +7,12 @@
 .stream { display: grid; gap: 12px; min-width: 0; }
 .record, .inspector, .ledger, .filters {
     min-width: 0;
-    background: #fff;
-    border: 1px solid #e2e5ef;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
     border-radius: 12px;
     overflow-wrap: anywhere;
 }
-.record[data-selected="true"] { border-color: #3967ac; box-shadow: inset 3px 0 #1556ad; }
+.record[data-selected="true"] { border-color: var(--color-border); box-shadow: inset 3px 0 var(--color-primary); }
 .interactiveRecord {
     composes: record;
     position: relative;
@@ -33,10 +33,10 @@
 }
 .interactiveRecord:has(.cardAction:hover),
 .interactiveRecord:has(.cardAction:focus-visible) {
-    background: #f6f8ff;
+    background: var(--color-surface-inset);
 }
 .cardAction:focus-visible::after {
-    outline: 2px solid #1556ad;
+    outline: 2px solid var(--color-border);
     outline-offset: 2px;
 }
 .body, .inspector { padding: 18px; }
@@ -52,25 +52,25 @@
 .row, .foot { justify-content: space-between; }
 .person { flex-wrap: nowrap; min-width: 0; }
 .person > div { min-width: 0; }
-.foot { padding: 10px 16px; border-top: 1px solid #edf0f6; background: #f8f9ff; border-radius: 0 0 12px 12px; }
+.foot { padding: 10px 16px; border-top: 1px solid var(--color-border-light); background: var(--color-surface-inset); border-radius: 0 0 12px 12px; }
 .chips { margin-top: 10px; gap: 5px; }
-.chips span, .pill { padding: 3px 8px; border-radius: 5px; background: #eef0ff; font-size: 12px; color: #243755; }
+.chips span, .pill { padding: 3px 8px; border-radius: 5px; background: var(--color-surface-inset); font-size: 12px; color: var(--color-text-muted); }
 .score { color: #005e42; font-size: 13px; font-weight: 650; }
-.titleButton { background: transparent; color: #153b70; border: 0; padding: 0; font: inherit; font-weight: 700; text-align: left; }
+.titleButton { background: transparent; color: var(--color-primary); border: 0; padding: 0; font: inherit; font-weight: 700; text-align: left; }
 .titleButton:hover { text-decoration: underline; }
-.strip { font-size: 13px; color: #424752; margin-top: 6px; }
-.strip a { color: #003f87; }
+.strip { font-size: 13px; color: var(--color-text-muted); margin-top: 6px; }
+.strip a { color: var(--color-primary); }
 .filters { padding: 12px 16px; }
 .filters .tools { margin-top: 10px; }
 .info { margin: 0; display: grid; gap: 6px; }
-.info div { display: flex; justify-content: space-between; gap: 12px; padding: 8px; background: #f2f3ff; border-radius: 6px; font-size: 13px; }
+.info div { display: flex; justify-content: space-between; gap: 12px; padding: 8px; background: var(--color-surface-inset); border-radius: 6px; font-size: 13px; }
 .info dd { font-weight: 600; margin: 0; text-align: right; }
 .ledger table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
-.ledger th, .ledger td { padding: 12px; text-align: left; border-bottom: 1px solid #e9ecf4; overflow-wrap: anywhere; }
-.ledger th { background: #f5f6fc; font-size: 12px; color: #50596a; }
+.ledger th, .ledger td { padding: 12px; text-align: left; border-bottom: 1px solid var(--color-border-light); overflow-wrap: anywhere; }
+.ledger th { background: var(--color-surface-inset); font-size: 12px; color: var(--color-text-muted); }
 .ledger th:first-child { width: 32%; }
 .ledger td small { display: block; }
-.ledger tbody tr:hover { background: #f6f8ff; }
+.ledger tbody tr:hover { background: var(--color-surface-inset); }
 @container (max-width: 850px) {
     .split { grid-template-columns: minmax(0, 1fr); }
     .inspector { position: static; }
@@ -80,9 +80,9 @@
 .inspector h2 svg, .foot svg { vertical-align: middle; }
 .tools > :global(.input-group) { flex: 1 1 210px; min-width: 0; }
 
-.calendarDay { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 16px; padding: 12px 16px; border-top: 1px solid #e8eaf4; font-size: 13px; }
+.calendarDay { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 16px; padding: 12px 16px; border-top: 1px solid var(--color-border-light); font-size: 13px; }
 .calendarDay > div { display: grid; gap: 6px; }
-.slot { background: #eef0ff; color: #003f87; border: 0; border-radius: 6px; padding: 7px 10px; text-align: left; overflow-wrap: anywhere; }
+.slot { background: var(--color-surface-inset); color: var(--color-primary); border: 0; border-radius: 6px; padding: 7px 10px; text-align: left; overflow-wrap: anywhere; }
 
 .stage { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px; font-size: 13px; padding-top: 8px; }
-.stage progress { width: 100%; height: 5px; grid-column: 1 / -1; accent-color: #1556ad; }
+.stage progress { width: 100%; height: 5px; grid-column: 1 / -1; accent-color: var(--color-primary); }

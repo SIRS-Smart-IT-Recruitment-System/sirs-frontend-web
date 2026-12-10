@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { CalendarPlus, ExternalLink, Info } from "lucide-react";
 import { generatePath, Link } from "react-router-dom";
 import Button from "../../../../components/common/button/Button";
 import Modal from "../../../../components/common/modal/Modal";
@@ -6,7 +6,7 @@ import {
     INTERVIEW_STATUS_LABELS,
     formatInterviewDate,
     formatInterviewTime,
-} from "../../../../constants/candidateActivityPreview";
+} from "../candidateInterviewSchedule";
 import { ROUTES } from "../../../../routers/routePaths";
 import type { CandidateInterview } from "../../../../types/interviewTypes";
 import styles from "./InterviewDetails.module.css";
@@ -14,16 +14,24 @@ import styles from "./InterviewDetails.module.css";
 function InterviewDetails({
     interview,
     onClose,
+    onDownload,
 }: {
     interview: CandidateInterview;
     onClose: () => void;
+    onDownload: () => void;
 }) {
+    const upcoming = interview.status === "upcoming";
+
     return (
         <Modal
             isOpen
             onClose={onClose}
             title="Chi tiết buổi phỏng vấn"
-            footer={
+            footer={upcoming ? (
+                <Button type="button" onClick={onDownload}>
+                    <CalendarPlus size={17} aria-hidden="true" /> Tải lịch (.ics)
+                </Button>
+            ) : (
                 <Button
                     type="button"
                     variant="outline"
@@ -31,27 +39,28 @@ function InterviewDetails({
                 >
                     Đóng
                 </Button>
-            }
+            )}
         >
             <div className={styles.details}>
-                <h3>
-                    {interview.company} · {interview.position}
-                </h3>
+                <div>
+                    <h3>{interview.position}</h3>
+                    <p className={styles.company}>{interview.company}</p>
+                </div>
                 <dl>
                     <div>
-                        <dt>Vòng phỏng vấn</dt>
-                        <dd>{interview.round}</dd>
+                        <dt>{interview.status === "rescheduled" ? "Lịch cũ (GMT+7)" : "Thời gian (GMT+7)"}</dt>
+                        <dd>
+                            {formatInterviewTime(interview)} ·{" "}
+                            {formatInterviewDate(interview.startsAt)}
+                        </dd>
                     </div>
                     <div>
                         <dt>Trạng thái</dt>
                         <dd>{INTERVIEW_STATUS_LABELS[interview.status]}</dd>
                     </div>
                     <div>
-                        <dt>Thời gian (GMT+07)</dt>
-                        <dd>
-                            {formatInterviewTime(interview)} ·{" "}
-                            {formatInterviewDate(interview.startsAt)}
-                        </dd>
+                        <dt>Vòng phỏng vấn</dt>
+                        <dd>{interview.round}</dd>
                     </div>
                     <div>
                         <dt>Hình thức</dt>
@@ -64,34 +73,36 @@ function InterviewDetails({
                         </div>
                     )}
                 </dl>
-                <p>
-                    <strong>Ghi chú</strong>
-                    <br />
-                    {interview.notes}
-                </p>
-                {interview.preparation && (
-                    <p>
-                        <strong>Chuẩn bị</strong>
-                        <br />
-                        {interview.preparation}
-                    </p>
-                )}
-                {interview.status === "upcoming" &&
+                {upcoming &&
                     (interview.meetingUrl ? (
                         <a
                             href={interview.meetingUrl}
                             target="_blank"
                             rel="noreferrer"
+                            className={styles.meetingLink}
                         >
-                            Mở liên kết Google Meet
+                            Mở liên kết Google Meet <ExternalLink size={16} aria-hidden="true" />
                         </a>
                     ) : (
                         <p className={styles.meetingNotice}>
-                            <Info size={17} /> Chưa có liên kết cuộc họp.
+                            <Info size={17} aria-hidden="true" /> Chưa có liên kết cuộc họp.
                         </p>
                     ))}
+                <div className={styles.notes}>
+                    <p>
+                        <strong>Ghi chú</strong><br />
+                        {interview.notes}
+                    </p>
+                    {interview.preparation && (
+                        <p>
+                            <strong>Chuẩn bị</strong><br />
+                            {interview.preparation}
+                        </p>
+                    )}
+                </div>
                 <Link
                     to={generatePath(ROUTES.CANDIDATE.JOB_DETAIL, { id: interview.jobId })}
+                    className={styles.jobLink}
                 >
                     Xem mô tả công việc
                 </Link>

@@ -1,0 +1,23 @@
+.columns {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(18px, 2.5vw, 32px);
+    min-width: 0;
+}
+
+.columns > [role="alert"] {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 20px;
+    border: var(--border-subtle);
+    background: var(--color-surface);
+    color: var(--color-danger);
+}
+
+@media (min-width: 681px) {
+    .columns {
+        grid-template-columns: minmax(200px, 284px) minmax(0, 1fr);
+    }
+}

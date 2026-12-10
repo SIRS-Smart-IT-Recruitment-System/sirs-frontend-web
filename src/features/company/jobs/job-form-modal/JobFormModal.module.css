@@ -23,13 +23,13 @@
     gap: 7px;
     padding: 9px 11px;
     border-radius: 9px;
-    background: #f5f8fc;
+    background: var(--color-surface-inset);
     color: var(--color-text-secondary);
     font-size: var(--font-size-label);
 }
 
 .formPreviewNote svg {
-    color: #8398ad;
+    color: var(--color-text-muted);
 }
 
 .jobForm :global(.input-label),
@@ -59,4 +59,4 @@
 :global(.modal-container):has(.jobForm) { max-width: 680px; }
 :global(.modal-scroll):has(.jobForm) { display: flex; flex-direction: column; }
 :global(.modal-body):has(.jobForm) { min-height: 0; overflow-y: auto; }
-.saveError { flex-basis: 100%; color: #a12d30; }
+.saveError { flex-basis: 100%; color: var(--color-danger); }

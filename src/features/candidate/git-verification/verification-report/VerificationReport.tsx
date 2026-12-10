@@ -86,7 +86,7 @@ function VerificationReport({
                         gap: 12,
                     }}
                 >
-                    <span style={{ fontSize: 13, color: "#64748B" }}>
+                    <span style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
                         Cập nhật lúc:{" "}
                         {new Date(report.analyzedAt).toLocaleString("vi-VN")}
                     </span>

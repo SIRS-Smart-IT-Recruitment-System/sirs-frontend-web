@@ -1,0 +1,122 @@
+.stats {
+    border: 1px solid var(--color-border-light);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-surface-inverse) 3%, transparent);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.2;
+}
+
+.stat > span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    color: var(--color-primary);
+    background: var(--color-surface-inset);
+}
+
+.stat:nth-child(2) > span {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+}
+
+.stat:nth-child(3) > span {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.stat strong {
+    display: block;
+    font-size: clamp(1.27rem, 2.4vw, 1.72rem);
+    letter-spacing: -.025em;
+}
+
+.stat small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: .81rem;
+}
+
+@media (max-width: 850px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .stats {
+        padding: 12px;
+        gap: 11px;
+    }
+
+    .stat > span {
+        width: 35px;
+        height: 35px;
+    }
+
+    .stat {
+        gap: 7px;
+    }
+}
+
+:global([data-guest-home]) .stats {
+    gap: 0;
+    padding: 0;
+    border: var(--border-subtle);
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+:global([data-guest-home]) .stat {
+    min-width: 0;
+    padding: clamp(10px, 2vw, 22px);
+}
+
+:global([data-guest-home]) .stat + .stat {
+    border-left: 1px solid var(--color-border-light);
+}
+
+:global([data-guest-home]) .stat > span {
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+:global([data-guest-home]) .stat strong {
+    color: var(--color-text-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
+    font-weight: 400;
+}
+
+:global([data-guest-home]) .stat small {
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 850px) {
+    :global([data-guest-home]) .stat:nth-child(odd) {
+        border-left: 0;
+    }
+
+    :global([data-guest-home]) .stat:nth-child(n + 3) {
+        border-top: 1px solid var(--color-border-light);
+    }
+}

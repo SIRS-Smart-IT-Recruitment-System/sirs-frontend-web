@@ -82,7 +82,7 @@
     display: grid;
     place-items: center;
     border-radius: 12px;
-    background: #e2ecfa;
+    background: var(--color-surface-inset);
     color: var(--color-primary);
 }
 

@@ -5,9 +5,9 @@
 
 .job {
     padding: 16px;
-    border: 1px solid #dae4f2;
+    border: 1px solid var(--color-border-light);
     border-radius: 12px;
-    background: #f8fafd;
+    background: var(--color-surface-inset);
 }
 
 .title {
@@ -38,14 +38,14 @@
 
 .stages div {
     padding: 8px 10px;
-    border: 1px solid #dee7f4;
-    border-bottom: 3px solid #3965db;
+    border: 1px solid var(--color-border-light);
+    border-bottom: 3px solid var(--color-border);
     border-radius: 8px;
-    background: white;
+    background: var(--color-surface);
 }
 
 .stages div:nth-child(3) {
-    border-bottom-color: #e9a51f;
+    border-bottom-color: var(--color-warning-border);
 }
 
 .stages div:last-child {

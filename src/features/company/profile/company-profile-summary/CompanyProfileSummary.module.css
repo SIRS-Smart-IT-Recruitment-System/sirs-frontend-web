@@ -2,7 +2,7 @@
     overflow: hidden;
     border: 1px solid var(--color-border-light);
     border-radius: 18px;
-    background: white;
+    background: var(--color-surface);
     box-shadow: var(--shadow-sm);
 }
 
@@ -29,9 +29,9 @@
     width: 60px;
     aspect-ratio: 1;
     border-radius: 20px;
-    background: #254fbf;
-    color: white;
-    box-shadow: 0 6px 16px #23386b25;
+    background: var(--color-primary);
+    color: var(--color-text-on-dark);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-surface-inverse) 15%, transparent);
 }
 
 .description {

@@ -1,0 +1,8 @@
+.container {
+    width: min(var(--job-home-width), 100% - 2 * var(--job-home-gutter));
+    margin: clamp(24px, 4vw, 42px) auto 0;
+}
+
+.catalog {
+    margin-top: clamp(24px, 3vw, 36px);
+}

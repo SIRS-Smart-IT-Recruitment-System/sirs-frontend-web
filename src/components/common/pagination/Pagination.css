@@ -32,7 +32,7 @@
 .pagination-btn.active {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-text-on-dark);
 }
 
 .pagination-btn:disabled {

@@ -1,6 +1,6 @@
 .tableCleanCard {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
     border-radius: 16px;
     padding: 22px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -15,16 +15,16 @@
 .cleanTable th {
     text-align: left;
     padding: 12px 14px;
-    background: #F8FAFC;
-    color: #475569;
+    background: var(--color-surface-inset);
+    color: var(--color-text-muted);
     font-weight: var(--font-weight-bold);
-    border-bottom: 1.5px solid #E2E8F0;
+    border-bottom: 1.5px solid var(--color-border-light);
     font-size: 12px;
     text-transform: uppercase;
 }
 
 .cleanTable td {
     padding: 14px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid var(--color-border-light);
     vertical-align: middle;
 }

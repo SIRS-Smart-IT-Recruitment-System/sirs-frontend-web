@@ -32,7 +32,7 @@ function AuthHero() {
 
                 <h1 className={styles.heroTitle}>
                     Kết nối nhân tài –<br />
-                    <span className={styles.heroTitleGradient}>Kiến tạo tương lai</span>
+                    <span className={styles.heroTitleAccent}>Kiến tạo tương lai</span>
                 </h1>
 
                 <p className={styles.heroDesc}>
@@ -59,7 +59,6 @@ function AuthHero() {
                     {/* Badge: verified network — absolute góc trên-phải của card */}
                     <div className={styles.floatingBadgeTop}>
                         <span className={styles.pingWrapper}>
-                            <span className={styles.pingInner} />
                             <span className={styles.pingDot} />
                         </span>
                         <span>50,000+ Lập trình viên Verified</span>

@@ -99,9 +99,9 @@ const SERIES_META: {
     key: SeriesKey; label: string; color: string;
     gradId: string; gradTop: string; gradBottom: string;
 }[] = [
-    { key: "newUsers",      label: "Người dùng mới", color: "#2563EB", gradId: "gradUsers", gradTop: "#60A5FA", gradBottom: "#2563EB" },
-    { key: "cvSubmissions", label: "Lượt nộp CV",    color: "#F59E0B", gradId: "gradCv",    gradTop: "#FBBF24", gradBottom: "#D97706" },
-    { key: "gitAnalyses",   label: "Phân tích Git",  color: "#10B981", gradId: "gradGit",   gradTop: "#34D399", gradBottom: "#059669" },
+    { key: "newUsers",      label: "Người dùng mới", color: "var(--color-primary)", gradId: "gradUsers", gradTop: "var(--color-primary)", gradBottom: "var(--color-primary-hover)" },
+    { key: "cvSubmissions", label: "Lượt nộp CV",    color: "var(--color-warning)", gradId: "gradCv",    gradTop: "var(--color-warning)", gradBottom: "var(--color-warning)" },
+    { key: "gitAnalyses",   label: "Phân tích Git",  color: "var(--color-success)", gradId: "gradGit",   gradTop: "var(--color-success)", gradBottom: "var(--color-success)" },
 ];
 
 const GRAN_OPTIONS: { label: string; value: DashboardGranularity }[] = [
@@ -222,9 +222,9 @@ export function AdminActivityChart({
                 {hoveredItem && (
                     <div className={styles.tooltip} style={{ left: `${Math.min(88, Math.max(12, hoveredItem.leftPercent))}%` }}>
                         <div className={styles.tooltipTitle}>Kỳ {hoveredItem.label}</div>
-                        <div className={styles.tooltipRow}><span style={{ color: "#93C5FD" }}>Người dùng mới:</span><strong>{formatNumberVi(hoveredItem.newUsers)}</strong></div>
-                        <div className={styles.tooltipRow}><span style={{ color: "#FCD34D" }}>Lượt nộp CV:</span><strong>{formatNumberVi(hoveredItem.cvSubmissions)}</strong></div>
-                        <div className={styles.tooltipRow}><span style={{ color: "#6EE7B7" }}>Phân tích Git:</span><strong>{formatNumberVi(hoveredItem.gitAnalyses)}</strong></div>
+                        <div className={styles.tooltipRow}><span style={{ color: "var(--color-primary-soft)" }}>Người dùng mới:</span><strong>{formatNumberVi(hoveredItem.newUsers)}</strong></div>
+                        <div className={styles.tooltipRow}><span style={{ color: "var(--color-warning-border)" }}>Lượt nộp CV:</span><strong>{formatNumberVi(hoveredItem.cvSubmissions)}</strong></div>
+                        <div className={styles.tooltipRow}><span style={{ color: "var(--color-success-border)" }}>Phân tích Git:</span><strong>{formatNumberVi(hoveredItem.gitAnalyses)}</strong></div>
                     </div>
                 )}
                 <svg className={styles.chartSvg} viewBox={`0 0 ${chartModel.svgWidth} ${chartModel.svgHeight}`}
@@ -240,11 +240,11 @@ export function AdminActivityChart({
 
                     {chartModel.yTicks.map((tick) => (
                         <g key={tick.ratio}>
-                            <text x={chartModel.padLeft - 8} y={tick.y + 4} textAnchor="end" fill="#94A3B8" fontSize="11" fontWeight="500">
+                            <text x={chartModel.padLeft - 8} y={tick.y + 4} textAnchor="end" fill="var(--color-text-muted)" fontSize="11" fontWeight="500">
                                 {formatNumberVi(tick.value)}
                             </text>
                             <line x1={chartModel.padLeft} y1={tick.y} x2={chartModel.svgWidth - chartModel.padRight} y2={tick.y}
-                                stroke={tick.ratio === 0 ? "#CBD5E1" : "#E2E8F0"}
+                                stroke={tick.ratio === 0 ? "var(--color-border)" : "var(--color-border-light)"}
                                 strokeWidth={tick.ratio === 0 ? 1.25 : 1}
                                 strokeDasharray={tick.ratio === 0 ? undefined : "4 4"} />
                         </g>
@@ -273,7 +273,7 @@ export function AdminActivityChart({
                                     );
                                 })}
                                 <text x={item.centerX} y={chartModel.baselineY + 20} textAnchor="middle"
-                                    fill={isHov ? "#1554A5" : "#64748B"} fontSize="11.5" fontWeight={isHov ? "700" : "500"}>
+                                    fill={isHov ? "var(--color-primary)" : "var(--color-text-muted)"} fontSize="11.5" fontWeight={isHov ? "700" : "500"}>
                                     {item.label}
                                 </text>
                             </g>
@@ -412,7 +412,7 @@ export default function AdminDashboardView({
                             className={styles.datePickerField}
                             onClick={() => openCalendarPicker(startInputRef.current)}
                         >
-                            <CalendarDays size={15} color="#1554A5" />
+                            <CalendarDays size={15} color="var(--color-primary)" />
                             <span className={styles.dateLabel}>Từ</span>
                             <input
                                 ref={startInputRef}
@@ -431,7 +431,7 @@ export default function AdminDashboardView({
                             className={styles.datePickerField}
                             onClick={() => openCalendarPicker(endInputRef.current)}
                         >
-                            <CalendarDays size={15} color="#1554A5" />
+                            <CalendarDays size={15} color="var(--color-primary)" />
                             <span className={styles.dateLabel}>Đến</span>
                             <input
                                 ref={endInputRef}
@@ -459,7 +459,7 @@ export default function AdminDashboardView({
             ) : error ? (
                 <div className={shared.tableCard}>
                     <div className={shared.emptyState}>
-                        <ShieldAlert size={36} color="#EF4444" />
+                        <ShieldAlert size={36} color="var(--color-danger)" />
                         <p>{error}</p>
                     </div>
                 </div>

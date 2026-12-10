@@ -6,7 +6,7 @@
 }
 .score {
     font-size: 30px;
-    color: var(--ink);
+    color: var(--color-text-primary);
 }
 .tags {
     margin-top: 8px;

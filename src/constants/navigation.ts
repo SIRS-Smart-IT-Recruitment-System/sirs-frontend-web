@@ -2,7 +2,6 @@ import {
     BriefcaseBusiness,
     Building2,
     CalendarDays,
-    GitBranch,
     LayoutDashboard,
     ShieldAlert,
     UserCog,
@@ -28,7 +27,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: LayoutDashboard,
         },
         {
-            label: "Tìm việc & đề xuất",
+            label: "Việc làm của tôi",
             path: ROUTES.CANDIDATE.JOBS,
             icon: BriefcaseBusiness,
         },
@@ -36,11 +35,6 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             label: "Lịch phỏng vấn",
             path: ROUTES.CANDIDATE.INTERVIEWS,
             icon: CalendarDays,
-        },
-        {
-            label: "Đánh giá năng lực Git",
-            path: ROUTES.CANDIDATE.GIT_VERIFICATION,
-            icon: GitBranch,
         },
     ],
 

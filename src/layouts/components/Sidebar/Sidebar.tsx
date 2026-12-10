@@ -8,16 +8,14 @@ import { ROUTES } from "../../../routers/routePaths";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
-    role: SidebarRole;
+    role: Exclude<SidebarRole, "candidate">;
 }
 
 function Sidebar({ role }: SidebarProps) {
     const dashboard =
         role === "admin"
             ? ROUTES.ADMIN.DASHBOARD
-            : role === "candidate"
-              ? ROUTES.CANDIDATE.DASHBOARD
-              : ROUTES.RECRUITER.DASHBOARD;
+            : ROUTES.RECRUITER.DASHBOARD;
 
     return (
         <aside className={styles.sidebar}>
