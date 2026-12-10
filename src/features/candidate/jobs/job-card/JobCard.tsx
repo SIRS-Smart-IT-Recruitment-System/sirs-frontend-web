@@ -12,17 +12,19 @@ import styles from "./JobCard.module.css";
 
 interface JobCardProps {
     job: JobPreview;
-    saved: boolean;
     suggestion?: string;
-    onToggleSaved: () => void;
 }
+
+type JobCardActionProps = { preview: true; saved?: never; onToggleSaved?: never }
+    | { preview?: false; saved: boolean; onToggleSaved: () => void };
 
 function JobCard({
     job,
     saved,
+    preview,
     suggestion,
     onToggleSaved,
-}: JobCardProps) {
+}: JobCardProps & JobCardActionProps) {
     const { search } = useLocation();
     const detailPath = generatePath(ROUTES.CANDIDATE.JOB_DETAIL, { id: job.id });
 
@@ -39,7 +41,7 @@ function JobCard({
                     <h3>{job.title}</h3>
                     <p>{job.company}</p>
                 </div>
-                <button
+                {preview ? <span className={styles.bookmarkPreview} aria-hidden="true"><Bookmark size={19} /></span> : <button
                     type="button"
                     className={styles.bookmark}
                     aria-label={(saved ? "Bỏ lưu " : "Lưu ") + job.title}
@@ -50,7 +52,7 @@ function JobCard({
                         size={19}
                         aria-hidden="true"
                     />
-                </button>
+                </button>}
             </div>
 
             <p className={styles.salary}>
@@ -87,14 +89,25 @@ function JobCard({
                 className={styles.tags}
                 aria-label="Công nghệ và lĩnh vực"
             >
-                {[job.category, ...(job.technologies ?? [])].map((tag) => (
+                {[...new Set([job.category, ...(job.technologies ?? []), ...(job.niceToHaveSkills ?? [])])].filter(Boolean).map((tag) => (
                     <li key={tag}>{tag}</li>
                 ))}
             </ul>
 
+            {Boolean(job.interviewRounds?.length) && (
+                <div className={styles.pipeline}>
+                    <strong>Quy trình phỏng vấn</strong>
+                    <ol aria-label="Quy trình phỏng vấn">
+                        {job.interviewRounds?.map((round, index) => (
+                            <li key={round}><span aria-hidden="true">{index + 1}</span>{round}</li>
+                        ))}
+                    </ol>
+                </div>
+            )}
+
             <footer className={styles.footer}>
                 <span>{job.postedAt}</span>
-                <Link
+                {preview ? <span className={styles.detailLink}>Xem chi tiết <ArrowUpRight size={16} aria-hidden="true" /></span> : <Link
                     className={styles.detailLink}
                     to={detailPath}
                     state={{ candidateJobSearch: search }}
@@ -105,7 +118,7 @@ function JobCard({
                         size={16}
                         aria-hidden="true"
                     />
-                </Link>
+                </Link>}
             </footer>
         </article>
     );

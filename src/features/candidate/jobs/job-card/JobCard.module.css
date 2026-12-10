@@ -48,7 +48,7 @@
     margin-top: 3px;
 }
 
-.bookmark {
+.bookmark, .bookmarkPreview {
     display: grid;
     flex: none;
     place-items: center;
@@ -151,4 +151,50 @@
 .detailLink:hover {
     background: #184bc7;
     color: #fff;
+}
+
+.pipeline {
+    display: grid;
+    gap: 6px;
+    color: #45597a;
+    font-size: .8rem;
+}
+
+.pipeline ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pipeline li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.pipeline li span {
+    display: grid;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8edff;
+    color: #2154cc;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.pipeline li:not(:last-child)::after {
+    width: 10px;
+    height: 1px;
+    margin-left: 3px;
+    background: #cdd7ec;
+    content: "";
 }

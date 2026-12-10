@@ -78,14 +78,18 @@
     }
 }
 
+.layout[data-view="job-create"] .sidebarArea img {
+    mix-blend-mode: multiply;
+}
+
 .layout[data-role="company"] .mainArea {
-    background: #faf8ff;
+    background: var(--wizard-surface, #faf8ff);
 }
 
 .layout[data-role="company"] .contentArea {
-    --color-primary: #1556ad;
-    --color-primary-hover: #003f87;
-    --color-border-light: #e2e5ef;
+    --color-primary: var(--wizard-accent, #1556ad);
+    --color-primary-hover: var(--wizard-accent-hover, #003f87);
+    --color-border-light: var(--wizard-line, #e2e5ef);
     --control-height: 38px;
 }
 

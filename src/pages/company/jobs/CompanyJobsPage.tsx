@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     BriefcaseBusiness,
     CirclePlus,
@@ -32,17 +32,17 @@ import s from "../../../features/company/recruitment/recruitment-ui/RecruitmentU
 import { searchable } from "../../../features/company/recruitment/recruitment-data/recruitmentUtils";
 import styles from "./CompanyJobsPage.module.css";
 
-type JobTab = "Tất cả tin" | "Đang mở" | "Đã đóng" | "Bản nháp";
+type JobTab = "Tất cả tin" | JobPreview["status"];
 
 const tabs: JobTab[] = [
     "Tất cả tin",
     "Đang mở",
+    "Đã lên lịch",
     "Đã đóng",
     "Bản nháp",
 ];
 
 function CompanyJobsPage() {
-    const location = useLocation();
     const navigate = useNavigate();
 
     const { jobs, loading, error, reload } = useJobListings(jobService.listCompanyJobs);
@@ -57,9 +57,6 @@ function CompanyJobsPage() {
     const [statusError, setStatusError] = useState("");
     const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [formSession, setFormSession] = useState(0);
-
-    const formOpen =
-        location.pathname === ROUTES.RECRUITER.JOB_CREATE || Boolean(editingJob);
 
     const visibleJobs = useMemo(() => {
         return jobs.filter((job) => {
@@ -82,38 +79,24 @@ function CompanyJobsPage() {
         "Tất cả tin": jobs.length,
         "Đang mở": jobs.filter((job) => job.status === "Đang mở").length,
         "Đã đóng": jobs.filter((job) => job.status === "Đã đóng").length,
+        "Đã lên lịch": jobs.filter((job) => job.status === "Đã lên lịch").length,
         "Bản nháp": jobs.filter((job) => job.status === "Bản nháp").length,
     }), [jobs]);
 
-    const handleOpenCreateForm = () => {
-        setEditingJob(null);
-        setFormSession((currentSession) => currentSession + 1);
-        navigate(ROUTES.RECRUITER.JOB_CREATE);
-    };
-
-    const handleCloseForm = () => {
-        setEditingJob(null);
-
-        if (location.pathname === ROUTES.RECRUITER.JOB_CREATE) {
-            navigate(ROUTES.RECRUITER.JOBS, { replace: true });
-        }
-    };
-
     const handleSaveJob = async (draft: JobDraft) => {
-        const saved = editingJob
-            ? await jobService.updateJob(editingJob, draft)
-            : await jobService.createJob(draft);
+        if (!editingJob) return;
+        const saved = await jobService.updateJob(editingJob, draft);
         setFocusId(saved.id);
         setActiveTab(saved.status);
         setStatusError("");
         setNotice(`Đã lưu tin “${saved.title}”.`);
-        handleCloseForm();
+        setEditingJob(null);
         reload();
         focusedDetail.reload();
     };
 
     const handleToggleStatus = (job: JobPreview) => {
-        if (job.status === "Đang mở") {
+        if (job.status === "Đang mở" || job.status === "Đã lên lịch") {
             setDeletingJob(job);
             return;
         }
@@ -182,7 +165,7 @@ function CompanyJobsPage() {
                     <Link className={s.textButton} to={ROUTES.RECRUITER.DASHBOARD}>Tổng quan tuyển dụng →</Link>
                     <Button
                         type="button"
-                        onClick={handleOpenCreateForm}
+                        onClick={() => navigate(ROUTES.RECRUITER.JOB_CREATE)}
                     >
                         <CirclePlus size={17} />
                         Đăng tin tuyển dụng mới
@@ -308,9 +291,9 @@ function CompanyJobsPage() {
 
             <JobFormModal
                 key={formSession}
-                isOpen={formOpen}
+                isOpen={Boolean(editingJob)}
                 job={editingJob}
-                onClose={handleCloseForm}
+                onClose={() => setEditingJob(null)}
                 onSave={handleSaveJob}
             />
 
@@ -423,7 +406,7 @@ function getStatusVariant(
 }
 
 function getStatusActionLabel(status: JobPreview["status"]) {
-    return status === "Đang mở"
+    return status === "Đang mở" || status === "Đã lên lịch"
         ? "Đóng tin tuyển dụng"
         : status === "Bản nháp" ? "Mở tuyển" : "Mở lại tin";
 }

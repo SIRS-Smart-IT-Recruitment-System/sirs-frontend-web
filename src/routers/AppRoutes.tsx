@@ -18,6 +18,7 @@ import CandidatesPage from "../pages/company/candidates/CandidatesPage";
 import DashboardPage from "../pages/company/dashboard/DashboardPage";
 import InterviewsPage from "../pages/company/interviews/InterviewsPage";
 import CompanyJobsPage from "../pages/company/jobs/CompanyJobsPage";
+import CreateJobWizard from "../features/company/jobs/create-job-wizard/CreateJobWizard";
 import CompanyProfile from "../pages/company/profile/CompanyProfile";
 import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
@@ -99,7 +100,7 @@ function AppRoutes() {
                 />
                 <Route
                     path={ROUTES.RECRUITER.JOB_CREATE}
-                    element={<CompanyJobsPage />}
+                    element={<CreateJobWizard />}
                 />
                 <Route
                     path={ROUTES.RECRUITER.PROFILE}

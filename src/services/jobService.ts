@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import { skillsInText } from "../features/company/jobs/jobSkills";
+import type { JobPostingPayload } from "../features/company/jobs/create-job-wizard/CreateJobWizard";
 import type { JobDraft } from "../features/company/jobs/job-form-modal/JobFormModal";
 import { jobDeadlineISO } from "../constants/jobPreviewData";
 import type { JobItem, JobPreview, JobSearchParams, JobSearchResult } from "../types/jobTypes";
@@ -47,6 +48,13 @@ interface ApiJob {
     salaryCurrency?: string;
     isSalaryNegotiable?: boolean;
     requiredSkills?: string[];
+    publishAt?: string;
+    postingDetails?: {
+        specialty: string;
+        minExperience: number;
+        niceToHave: string[];
+        interviewRounds: string[];
+    };
     status?: Status;
     deadline?: string;
     createdAt?: string;
@@ -73,7 +81,7 @@ function splitText(value?: string) {
     return value?.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) ?? [];
 }
 
-function salaryLabel(job: ApiJob) {
+export function formatJobSalary(job: Pick<ApiJob, "salaryMin" | "salaryMax" | "salaryCurrency" | "isSalaryNegotiable">) {
     if (job.isSalaryNegotiable) return "Thỏa thuận";
     const values = [job.salaryMin, job.salaryMax].filter((value): value is number =>
         typeof value === "number" && Number.isFinite(value) && value > 0
@@ -85,13 +93,24 @@ function salaryLabel(job: ApiJob) {
     return formatted.join("–") + (currency === "VND" ? " triệu" : " " + currency);
 }
 
+function formatWorkType(job: ApiJob) {
+    if (!job.employmentType) return "";
+    if (job.postingDetails) {
+        if (job.employmentType === "FULL_TIME") return "Onsite";
+        if (job.employmentType === "REMOTE") return "Remote";
+    }
+    return workTypes[job.employmentType] ?? job.employmentType;
+}
+
 function toJobPreview(job: ApiJob): JobPreview {
     if (!job?.id) throw new Error("Phản hồi việc làm thiếu mã tin.");
     const company = job.companyName?.trim() || "Doanh nghiệp";
-    const date = job.createdAt ? new Date(job.createdAt) : undefined;
+    const postingDate = job.publishAt ?? job.createdAt;
+    const date = postingDate ? new Date(postingDate) : undefined;
     const hasDate = date && Number.isFinite(date.getTime());
     const status = job.status === "DRAFT" ? "Bản nháp"
-        : job.status === "CLOSED" || job.status === "EXPIRED" ? "Đã đóng" : "Đang mở";
+        : job.status === "CLOSED" || job.status === "EXPIRED" ? "Đã đóng"
+        : job.publishAt && Date.parse(job.publishAt) > Date.now() ? "Đã lên lịch" : "Đang mở";
     const currency = job.salaryCurrency || "VND";
     return {
         id: job.id,
@@ -100,18 +119,20 @@ function toJobPreview(job: ApiJob): JobPreview {
         company,
         initials: company.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase(),
         location: job.location ?? "",
-        salary: salaryLabel(job),
+        salary: formatJobSalary(job),
         salaryMin: currency === "VND" ? (job.salaryMin ?? 0) / 1_000_000 : 0,
         salaryMax: currency === "VND" ? (job.salaryMax ?? 0) / 1_000_000 : 0,
         salaryCurrency: currency,
         salaryAmountMin: job.salaryMin,
         salaryAmountMax: job.salaryMax,
         level: job.experienceLevel ? levels[job.experienceLevel] ?? job.experienceLevel : "",
-        workType: job.employmentType ? workTypes[job.employmentType] ?? job.employmentType : "",
-        category: "Công nghệ thông tin",
-        postedAt: hasDate ? date.toLocaleDateString("vi-VN") : "—",
+        workType: formatWorkType(job),
+        category: job.postingDetails?.specialty || "Công nghệ thông tin",
+        postedAt: hasDate ? date.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—",
         postedDaysAgo: hasDate ? Math.max(0, Math.floor((Date.now() - date.getTime()) / 86_400_000)) : undefined,
         technologies: job.requiredSkills ?? [],
+        niceToHaveSkills: job.postingDetails?.niceToHave,
+        interviewRounds: job.postingDetails?.interviewRounds,
         deadline: job.deadline?.split("T", 1)[0] ?? "",
         description: job.description ?? "",
         requirements: splitText(job.requirements),
@@ -189,7 +210,7 @@ function jobPayload(draft: JobDraft, existing?: JobPreview, status?: Status) {
         requirements,
         benefits: draft.benefits.join("\n"),
         location: draft.location.trim(),
-        employmentType: enumValue(workTypes, draft.workType),
+        employmentType: draft.workType === "Onsite" ? "FULL_TIME" : enumValue(workTypes, draft.workType),
         experienceLevel: enumValue(levels, draft.level),
         ...salary,
         salaryCurrency,
@@ -275,10 +296,36 @@ export const jobService = {
         }
     },
 
-    async createJob(draft: JobDraft) {
-        const payload = jobPayload(draft);
+    async createWizardJob(posting: JobPostingPayload) {
+        const years = posting.minExperience === 10 ? "10+" : String(posting.minExperience);
+        const payload = {
+            title: posting.title.trim(),
+            description: posting.description.trim(),
+            requirements: [
+                ...(posting.minExperience ? [`Kinh nghiệm tối thiểu: ${years} năm`] : []),
+                ...posting.mustHave,
+                ...(posting.niceToHave.length ? [`Ưu tiên: ${posting.niceToHave.join(", ")}`] : []),
+            ].join("\n"),
+            benefits: posting.benefits.join("\n"),
+            location: posting.location.trim(),
+            employmentType: posting.workMode === "ONSITE" ? "FULL_TIME" : posting.workMode,
+            experienceLevel: posting.level.toUpperCase(),
+            salaryMin: posting.salaryNegotiable ? null : posting.salaryMin,
+            salaryMax: posting.salaryNegotiable ? null : posting.salaryMax,
+            salaryCurrency: posting.salaryCurrency,
+            isSalaryNegotiable: posting.salaryNegotiable,
+            requiredSkills: posting.mustHave,
+            postingDetails: {
+                specialty: posting.specialty,
+                minExperience: posting.minExperience,
+                niceToHave: posting.niceToHave,
+                interviewRounds: posting.pipeline.filter((round) => round.enabled).map((round) => round.name),
+            },
+            internalOnly: posting.publishMode === "INTERNAL",
+            publishAt: posting.publishMode === "SCHEDULED" ? posting.scheduledAt : undefined,
+        };
         await ensureRecruiterProfileForPosting();
-        const { data } = await api.post<ApiJob>(companyPath, payload, { timeout: 15000 });
+        const { data } = await api.post<ApiJob>(companyPath + "/wizard", payload, { timeout: 15000 });
         return toJobPreview(data);
     },
 

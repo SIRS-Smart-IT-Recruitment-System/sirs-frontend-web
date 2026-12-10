@@ -61,10 +61,12 @@ export interface JobPreview {
     postedAt: string;
     postedDaysAgo?: number;
     technologies?: string[];
+    niceToHaveSkills?: string[];
+    interviewRounds?: string[];
     deadline: string;
     applicants?: number;
     description: string;
     requirements: string[];
     benefits: string[];
-    status: "Đang mở" | "Đã đóng" | "Bản nháp";
+    status: "Đang mở" | "Đã đóng" | "Bản nháp" | "Đã lên lịch";
 }
