@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import {
-    ArrowLeft, ArrowRight, BadgeCheck, BriefcaseBusiness, CalendarClock, Check, Circle,
+    ArrowLeft, ArrowRight, BadgeCheck, BriefcaseBusiness, CalendarClock, Check, ChevronDown, Circle,
     ClipboardCheck, Cloud, Code2, Database, Eye, Gift, Globe2, HeartPulse, Laptop,
     ListChecks, LockKeyhole, MapPin, Monitor, Plus, RadioTower, Save, Send,
     Server, ShieldCheck, Smartphone, Sparkles, Wallet, X,
@@ -35,6 +35,19 @@ const workModes = [
     { value: "HYBRID", label: "Hybrid", icon: Laptop },
     { value: "REMOTE", label: "Remote", icon: Globe2 },
 ] as const;
+
+const cities = [
+    "Hà Nội", "TP. Hồ Chí Minh", "Bắc Ninh", "Cần Thơ", "Đà Nẵng",
+    "Đồng Nai", "Hải Phòng", "Huế", "Quảng Ninh",
+];
+
+const provinces = [
+    "An Giang", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Tháp",
+    "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lâm Đồng",
+    "Lạng Sơn", "Lào Cai", "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi",
+    "Quảng Trị", "Sơn La", "Tây Ninh", "Thái Nguyên", "Thanh Hóa",
+    "Tuyên Quang", "Vĩnh Long",
+];
 
 const quickTitles = [
     { title: "Senior Backend Engineer", specialty: "Backend", level: "Senior" },
@@ -597,9 +610,23 @@ function CreateJobWizard() {
                                             </FieldGroup>
                                             <div className="wizard-field">
                                                 <label htmlFor="wizard-location">{requiredLabel("Địa điểm làm việc")}</label>
-                                                <div className="wizard-input-icon"><MapPin size={17} />
-                                                    <input className="wizard-input" id="wizard-location" required maxLength={255} aria-invalid={invalid("wizard-location") || undefined}
-                                                        value={posting.location} placeholder="VD: TP. Hồ Chí Minh" onChange={(event) => update("location", event.target.value)} />
+                                                <div className="wizard-input-icon">
+                                                    <MapPin size={17} aria-hidden="true" />
+                                                    <select className="wizard-input wizard-location" id="wizard-location" required
+                                                        aria-invalid={invalid("wizard-location") || undefined} value={posting.location}
+                                                        onChange={(event) => update("location", event.target.value)}>
+                                                        <option value="" disabled>Chọn tỉnh hoặc thành phố</option>
+                                                        {posting.location && !cities.includes(posting.location) && !provinces.includes(posting.location) && (
+                                                            <option value={posting.location}>{posting.location}</option>
+                                                        )}
+                                                        <optgroup label="Thành phố trực thuộc Trung ương">
+                                                            {cities.map((city) => <option key={city} value={city}>{city}</option>)}
+                                                        </optgroup>
+                                                        <optgroup label="Tỉnh">
+                                                            {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                                                        </optgroup>
+                                                    </select>
+                                                    <ChevronDown size={16} className="wizard-location-chevron" aria-hidden="true" />
                                                 </div>
                                             </div>
                                         </div>

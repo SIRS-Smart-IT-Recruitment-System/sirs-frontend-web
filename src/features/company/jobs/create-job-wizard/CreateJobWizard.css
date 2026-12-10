@@ -537,8 +537,25 @@
     transform: translateY(-50%);
 }
 
-.wizard-input-icon input {
-    padding-left: 35px;
+.wizard-location {
+    appearance: none;
+    padding-inline: 35px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.wizard-location:invalid {
+    color: var(--wizard-muted);
+}
+
+.wizard-location option,
+.wizard-location optgroup {
+    color: var(--wizard-ink);
+    background: var(--wizard-panel);
+}
+
+.wizard-input-icon .wizard-location-chevron {
+    inset-inline: auto 11px;
 }
 
 .wizard-textarea {
