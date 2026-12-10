@@ -20,7 +20,6 @@ import {
 } from "../../services/authService";
 import { saveCandidateProfileWithFiles } from "../../services/candidateProfileService";
 import { createCompanyProfile } from "../../services/companyProfileService";
-import { ensureRecruiterProfileForPosting } from "../../services/recruiterProfileService";
 import { apiErrorMessage } from "../../services/api";
 
 import type {
@@ -95,6 +94,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
         account: AuthResponse;
         password: string;
     } | null>(null);
+    const [companyRegistrationTicket, setCompanyRegistrationTicket] = useState<string>();
 
     // Trạng thái xử lý đăng ký
     const [isRegistering, setIsRegistering] = useState(false);
@@ -106,6 +106,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
         ? () => {
               if (backPage === "register") {
                   setPendingPhoneAuth(null);
+                  setCompanyRegistrationTicket(undefined);
               }
               setCurrentPage(backPage);
           }
@@ -118,6 +119,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
     };
 
     const handlePhoneVerified = (verifiedAccount: AuthResponse, password: string) => {
+        setCompanyRegistrationTicket(undefined);
         setPendingPhoneAuth({ account: verifiedAccount, password });
         setRegisterData({
             email: "",
@@ -193,68 +195,72 @@ function AuthPageContent({ mode }: AuthPageProps) {
         }
     };
 
-    // Đăng ký tài khoản và tạo hồ sơ Doanh nghiệp (Recruiter)
-    const handleRegisterCompany = async (
-        companyData: CompanyProfileRequest
-    ) => {
+    const finishEmailRegistration = (companySubmitted: boolean) => {
+        navigate(ROUTES.LOGIN, { replace: true, state: {
+            toastMessage: companySubmitted
+                ? "Hồ sơ doanh nghiệp đã được gửi duyệt. Hãy xác thực email rồi đăng nhập để theo dõi."
+                : "Hãy xác thực email rồi đăng nhập để hoàn tất hồ sơ doanh nghiệp.",
+        } });
+    };
+
+    const handleRegisterCompany = async (companyData: CompanyProfileRequest) => {
         if (isRegistering) return;
 
-        let accountCreated = false;
-        let companyCreated = false;
+        let sessionSaved = false;
+        let ticket = companyRegistrationTicket;
         try {
             setIsRegistering(true);
-
-            // Bước 1: Tạo/hoàn tất tài khoản Recruiter (Email hoặc Số điện thoại OTP)
-            let registerResult: AuthResponse;
-            let sessionIdentifier: string;
-
-            if (pendingPhoneAuth?.account.accessToken) {
-                registerResult = await completePhoneRegistration({
+            if (!ticket && pendingPhoneAuth?.account.accessToken) {
+                const result = await completePhoneRegistration({
                     accessToken: pendingPhoneAuth.account.accessToken,
                     role: "RECRUITER",
                     password: pendingPhoneAuth.password,
                 });
-                sessionIdentifier =
-                    registerResult.phoneNumber?.trim() ||
-                    pendingPhoneAuth.account.phoneNumber?.trim() ||
-                    "";
-            } else {
-                const accountData: RegisterRequest = {
-                    ...registerData,
-                    email: registerData.email.trim(),
-                    role: ROLE.RECRUITER,
-                };
-                registerResult = await register(accountData);
-                sessionIdentifier = accountData.email;
+                saveSession(result, result.phoneNumber?.trim() || pendingPhoneAuth.account.phoneNumber?.trim() || "");
+                sessionSaved = true;
+                setPendingPhoneAuth(null);
+            } else if (!ticket) {
+                const email = registerData.email.trim();
+                const result = await register({ ...registerData, email, role: ROLE.RECRUITER });
+                if (result.accessToken) {
+                    saveSession(result, email);
+                    sessionSaved = true;
+                } else {
+                    ticket = result.companyRegistrationTicket ?? undefined;
+                    if (!ticket) {
+                        finishEmailRegistration(false);
+                        return;
+                    }
+                    setCompanyRegistrationTicket(ticket);
+                }
             }
 
-            saveSession(registerResult, sessionIdentifier);
-            accountCreated = true;
-            setPendingPhoneAuth(null);
-            const company = await createCompanyProfile(companyData);
+            const company = await createCompanyProfile(companyData, ticket);
             if (!company?.companyId) throw new Error("API chưa xác nhận mã hồ sơ doanh nghiệp.");
-            companyCreated = true;
-            await ensureRecruiterProfileForPosting(company.companyId);
-
-            // Thông báo thành công
-            alert("Đăng ký tài khoản và hồ sơ doanh nghiệp thành công");
-
-            // Bước 3: Chuyển hướng sang trang Recruiter Profile
-            navigate(ROUTES.RECRUITER.PROFILE);
-
+            if (ticket) {
+                finishEmailRegistration(true);
+            } else {
+                navigate(ROUTES.RECRUITER.DASHBOARD, { replace: true });
+            }
         } catch (error) {
-            if (accountCreated) {
-                const fallback = companyCreated ? "Chưa hoàn tất liên kết nhà tuyển dụng." : "Chưa xác nhận được hồ sơ doanh nghiệp.";
+            if (sessionSaved) {
                 navigate(ROUTES.RECRUITER.PROFILE, {
                     replace: true,
                     state: {
-                        profileSection: companyCreated ? "Đội ngũ" : "Doanh nghiệp",
-                        enrollmentWarning: `Tài khoản đã được tạo. ${apiErrorMessage(error, fallback)}`,
+                        enrollmentWarning: `Tài khoản đã được tạo. ${apiErrorMessage(error, "Chưa xác nhận được hồ sơ doanh nghiệp.")}`,
                     },
                 });
                 return;
             }
-
+            if (ticket) {
+                const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+                if (status === 401 || status === 409) {
+                    finishEmailRegistration(status === 409);
+                } else {
+                    alert(apiErrorMessage(error, "Chưa gửi được hồ sơ doanh nghiệp. Vui lòng thử lại."));
+                }
+                return;
+            }
             alert(registrationErrorMessage(error, "Email hoặc mã số doanh nghiệp đã tồn tại."));
         } finally {
             setIsRegistering(false);
@@ -287,6 +293,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
                     onPhoneVerified={handlePhoneVerified}
                     onContinue={(email, password) => {
                         setPendingPhoneAuth(null);
+                        setCompanyRegistrationTicket(undefined);
                         setRegisterData({
                             email,
                             password,

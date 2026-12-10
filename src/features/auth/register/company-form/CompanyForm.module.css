@@ -45,3 +45,9 @@
         transform: rotate(360deg);
     }
 }
+.heading p {
+    margin-top: 6px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-label);
+    text-transform: none;
+}

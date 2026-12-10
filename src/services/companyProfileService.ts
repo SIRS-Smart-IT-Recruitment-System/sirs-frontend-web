@@ -2,18 +2,21 @@
 import { isAxiosError } from "axios";
 import api, { isLegacyProfileError } from "./api";
 import type {
+    CompanyAccess,
     CompanyProfileRequest,
     CompanyProfileResponse,
 } from "../types/authTypes";
 
 // Tạo hồ sơ doanh nghiệp
 export const createCompanyProfile = async (
-    data: CompanyProfileRequest
+    data: CompanyProfileRequest,
+    registrationTicket?: string,
 ): Promise<CompanyProfileResponse> => {
+    const endpoint = registrationTicket ? "registration" : "create";
     const response = await api.post<CompanyProfileResponse>(
-        "/api/v1/company/profile/create",
+        `/api/v1/company/profile/${endpoint}`,
         data,
-        { timeout: 15000 }
+        { timeout: 15000, headers: registrationTicket ? { "X-Company-Registration": registrationTicket } : undefined },
     );
 
     return response.data;
@@ -38,6 +41,14 @@ export const getCompanyProfile = async (
         throw error;
     }
 };
+
+export async function getCompanyAccess(signal?: AbortSignal) {
+    const { data } = await api.get<CompanyAccess>("/api/v1/company/profile/access", { signal, timeout: 12000 });
+    if (!["MISSING", "PENDING", "VERIFIED", "REJECTED"].includes(data?.verificationStatus)) {
+        throw new Error("Phản hồi trạng thái duyệt doanh nghiệp không hợp lệ.");
+    }
+    return data;
+}
 
 // Cập nhật hồ sơ doanh nghiệp
 export const updateCompanyProfile = async (

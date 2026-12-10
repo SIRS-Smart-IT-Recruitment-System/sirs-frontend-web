@@ -1,6 +1,5 @@
 import { isAxiosError } from "axios";
 import api, { isLegacyProfileError } from "./api";
-import { getCompanyProfile } from "./companyProfileService";
 import type { RecruiterProfileResponse } from "../types/authTypes";
 
 const profilePath = "/api/v1/recruiters/profile";
@@ -52,28 +51,6 @@ export async function linkRecruiterToCompany(companyId: string, recruiter: Recru
         throw new Error("API chưa xác nhận liên kết với doanh nghiệp này. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
     }
     return saved;
-}
-
-export async function ensureRecruiterProfileForPosting(companyId?: string) {
-    let recruiter = await getRecruiterProfile();
-    if (!companyId && !recruiter?.companyId?.trim()) {
-        companyId = (await getCompanyProfile())?.companyId;
-        // The company endpoint can initialize the owner’s recruiter profile.
-        if (companyId && !recruiter) recruiter = await getRecruiterProfile();
-    }
-
-    if (recruiter?.companyId?.trim()) {
-        if (companyId && recruiter.companyId !== companyId) {
-            throw new Error("Hồ sơ nhà tuyển dụng đang liên kết với doanh nghiệp khác. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
-        }
-        return recruiter;
-    }
-
-    if (!companyId?.trim()) {
-        throw new Error("Tài khoản chưa có hồ sơ doanh nghiệp. Hãy tạo hồ sơ ở mục Doanh nghiệp trước khi đăng tin.");
-    }
-
-    return linkRecruiterToCompany(companyId, recruiter);
 }
 
 async function updateRecruiterProfile(companyId: string) {

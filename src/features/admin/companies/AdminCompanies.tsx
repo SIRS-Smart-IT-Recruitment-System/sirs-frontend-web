@@ -82,7 +82,7 @@ export function AdminCompanyTable({
                             <tr key={comp.companyId}>
                                 <td>
                                     <span className={shared.cellPrimary}>{comp.companyName}</span>
-                                    <span className={shared.cellSecondary}>{comp.email}</span>
+                                    <span className={shared.cellSecondary}>{comp.email || "—"}</span>
                                 </td>
                                 <td>
                                     <span className={shared.cellPrimary}>{comp.businessRegistrationNumber}</span>
@@ -163,13 +163,13 @@ export function AdminCompanyDetailModal({
                             Đóng
                         </Button>
 
-                        {company.verificationStatus !== "REJECTED" && (
+                        {company.verificationStatus === "PENDING" && (
                             <Button variant="danger" onClick={() => onOpenReject(company)} disabled={isSubmitting}>
                                 Từ chối
                             </Button>
                         )}
 
-                        {company.verificationStatus !== "VERIFIED" && (
+                        {company.verificationStatus === "PENDING" && (
                             <Button variant="primary" loading={isSubmitting} onClick={() => onApprove(company)}>
                                 Duyệt doanh nghiệp
                             </Button>
@@ -198,7 +198,7 @@ export function AdminCompanyDetailModal({
 
                         <div className={shared.detailItem}>
                             <span className={shared.detailLabel}>Email liên hệ</span>
-                            <span className={shared.detailValue}>{company.email}</span>
+                            <span className={shared.detailValue}>{company.email || "—"}</span>
                         </div>
 
                         <div className={shared.detailItem}>
@@ -214,7 +214,7 @@ export function AdminCompanyDetailModal({
                         </div>
                     </div>
 
-                    <div className={styles.licenseBox}>
+                    {company.licenseUrl && <div className={styles.licenseBox}>
                         <div className={styles.licenseLeft}>
                             <div className={styles.licenseIcon}><FileText size={20} /></div>
                             <div className={styles.licenseMeta}>
@@ -230,7 +230,7 @@ export function AdminCompanyDetailModal({
                         ) : (
                             <span className={shared.cellSecondary}>Chưa có link tệp</span>
                         )}
-                    </div>
+                    </div>}
 
                     {company.verificationStatus === "REJECTED" && company.rejectionReason && (
                         <div className={styles.rejectionBox}>

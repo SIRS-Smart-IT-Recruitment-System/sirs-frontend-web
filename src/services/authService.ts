@@ -23,7 +23,7 @@ export const checkEmailExists = async (email: string): Promise<CheckEmailResult>
 
 // Đăng ký tài khoản
 export const register = async (data: RegisterRequest) => {
-    const response = await api.post<AuthResponse>(
+    const response = await api.post<AuthResponse & { companyRegistrationTicket?: string | null }>(
         "/api/v1/auth/register",
         data
     );

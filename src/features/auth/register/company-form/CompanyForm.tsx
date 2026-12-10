@@ -87,6 +87,7 @@ const CompanyForm = ({
         <div className={styles.companyForm}>
             <div className={styles.heading}>
                 <h2>ĐĂNG KÝ DOANH NGHIỆP</h2>
+                <p>Quản trị viên sẽ duyệt hồ sơ trước khi bạn có thể sử dụng tính năng tuyển dụng.</p>
             </div>
 
             <form onSubmit={(e) => e.preventDefault()}>
@@ -170,7 +171,7 @@ const CompanyForm = ({
                             Đang đăng ký...
                         </>
                     ) : (
-                        "Hoàn tất đăng ký"
+                        "Gửi hồ sơ đăng ký"
                     )}
                 </Button>
             </form>

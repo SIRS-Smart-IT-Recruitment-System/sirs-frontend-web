@@ -24,6 +24,7 @@ import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 import PublicJobDetailPage from "../pages/public/jobs/PublicJobDetailPage";
 import ProtectedRoute from "./ProtectedRoute";
+import RecruiterAccessGate from "./recruiter-access/RecruiterAccessGate";
 import { PUBLIC_JOB_RESULTS, ROUTES } from "./routePaths";
 
 function RedirectPublicJobs() {
@@ -90,7 +91,9 @@ function AppRoutes() {
             <Route
                 element={
                     <ProtectedRoute role="company">
-                        <MainLayout role="company" />
+                        <RecruiterAccessGate>
+                            <MainLayout role="company" />
+                        </RecruiterAccessGate>
                     </ProtectedRoute>
                 }
             >

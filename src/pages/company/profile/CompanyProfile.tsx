@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 
 import { Building2, Plus, Users } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routers/routePaths";
 import ui from "../../../features/company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import Button from "../../../components/common/button/Button";
@@ -20,7 +20,6 @@ import { Spinner } from "../../../components/common";
 import { useJobListings } from "../../../components/shared/jobs/useJobListings";
 import { jobService } from "../../../services/jobService";
 import { getCompanyProfile } from "../../../services/companyProfileService";
-import { ensureRecruiterProfileForPosting } from "../../../services/recruiterProfileService";
 import { apiErrorMessage } from "../../../services/api";
 import type { CompanyProfileResponse } from "../../../types/authTypes";
 import ProfileFeedback from "../../../components/shared/profile/profile-feedback/ProfileFeedback";
@@ -111,13 +110,13 @@ function LiveCompanyProfile({ section, onSectionChange }: {
     onSectionChange: (section: ProfileSection) => void;
 }) {
     const email = localStorage.getItem("accountEmail");
+    const navigate = useNavigate();
     const [company, setCompany] = useState<CompanyProfileResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [requiresLogin, setRequiresLogin] = useState(false);
     const [editing, setEditing] = useState(false);
     const [saved, setSaved] = useState("");
-    const [linkError, setLinkError] = useState("");
     const [missing, setMissing] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
@@ -162,13 +161,8 @@ function LiveCompanyProfile({ section, onSectionChange }: {
         setMissing(false);
         setError("");
         setEditing(false);
-        setLinkError("");
-        if (wasMissing) {
-            void ensureRecruiterProfileForPosting(updated.companyId).then(() => {
-                setSaved("Đã tạo hồ sơ doanh nghiệp và liên kết tài khoản tuyển dụng.");
-            }).catch((error: unknown) => {
-                setLinkError(apiErrorMessage(error, "Chưa liên kết được tài khoản tuyển dụng."));
-            });
+        if (updated.verificationStatus === "PENDING") {
+            navigate(ROUTES.RECRUITER.DASHBOARD, { replace: true });
         }
     }
 
@@ -209,9 +203,6 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                         {saved}
                     </ProfileFeedback>
                 )}
-                {linkError && <ProfileFeedback variant="error">
-                    {linkError}{" "}<button type="button" className={ui.textButton} onClick={() => onSectionChange("Đội ngũ")}>Mở mục Đội ngũ</button>
-                </ProfileFeedback>}
                 {company && <CompanyRecords company={company} />}
             </>}
             {section === "Đội ngũ" && !loading && <div className={styles.stack}><CompanyTeam company={company} email={email} /></div>}
