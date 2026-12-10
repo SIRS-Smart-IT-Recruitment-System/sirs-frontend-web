@@ -49,12 +49,6 @@ const provinces = [
     "Tuyên Quang", "Vĩnh Long",
 ];
 
-const quickTitles = [
-    { title: "Senior Backend Engineer", specialty: "Backend", level: "Senior" },
-    { title: "Fullstack React/Node", specialty: "", level: "" },
-    { title: "DevOps Engineer", specialty: "DevOps/Cloud", level: "" },
-] as const;
-
 const perks = [
     { label: "MacBook Pro", icon: Laptop },
     { label: "Bảo hiểm sức khỏe cao cấp", icon: HeartPulse },
@@ -561,16 +555,6 @@ function CreateJobWizard() {
                                             <label htmlFor="wizard-title">{requiredLabel("Chức danh công việc")}</label>
                                             <input className="wizard-input" id="wizard-title" required maxLength={255} aria-invalid={invalid("wizard-title") || undefined}
                                                 value={posting.title} placeholder="VD: Senior Backend Engineer" onChange={(event) => update("title", event.target.value)} />
-                                            <div className="wizard-suggestions">
-                                                <span>Gợi ý nhanh</span>
-                                                {quickTitles.map(({ title, specialty, level }) => (
-                                                    <button type="button" className="wizard-chip" key={title} onClick={() => {
-                                                        update("title", title);
-                                                        if (specialty) update("specialty", specialty);
-                                                        if (level) update("level", level);
-                                                    }}><Plus size={13} />{title}</button>
-                                                ))}
-                                            </div>
                                         </div>
 
                                         <FieldGroup id="wizard-specialty" label={requiredLabel("Nhóm chuyên môn")} invalid={invalid("wizard-specialty")}>

@@ -570,15 +570,10 @@
     gap: 5px;
 }
 
-.wizard-suggestions > span,
 .wizard-hint {
     margin: 0;
     color: var(--wizard-muted);
     font-size: .8125rem;
-}
-
-.wizard-suggestions > span {
-    margin-right: 3px;
 }
 
 .wizard-chip {
