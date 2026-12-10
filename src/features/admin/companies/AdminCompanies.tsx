@@ -124,6 +124,7 @@ interface AdminCompanyDetailModalProps {
 export function AdminCompanyDetailModal({
     company, isSubmitting, onClose, onApprove, onOpenReject,
 }: AdminCompanyDetailModalProps) {
+    const missingEmail = company?.verificationStatus === "PENDING" && !company.email?.trim();
     return (
         <Modal
             isOpen={Boolean(company)}
@@ -143,7 +144,7 @@ export function AdminCompanyDetailModal({
                         )}
 
                         {company.verificationStatus === "PENDING" && (
-                            <Button variant="primary" loading={isSubmitting} onClick={() => onApprove(company)}>
+                            <Button variant="primary" loading={isSubmitting} disabled={missingEmail} onClick={() => onApprove(company)}>
                                 Duyệt doanh nghiệp
                             </Button>
                         )}
@@ -170,8 +171,8 @@ export function AdminCompanyDetailModal({
                         </div>
 
                         <div className={shared.detailItem}>
-                            <span className={shared.detailLabel}>Email liên hệ</span>
-                            <span className={shared.detailValue}>{company.email || "—"}</span>
+                            <span className={shared.detailLabel}>Email nhận kết quả duyệt</span>
+                            <span className={shared.detailValue}>{missingEmail ? "Doanh nghiệp cần bổ sung email" : company.email || "—"}</span>
                         </div>
 
                         <div className={shared.detailItem}>

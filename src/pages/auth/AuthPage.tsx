@@ -346,6 +346,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
                     onBack={() => setCurrentPage("roleSelect")}
                     onSubmit={handleRegisterCompany}
                     isLoading={isRegistering}
+                    collectContactEmail={Boolean(pendingPhoneAuth && !pendingPhoneAuth.account.email?.trim())}
                 />
             )}
 

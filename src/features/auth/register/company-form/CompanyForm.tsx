@@ -8,11 +8,13 @@ interface CompanyFormProps {
     onBack?: () => void;
     onSubmit?: (data: CompanyProfileRequest) => Promise<void>;
     isLoading?: boolean;
+    collectContactEmail?: boolean;
 }
 
 const CompanyForm = ({
     onSubmit,
     isLoading: externalLoading = false,
+    collectContactEmail = false,
 }: CompanyFormProps) => {
     const [internalLoading, setInternalLoading] = useState(false);
     const isLoading = externalLoading || internalLoading;
@@ -21,6 +23,7 @@ const CompanyForm = ({
     const [address, setAddress] = useState("");
     const [businessId, setBusinessId] = useState("");
     const [representative, setRepresentative] = useState("");
+    const [contactEmail, setContactEmail] = useState("");
 
     const [errors, setErrors] = useState({
         companyName: "",
@@ -76,6 +79,7 @@ const CompanyForm = ({
                     headquartersAddress: address.trim(),
                     businessRegistrationNumber: businessId.trim(),
                     legalRepresentative: representative.trim(),
+                    contactEmail: collectContactEmail ? contactEmail.trim() : undefined,
                 });
             } finally {
                 setInternalLoading(false);
@@ -90,7 +94,10 @@ const CompanyForm = ({
                 <p>Quản trị viên sẽ duyệt hồ sơ trước khi bạn có thể sử dụng tính năng tuyển dụng.</p>
             </div>
 
-            <form onSubmit={(e) => e.preventDefault()}>
+            <form onSubmit={(event) => {
+                event.preventDefault();
+                void handleCompleteRegister();
+            }}>
                 <div className={styles.formGroup}>
                     <Input
                         type="text"
@@ -159,11 +166,24 @@ const CompanyForm = ({
                     />
                 </div>
 
+                {collectContactEmail && (
+                    <div className={styles.formGroup}>
+                        <Input
+                            type="email"
+                            autoComplete="email"
+                            label="Email nhận kết quả duyệt"
+                            value={contactEmail}
+                            onChange={(event) => setContactEmail(event.target.value)}
+                            maxLength={255}
+                            required
+                        />
+                    </div>
+                )}
+
                 <Button
-                    type="button"
+                    type="submit"
                     variant="primary"
                     className={styles.submitButton}
-                    onClick={handleCompleteRegister}
                     disabled={isLoading}
                 >
                     {isLoading ? (

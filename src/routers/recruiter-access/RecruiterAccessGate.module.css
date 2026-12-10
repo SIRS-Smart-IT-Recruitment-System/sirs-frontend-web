@@ -1,62 +1,271 @@
+.page {
+    --enrollment-ink: #152d46;
+    --enrollment-copy: #456079;
+    --enrollment-surface: #f4f8fc;
+    --enrollment-line: #cfdfed;
+    --enrollment-accent: #14549d;
+    min-height: 100dvh;
+    background: var(--enrollment-surface);
+    color: var(--enrollment-ink);
+    color-scheme: light;
+}
+
+.header,
+.main {
+    width: min(100% - 48px, 1104px);
+    margin-inline: auto;
+}
+
+.header {
+    display: flex;
+    min-height: 76px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--enrollment-line);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    height: 56px;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+}
+
+.brand img {
+    display: block;
+    width: 156px;
+    height: auto;
+}
+
+.main {
+    padding-block: clamp(32px, 8vw, 104px);
+}
+
 .panel {
     display: grid;
-    justify-items: start;
-    gap: 12px;
-    min-width: 0;
-    width: min(100%, 490px);
+    gap: clamp(32px, 5vw, 64px);
+    width: min(100%, 680px);
     margin-inline: auto;
-    padding: clamp(18px, 4vw, 30px);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    color: var(--color-text-primary);
+    padding: clamp(24px, 5vw, 60px);
+    border: 1px solid var(--enrollment-line);
+    border-radius: 16px;
+    background: #fff;
 }
 
-.icon {
-    display: grid;
-    width: 46px;
-    height: 46px;
-    place-items: center;
-    border-radius: var(--radius-md);
-    background: var(--color-info-bg);
-    color: var(--color-primary);
+.panel[data-pending] {
+    width: 100%;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    align-items: center;
 }
 
-.panel h1 {
-    margin: 0;
-    font-size: 1.375rem;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
+.summary,
+.progress {
+    min-width: 0;
 }
 
-.companyName, .description, .reason p, .error {
-    margin: 0;
-    overflow-wrap: anywhere;
+.summary h1 {
+    margin: 0 0 16px;
+    color: var(--enrollment-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.875rem, 4.2vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
 }
 
 .companyName {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 0 0 16px;
+    color: var(--enrollment-ink);
     font-weight: 700;
 }
 
+.companyName svg {
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--enrollment-accent);
+}
+
+.companyName,
+.description,
+.reason p,
+.error {
+    overflow-wrap: anywhere;
+}
+
 .description {
-    color: var(--color-text-secondary);
+    max-width: 48ch;
+    margin: 0;
+    color: var(--enrollment-copy);
+    font-size: 1rem;
+    line-height: 1.65;
 }
 
 .reason {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
+    margin-block: 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
     background: var(--color-danger-bg);
-    color: var(--color-text-primary);
+}
+
+.reason p {
+    margin: 4px 0 0;
 }
 
 .error {
+    margin-block: 16px 0;
     color: var(--color-danger);
 }
 
 .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 26px;
+}
+
+.homeAction,
+.refresh,
+.signOut {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    margin-top: 4px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.homeAction {
+    padding: 10px 16px;
+    background: var(--enrollment-accent);
+    color: #fff;
+}
+
+.homeAction:hover {
+    background: #103f77;
+}
+
+.refresh,
+.signOut {
+    padding-inline: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--enrollment-accent);
+    cursor: pointer;
+}
+
+.refresh:hover:not(:disabled),
+.signOut:hover:not(:disabled) {
+    background: #edf4fc;
+}
+
+.refresh:disabled,
+.signOut:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.page :is(a, button):focus-visible {
+    outline: 2px solid var(--enrollment-accent);
+    outline-offset: 3px;
+}
+
+.progress {
+    padding: 24px 0 24px clamp(24px, 4vw, 48px);
+    border-inline-start: 1px solid var(--enrollment-line);
+}
+
+.progress h2 {
+    margin: 0 0 18px;
+    color: var(--enrollment-ink);
+    font-size: 1.125rem;
+    letter-spacing: -0.015em;
+}
+
+.steps {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    color: var(--enrollment-copy);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.stepIcon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid var(--enrollment-line);
+    border-radius: 50%;
+}
+
+.steps [data-step="complete"] .stepIcon {
+    border-color: #c1dfd2;
+    background: #e7f3ee;
+    color: #22654f;
+}
+
+.steps [aria-current="step"] {
+    color: var(--enrollment-accent);
+    font-weight: 700;
+}
+
+.steps [aria-current="step"] .stepIcon {
+    border-color: var(--enrollment-accent);
+    background: var(--enrollment-accent);
+    color: #fff;
+}
+
+.mailNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--enrollment-line);
+    color: var(--enrollment-copy);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.mailNote svg {
+    flex-shrink: 0;
+    color: var(--enrollment-accent);
+}
+
+@media (max-width: 760px) {
+    .header,
+    .main {
+        width: min(100% - 32px, 600px);
+    }
+
+    .panel[data-pending] {
+        grid-template-columns: 1fr;
+    }
+
+    .progress {
+        padding: 24px 0 0;
+        border-inline-start: 0;
+        border-top: 1px solid var(--enrollment-line);
+    }
 }
