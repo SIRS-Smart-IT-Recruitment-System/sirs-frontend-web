@@ -1,6 +1,6 @@
 
 import { isAxiosError } from "axios";
-import api from "./api";
+import api, { isLegacyProfileError } from "./api";
 import type {
     CompanyProfileRequest,
     CompanyProfileResponse,
@@ -34,6 +34,7 @@ export const getCompanyProfile = async (
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) return null;
+        if (isLegacyProfileError(error, "Hồ sơ công ty chưa được khởi tạo!")) return null;
         throw error;
     }
 };
