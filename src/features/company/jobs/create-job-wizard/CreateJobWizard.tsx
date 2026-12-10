@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import {
     ArrowLeft, ArrowRight, BadgeCheck, BriefcaseBusiness, CalendarClock, Check, ChevronDown, Circle,
     ClipboardCheck, Cloud, Code2, Database, Eye, Gift, Globe2, HeartPulse, Laptop,
-    ListChecks, LockKeyhole, MapPin, Monitor, Plus, RadioTower, Save, Send,
+    ListChecks, LockKeyhole, MapPin, Minus, Monitor, Plus, RadioTower, Save, Send,
     Server, ShieldCheck, Smartphone, Sparkles, Wallet, X,
 } from "lucide-react";
 import { generatePath, Link } from "react-router-dom";
@@ -255,6 +255,7 @@ function PipelineBuilder({ rounds, onChange, invalid }: {
 }) {
     const [name, setName] = useState("");
     const [feedback, setFeedback] = useState("");
+    const roundNameInput = useRef<HTMLInputElement>(null);
 
     function addRound() {
         const value = name.trim();
@@ -263,34 +264,47 @@ function PipelineBuilder({ rounds, onChange, invalid }: {
             setFeedback("Vòng phỏng vấn này đã có trong quy trình.");
             return;
         }
-        const offer = rounds.findIndex((round) => round.name === "Offer");
+        const offer = rounds.findIndex((round) => sameLabel(round.name, "Offer"));
         const added = { name: value, enabled: true };
         onChange(offer < 0 ? [...rounds, added] : [...rounds.slice(0, offer), added, ...rounds.slice(offer)]);
         setName("");
         setFeedback("");
     }
 
+    function removeRound(round: PipelineRound, button: HTMLButtonElement) {
+        const row = button.closest("li");
+        const adjacentRow = row?.nextElementSibling ?? row?.previousElementSibling;
+        const nextControl = adjacentRow?.querySelector<HTMLInputElement>("input") ?? roundNameInput.current;
+        onChange(rounds.filter((item) => item !== round));
+        nextControl?.focus({ preventScroll: true });
+    }
+
     let position = 0;
     return (
         <FieldGroup id="wizard-pipeline" label={requiredLabel("Quy trình phỏng vấn")} invalid={invalid}>
-            <p className="wizard-hint">Chọn các vòng sẽ hiển thị cho ứng viên.</p>
-            <ol className="wizard-pipeline">
-                {rounds.map((round) => (
-                    <li key={round.name} data-enabled={round.enabled}>
-                        <span className="wizard-round-number" aria-hidden="true">{round.enabled ? ++position : "—"}</span>
-                        <label className="wizard-switch-row">
-                            <span>{round.name}</span>
-                            <input type="checkbox" checked={round.enabled} onChange={() => onChange(rounds.map((item) => item === round ? { ...item, enabled: !item.enabled } : item))} />
-                            <span className="wizard-switch" aria-hidden="true" />
-                        </label>
-                        {!pipelineDefaults.includes(round.name) && (
-                            <button type="button" className="wizard-icon-button" aria-label={`Xóa vòng ${round.name}`} onClick={() => onChange(rounds.filter((item) => item !== round))}><X size={16} /></button>
-                        )}
-                    </li>
-                ))}
-            </ol>
+            <p className="wizard-hint">
+                {rounds.length > 0 ? "Chọn các vòng sẽ hiển thị cho ứng viên." : "Thêm một vòng phỏng vấn để tiếp tục."}
+            </p>
+            {rounds.length > 0 && (
+                <ol className="wizard-pipeline">
+                    {rounds.map((round) => (
+                        <li key={round.name} data-enabled={round.enabled}>
+                            <span className="wizard-round-number" aria-hidden="true">{round.enabled ? ++position : "—"}</span>
+                            <label className="wizard-switch-row">
+                                <span>{round.name}</span>
+                                <input type="checkbox" checked={round.enabled} onChange={() => onChange(rounds.map((item) => item === round ? { ...item, enabled: !item.enabled } : item))} />
+                                <span className="wizard-switch" aria-hidden="true" />
+                            </label>
+                            <button type="button" className="wizard-remove-round" aria-label={`Xóa vòng ${round.name}`}
+                                onClick={(event) => removeRound(round, event.currentTarget)}>
+                                <Minus size={17} aria-hidden="true" />
+                            </button>
+                        </li>
+                    ))}
+                </ol>
+            )}
             <div className="wizard-inline-input">
-                <input className="wizard-input" aria-label="Tên vòng tùy chỉnh" placeholder="Tên vòng tùy chỉnh" maxLength={100} value={name}
+                <input ref={roundNameInput} className="wizard-input" aria-label="Tên vòng tùy chỉnh" placeholder="Tên vòng tùy chỉnh" maxLength={100} value={name}
                     onChange={(event) => { setName(event.target.value); setFeedback(""); }}
                     onKeyDown={(event) => {
                         if (event.key !== "Enter" || event.nativeEvent.isComposing) return;

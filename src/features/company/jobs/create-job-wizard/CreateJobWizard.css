@@ -795,8 +795,7 @@
 }
 
 .wizard-skill button,
-.wizard-add-skill,
-.wizard-icon-button {
+.wizard-add-skill {
     display: grid;
     flex: none;
     place-items: center;
@@ -810,8 +809,7 @@
 }
 
 .wizard-skill button:hover,
-.wizard-add-skill:hover,
-.wizard-icon-button:hover {
+.wizard-add-skill:hover {
     background: var(--wizard-accent-soft);
 }
 
@@ -855,6 +853,44 @@
 
 .wizard-pipeline li + li {
     border-top: 1px solid var(--wizard-line);
+}
+
+.wizard-remove-round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--wizard-line);
+    border-radius: var(--wizard-radius);
+    background: var(--wizard-field);
+    color: var(--wizard-error);
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.wizard-remove-round:is(:hover, :focus-visible) {
+    border-color: var(--wizard-error);
+    background: var(--wizard-accent-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wizard-remove-round {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .wizard-pipeline li:is(:hover, :has(:focus-visible)) .wizard-remove-round {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (pointer: coarse) {
+    .wizard-remove-round {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 .wizard-round-number {
