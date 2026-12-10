@@ -232,6 +232,15 @@
     color: var(--color-text-muted);
 }
 
+.layout[data-guest-home] .search:has(input:focus-visible) {
+    outline: 2px solid var(--color-text-muted);
+    outline-offset: -2px;
+}
+
+.layout[data-guest-home] .search input:focus-visible {
+    outline: none;
+}
+
 .layout[data-guest-home] .auth {
     color: var(--color-text-primary);
     gap: clamp(12px, 2vw, 22px);
