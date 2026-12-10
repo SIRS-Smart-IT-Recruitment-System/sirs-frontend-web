@@ -162,7 +162,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
         setError("");
         setEditing(false);
         if (updated.verificationStatus === "PENDING") {
-            navigate(ROUTES.RECRUITER.DASHBOARD, { replace: true });
+            navigate(ROUTES.RECRUITER.ENROLLMENT, { replace: true });
         }
     }
 

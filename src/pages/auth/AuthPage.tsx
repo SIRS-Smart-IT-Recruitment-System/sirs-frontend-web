@@ -240,11 +240,11 @@ function AuthPageContent({ mode }: AuthPageProps) {
             if (ticket) {
                 finishEmailRegistration(true);
             } else {
-                navigate(ROUTES.RECRUITER.DASHBOARD, { replace: true });
+                navigate(ROUTES.RECRUITER.ENROLLMENT, { replace: true });
             }
         } catch (error) {
             if (sessionSaved) {
-                navigate(ROUTES.RECRUITER.PROFILE, {
+                navigate(ROUTES.RECRUITER.ENROLLMENT, {
                     replace: true,
                     state: {
                         enrollmentWarning: `Tài khoản đã được tạo. ${apiErrorMessage(error, "Chưa xác nhận được hồ sơ doanh nghiệp.")}`,

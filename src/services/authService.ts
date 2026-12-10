@@ -232,6 +232,13 @@ export function saveSession(account: AuthResponse, identifier: string) {
     }
 }
 
+export function updateSessionRole(role: string) {
+    const previous = localStorage.getItem("role");
+    if (previous === role || !localStorage.getItem("accessToken")) return;
+    localStorage.setItem("role", role);
+    window.dispatchEvent(new StorageEvent("storage", { key: "role", oldValue: previous, newValue: role }));
+}
+
 export function getSessionAvatarUrl() {
     return asHttpUrl(localStorage.getItem("accountAvatarUrl"));
 }

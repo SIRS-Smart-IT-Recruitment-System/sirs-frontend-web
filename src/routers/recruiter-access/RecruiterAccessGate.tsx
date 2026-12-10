@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Building2, Clock3, RefreshCw } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import Button from "../../components/common/button/Button";
 import Spinner from "../../components/common/spinner/Spinner";
+import { ROLE } from "../../constants/role";
 import EditCompanyModal from "../../features/company/profile/edit-company-modal/EditCompanyModal";
 import AuthLayout from "../../layouts/templates/auth-layout/AuthLayout";
 import { apiErrorMessage } from "../../services/api";
-import { logout } from "../../services/authService";
+import { logout, updateSessionRole } from "../../services/authService";
 import { getCompanyAccess, getCompanyProfile } from "../../services/companyProfileService";
 import type { CompanyAccess, CompanyProfileResponse } from "../../types/authTypes";
 import { ROUTES } from "../routePaths";
@@ -21,7 +22,7 @@ const states = {
     },
     PENDING: {
         title: "Hồ sơ doanh nghiệp đang chờ duyệt",
-        description: "Bạn có thể sử dụng các chức năng tuyển dụng sau khi quản trị viên duyệt hồ sơ.",
+        description: "Tài khoản sẽ được kích hoạt với vai trò Nhà tuyển dụng sau khi quản trị viên duyệt thông tin doanh nghiệp.",
     },
     REJECTED: {
         title: "Hồ sơ doanh nghiệp cần bổ sung",
@@ -29,9 +30,10 @@ const states = {
     },
 };
 
-function RecruiterAccessGate({ children }: { children: ReactNode }) {
+function RecruiterAccessGate({ children }: { children?: ReactNode }) {
     const { pathname, state } = useLocation();
     const navigate = useNavigate();
+    const isEnrollment = children === undefined;
     const [checked, setChecked] = useState<{ path: string; access?: CompanyAccess; error?: string }>();
     const [editError, setEditError] = useState("");
     const [attempt, setAttempt] = useState(0);
@@ -44,6 +46,8 @@ function RecruiterAccessGate({ children }: { children: ReactNode }) {
         void getCompanyAccess(controller.signal)
             .then((result) => {
                 if (controller.signal.aborted) return;
+                const role = result.verificationStatus === "VERIFIED" ? ROLE.RECRUITER : ROLE.RECRUITER_APPLICANT;
+                if (role === ROLE.RECRUITER || isEnrollment) updateSessionRole(role);
                 setChecked({ path: pathname, access: result });
             })
             .catch((cause: unknown) => {
@@ -54,7 +58,7 @@ function RecruiterAccessGate({ children }: { children: ReactNode }) {
                 });
             });
         return () => controller.abort();
-    }, [pathname, attempt]);
+    }, [pathname, attempt, isEnrollment]);
 
     const result = checked?.path === pathname ? checked : undefined;
     const access = result?.access;
@@ -97,7 +101,8 @@ function RecruiterAccessGate({ children }: { children: ReactNode }) {
     }
 
     const status = access?.verificationStatus;
-    if (status === "VERIFIED") return children;
+    if (status === "VERIFIED") return children ?? <Navigate to={ROUTES.RECRUITER.DASHBOARD} replace />;
+    if (status && !isEnrollment) return <Navigate to={ROUTES.RECRUITER.ENROLLMENT} replace state={state} />;
 
     const screen = status ? states[status] : undefined;
     const registrationWarning = status === "MISSING" && typeof state?.enrollmentWarning === "string"

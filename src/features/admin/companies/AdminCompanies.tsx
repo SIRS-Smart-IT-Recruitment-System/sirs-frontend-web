@@ -6,7 +6,7 @@
  *   – AdminRejectCompanyModal : Modal nhập lý do từ chối
  *   – AdminCompaniesView      : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
-import { Eye, CheckCircle2, XCircle, Building2, FileText, ExternalLink, Search } from "lucide-react";
+import { Eye, Building2, FileText, ExternalLink, Search } from "lucide-react";
 import { Badge, Button, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminCompanyItem, CompanyVerificationStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
@@ -35,15 +35,11 @@ function getVerificationBadge(status: CompanyVerificationStatus) {
 interface AdminCompanyTableProps {
     companies: AdminCompanyItem[];
     isLoading: boolean;
-    isSubmitting: boolean;
     onViewDetail: (company: AdminCompanyItem) => void;
-    onApprove: (company: AdminCompanyItem) => void;
-    onOpenReject: (company: AdminCompanyItem) => void;
 }
 
 export function AdminCompanyTable({
-    companies, isLoading, isSubmitting,
-    onViewDetail, onApprove, onOpenReject,
+    companies, isLoading, onViewDetail,
 }: AdminCompanyTableProps) {
     if (isLoading) {
         return (
@@ -105,29 +101,6 @@ export function AdminCompanyTable({
                                             <Eye size={14} />
                                             Chi tiết
                                         </button>
-
-                                        {comp.verificationStatus === "PENDING" && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    className={`${shared.iconActionBtn} ${shared.btnApprove}`}
-                                                    disabled={isSubmitting}
-                                                    onClick={() => onApprove(comp)}
-                                                >
-                                                    <CheckCircle2 size={14} />
-                                                    Duyệt
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={`${shared.iconActionBtn} ${shared.btnReject}`}
-                                                    disabled={isSubmitting}
-                                                    onClick={() => onOpenReject(comp)}
-                                                >
-                                                    <XCircle size={14} />
-                                                    Từ chối
-                                                </button>
-                                            </>
-                                        )}
                                     </div>
                                 </td>
                             </tr>
@@ -391,10 +364,7 @@ export default function AdminCompaniesView({
                             <AdminCompanyTable
                                 companies={companies}
                                 isLoading={false}
-                                isSubmitting={isSubmitting}
                                 onViewDetail={onSelectCompany}
-                                onApprove={onApprove}
-                                onOpenReject={onOpenReject}
                             />
 
                             {companies.length > 0 && (

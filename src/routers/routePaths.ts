@@ -19,6 +19,7 @@ export const ROUTES = {
     },
 
     RECRUITER: {
+        ENROLLMENT: "/company/enrollment",
         DASHBOARD: "/company/dashboard",
         PROFILE: "/company/profile",
         JOBS: "/company/jobs",
@@ -47,5 +48,7 @@ export function getDashboardPath(role: string | null | undefined) {
             return ROUTES.CANDIDATE.DASHBOARD;
         case ROLE.RECRUITER:
             return ROUTES.RECRUITER.DASHBOARD;
+        case ROLE.RECRUITER_APPLICANT:
+            return ROUTES.RECRUITER.ENROLLMENT;
     }
 }

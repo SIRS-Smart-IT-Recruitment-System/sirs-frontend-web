@@ -24,6 +24,7 @@ import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 import PublicJobDetailPage from "../pages/public/jobs/PublicJobDetailPage";
 import ProtectedRoute from "./ProtectedRoute";
+import { ROLE } from "../constants/role";
 import RecruiterAccessGate from "./recruiter-access/RecruiterAccessGate";
 import { PUBLIC_JOB_RESULTS, ROUTES } from "./routePaths";
 
@@ -54,6 +55,15 @@ function AppRoutes() {
 
             <Route path={ROUTES.AUTH_OAUTH_CALLBACK} element={<SocialLoginCallback />} />
             <Route path="/auth/callback" element={<SocialLoginCallback />} />
+
+            <Route
+                path={ROUTES.RECRUITER.ENROLLMENT}
+                element={
+                    <ProtectedRoute allowedRoles={[ROLE.RECRUITER_APPLICANT, ROLE.RECRUITER]}>
+                        <RecruiterAccessGate />
+                    </ProtectedRoute>
+                }
+            />
 
             <Route
                 element={
