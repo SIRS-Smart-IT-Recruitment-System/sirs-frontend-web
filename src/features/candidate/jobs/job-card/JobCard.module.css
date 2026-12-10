@@ -1,101 +1,142 @@
 .card {
+    --job-card-ink: #182f45;
+    --job-card-muted: #5c5148;
+    --job-card-accent: #973f30;
+    --job-card-accent-hover: #752e23;
+    --job-card-surface: #fff8ed;
+    --job-card-tint: #f3e4d2;
+    --job-card-line: #d2bfa8;
+    --job-card-radius: 6px;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
-    padding: clamp(14px, 2vw, 20px);
-    border: 1px solid #e9ebf4;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 1px 2px #29364d08;
+    padding: 18px 20px 12px;
+    border: 1px solid var(--job-card-line);
+    border-radius: var(--job-card-radius);
+    background: var(--job-card-surface);
+    color: var(--job-card-ink);
+    line-height: 1.45;
+}
+
+.card :focus-visible {
+    outline: 2px solid var(--job-card-accent);
+    outline-offset: 2px;
 }
 
 .header {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    display: grid;
+    grid-template-areas: "mark identity salary bookmark";
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
+    align-items: start;
+    gap: 10px 14px;
 }
 
 .companyMark {
+    grid-area: mark;
     display: grid;
-    flex: none;
-    width: 44px;
-    height: 44px;
     place-items: center;
-    border-radius: 10px;
-    background: #e8edff;
-    color: #1751cf;
-    font-weight: var(--font-weight-bold);
+    width: 43px;
+    height: 43px;
+    border-radius: var(--job-card-radius);
+    background: var(--job-card-tint);
+    color: var(--job-card-accent-hover);
+    font-size: .875rem;
+    font-weight: 700;
 }
 
 .identity {
-    flex: 1;
+    grid-area: identity;
     min-width: 0;
 }
 
 .identity h3 {
-    font-size: 1rem;
-    line-height: 1.32;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.14;
+    letter-spacing: -.025em;
     overflow-wrap: anywhere;
 }
 
-.identity p, .meta, .footer, .salary small {
-    color: var(--jobs-muted);
-    font-size: .85rem;
-}
-
 .identity p {
-    margin-top: 3px;
-}
-
-.bookmark, .bookmarkPreview {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border: 1px solid #e7ebf7;
-    border-radius: 8px;
-    background: #f4f6ff;
-    color: #445c83;
-}
-
-.bookmark:hover, .bookmark[aria-pressed="true"] {
-    border-color: #c2d1fc;
-    background: #e6edff;
-    color: #2154cc;
-}
-
-.bookmark[aria-pressed="true"] svg {
-    fill: #c4d5ff;
+    margin-top: 4px;
+    color: var(--job-card-muted);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
 }
 
 .salary {
-    font-size: 1.18rem;
+    grid-area: salary;
+    min-width: 0;
+    padding: 0 12px;
+    border-inline-start: 1px solid var(--job-card-line);
+}
+
+.salary dt {
+    color: var(--job-card-muted);
+    font-size: .75rem;
+}
+
+.salary dd {
+    margin: 2px 0 0;
+    color: var(--job-card-accent-hover);
+    font-size: 1.0625rem;
     font-weight: 700;
-    letter-spacing: -.02em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .salary small {
-    font-weight: var(--font-weight-bold);
-    letter-spacing: normal;
+    color: var(--job-card-muted);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.bookmark {
+    grid-area: bookmark;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--job-card-line);
+    border-radius: var(--job-card-radius);
+    background: transparent;
+    color: var(--job-card-accent-hover);
+}
+
+button.bookmark:is(:hover, [aria-pressed="true"]) {
+    border-color: var(--job-card-accent);
+    background: var(--job-card-tint);
+}
+
+.bookmark[aria-pressed="true"] svg {
+    fill: var(--job-card-accent);
 }
 
 .meta, .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 12px;
+    gap: 5px 16px;
+    min-width: 0;
+    color: var(--job-card-muted);
+    font-size: .8125rem;
 }
 
-.meta span, .detailLink {
+.meta li, .date, .detailLink {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.meta svg, .suggestion svg {
+.meta svg, .date svg, .detailLink svg, .suggestion svg {
     flex: none;
-    color: #2154cc;
+    color: var(--job-card-accent);
 }
 
 .suggestion {
@@ -103,11 +144,11 @@
     align-items: flex-start;
     gap: 7px;
     padding: 8px 10px;
-    border-radius: 8px;
-    background: #eef1ff;
-    color: #214aab;
-    font-size: .85rem;
-    line-height: 1.45;
+    border-radius: var(--job-card-radius);
+    background: var(--job-card-tint);
+    color: var(--job-card-accent-hover);
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
 }
 
 .suggestion svg {
@@ -116,16 +157,68 @@
 
 .tags {
     gap: 5px;
-    padding: 0;
-    margin: 0;
 }
 
 .tags li {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: #f0f3fa;
-    color: #45597a;
-    font-size: .79rem;
+    max-width: 100%;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--job-card-tint);
+    color: var(--job-card-accent-hover);
+    overflow-wrap: anywhere;
+}
+
+.pipeline {
+    display: grid;
+    gap: 7px;
+    padding-top: 12px;
+    border-top: 1px solid var(--job-card-line);
+    color: var(--job-card-muted);
+    font-size: .8125rem;
+}
+
+.pipeline strong {
+    color: var(--job-card-ink);
+}
+
+.pipeline ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 10px;
+}
+
+.pipeline li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.roundIndex {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--job-card-line);
+    border-radius: 50%;
+    background: var(--job-card-tint);
+    color: var(--job-card-accent-hover);
+    font-size: .7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pipeline li:not(:last-child)::after {
+    flex: none;
+    width: 12px;
+    height: 1px;
+    margin-inline-start: 3px;
+    background: var(--job-card-line);
+    content: "";
 }
 
 .footer {
@@ -133,68 +226,74 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px 12px;
+    gap: 4px 12px;
     margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid #eef1f7;
+    padding: 7px 0 0;
+    border-top: 1px solid var(--job-card-line);
+    color: var(--job-card-muted);
+    font-size: .8125rem;
 }
 
 .detailLink {
     min-height: 36px;
-    padding: 5px 11px;
-    border-radius: 8px;
-    background: var(--jobs-blue);
-    color: #fff;
+    margin-inline-start: auto;
+    color: var(--job-card-accent-hover);
     font-weight: 700;
 }
 
-.detailLink:hover {
-    background: #184bc7;
-    color: #fff;
+a.detailLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
-.pipeline {
-    display: grid;
-    gap: 6px;
-    color: #45597a;
-    font-size: .8rem;
+@container (max-width: 440px) {
+    .header {
+        grid-template-areas: "mark identity bookmark" "salary salary salary";
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .identity h3 {
+        font-size: 1.3125rem;
+    }
+
+    .salary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--job-card-tint);
+    }
+
+    .salary dd {
+        margin: 0;
+        font-size: .9375rem;
+    }
+
+    .pipeline ol {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .pipeline li {
+        align-items: flex-start;
+        min-height: 30px;
+        padding-block: 4px;
+    }
+
+    .pipeline li:not(:last-child)::after {
+        position: absolute;
+        inset: 26px auto -4px 10px;
+        width: 1px;
+        height: auto;
+        margin: 0;
+    }
 }
 
-.pipeline ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pipeline li {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.pipeline li span {
-    display: grid;
-    flex: none;
-    width: 20px;
-    height: 20px;
-    place-items: center;
-    border-radius: 50%;
-    background: #e8edff;
-    color: #2154cc;
-    font-size: .7rem;
-    font-weight: 700;
-}
-
-.pipeline li:not(:last-child)::after {
-    width: 10px;
-    height: 1px;
-    margin-left: 3px;
-    background: #cdd7ec;
-    content: "";
+@media (max-width: 460px) {
+    .card {
+        padding: 14px 13px 8px;
+    }
 }

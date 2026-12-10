@@ -1017,15 +1017,6 @@
     text-underline-offset: 2px;
 }
 
-.wizard-preview {
-    --jobs-muted: #526179;
-    --jobs-blue: #2356c5;
-    padding: 10px;
-    border: 1px solid var(--wizard-line);
-    border-radius: var(--wizard-radius);
-    background: var(--wizard-surface);
-}
-
 .wizard-choice--publish {
     align-items: flex-start;
     min-height: 77px;
@@ -1098,6 +1089,15 @@
     color: var(--wizard-ink);
     font-weight: 750;
     overflow-wrap: anywhere;
+}
+
+.wizard-success-share {
+    --facebook-share-align: center;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 16px;
+    padding: 12px 0;
+    border-block: 1px solid var(--wizard-line);
 }
 
 .wizard-success-actions {

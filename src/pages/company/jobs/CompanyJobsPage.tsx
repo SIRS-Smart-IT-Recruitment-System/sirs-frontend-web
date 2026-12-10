@@ -19,6 +19,7 @@ import Badge from "../../../components/common/badge/Badge";
 import Button from "../../../components/common/button/Button";
 import Input from "../../../components/common/input/Input";
 import Modal from "../../../components/common/modal/Modal";
+import FacebookJobShare from "../../../features/company/jobs/facebook-job-share/FacebookJobShare";
 import JobFormModal from "../../../features/company/jobs/job-form-modal/JobFormModal";
 import type { JobDraft } from "../../../features/company/jobs/job-form-modal/JobFormModal";
 import { Spinner } from "../../../components/common";
@@ -271,7 +272,12 @@ function CompanyJobsPage() {
                                 <div><dt>Hình thức</dt><dd>{focused.workType || "—"}</dd></div>
                             </dl>
                             <p>{focusedDetail.loading ? "Đang tải mô tả…" : focusedDetail.job?.description || focused.description || "Chưa có mô tả tin."}</p>
-                            {focused.status === "Đang mở" && <Link className={s.primaryLink} to={ROUTES.RECRUITER.CANDIDATES + "?" + new URLSearchParams({job: focused.title})}>Xem ứng viên phù hợp →</Link>}
+                            {focused.status === "Đang mở" && (
+                                <>
+                                    <FacebookJobShare key={focused.id} job={focusedDetail.job ?? focused} />
+                                    <Link className={s.primaryLink} to={ROUTES.RECRUITER.CANDIDATES + "?" + new URLSearchParams({job: focused.title})}>Xem ứng viên phù hợp →</Link>
+                                </>
+                            )}
                         </aside></div>
                     ) : (
                         <div className={styles.emptyState}>

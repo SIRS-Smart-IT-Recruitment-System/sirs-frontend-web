@@ -9,6 +9,7 @@ import {
 import { generatePath, Link } from "react-router-dom";
 
 import JobCard from "../../../candidate/jobs/job-card/JobCard";
+import FacebookJobShare from "../facebook-job-share/FacebookJobShare";
 import { ROUTES } from "../../../../routers/routePaths";
 import { apiErrorMessage } from "../../../../services/api";
 import { getCompanyProfile } from "../../../../services/companyProfileService";
@@ -362,7 +363,8 @@ function CreateJobWizard() {
     const preview: JobPreview = {
         id: "", title: posting.title.trim() || "Chức danh công việc", company,
         initials: company.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase(),
-        location: posting.location.trim(), salary,
+        location: posting.location.trim(), salary, salaryCurrency: posting.salaryCurrency,
+        salaryAmountMin: posting.salaryMin ?? undefined, salaryAmountMax: posting.salaryMax ?? undefined,
         salaryMin: posting.salaryCurrency === "VND" ? (posting.salaryMin ?? 0) / 1_000_000 : 0,
         salaryMax: posting.salaryCurrency === "VND" ? (posting.salaryMax ?? 0) / 1_000_000 : 0,
         level: posting.level, workType: workModes.find((mode) => mode.value === posting.workMode)?.label || "",
@@ -486,6 +488,7 @@ function CreateJobWizard() {
     }
 
     const invalid = (field: string) => invalidFields.includes(field);
+    const publicJob = posting.publishMode === "PUBLIC" && savedJob?.status === "Đang mở" ? savedJob : undefined;
 
     return (
         <div className="wizard-page">
@@ -502,10 +505,11 @@ function CreateJobWizard() {
                     <p>{savedJob.title}</p>
                     {posting.publishMode === "SCHEDULED" && <p>Tin sẽ công khai lúc {scheduleFormat.format(schedule)} (giờ Việt Nam).</p>}
                     <dl className="wizard-job-code"><dt>Mã tin đăng</dt><dd>{savedJob.id}</dd></dl>
+                    {publicJob && <div className="wizard-success-share"><FacebookJobShare job={publicJob} /></div>}
                     <div className="wizard-success-actions">
                         <Link className="wizard-button wizard-button--secondary" to={ROUTES.RECRUITER.JOBS}>Về danh sách tin</Link>
-                        {posting.publishMode === "PUBLIC" && (
-                            <Link className="wizard-button wizard-button--primary" to={generatePath(ROUTES.PUBLIC_JOB_DETAIL, { id: savedJob.id })}>Xem tin công khai<ArrowRight size={18} /></Link>
+                        {publicJob && (
+                            <Link className="wizard-button wizard-button--primary" to={generatePath(ROUTES.PUBLIC_JOB_DETAIL, { id: publicJob.id })}>Xem tin công khai<ArrowRight size={18} /></Link>
                         )}
                     </div>
                 </section>
@@ -751,9 +755,7 @@ function CreateJobWizard() {
 
                                         <section className="wizard-review-section" aria-labelledby="wizard-preview-title">
                                             <h3 id="wizard-preview-title"><Eye size={19} />Xem trước thẻ việc làm</h3>
-                                            <div className="wizard-preview">
-                                                <JobCard job={preview} preview />
-                                            </div>
+                                            <JobCard job={preview} preview />
                                         </section>
                                     </>
                                 )}
