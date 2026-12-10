@@ -87,8 +87,9 @@
     color: var(--color-primary);
 }
 
-.keyword:focus-within {
-    border-color: var(--color-focus);
+.keyword:has(input:focus-visible) {
+    outline: 2px solid var(--color-text-muted);
+    outline-offset: -2px;
 }
 
 .keyword svg {
@@ -110,6 +111,10 @@
     color: var(--color-text-muted);
 }
 
+.keyword input:focus-visible {
+    outline: none;
+}
+
 .searchFields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -123,6 +128,21 @@
     align-items: end;
     min-width: 0;
     color: var(--color-text-secondary);
+}
+
+.searchSelect :global(.dropdown-field:is(:hover, [aria-expanded="true"]):not(:disabled):not([aria-invalid="true"])) {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.searchSelect :global(.dropdown-field[aria-expanded="true"] svg) {
+    color: var(--color-text-muted);
+}
+
+.searchSelect :global(.dropdown-field:focus-visible) {
+    outline: 2px solid var(--color-text-muted);
+    outline-offset: -2px;
 }
 
 .primary {
