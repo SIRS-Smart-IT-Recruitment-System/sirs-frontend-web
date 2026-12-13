@@ -66,9 +66,9 @@
     padding: 8px 12px;
     border-radius: 8px;
     font-size: var(--font-size-label);
-    color: #047857;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    color: var(--color-success);
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success-border);
 }
 
 .verifiedBanner {
@@ -78,13 +78,13 @@
     gap: 10px;
     padding: 10px 12px;
     border-radius: 10px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success-border);
 }
 
 .verifiedText {
     font-size: var(--font-size-label);
-    color: #047857;
+    color: var(--color-success);
     font-weight: var(--font-weight-medium);
 }
 

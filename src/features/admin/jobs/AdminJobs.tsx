@@ -57,7 +57,7 @@ export function AdminJobTable({
     if (jobs.length === 0) {
         return (
             <div className={shared.emptyState}>
-                <BriefcaseBusiness size={36} color="#94A3B8" />
+                <BriefcaseBusiness size={36} color="var(--color-text-muted)" />
                 <p>Không có tin tuyển dụng nào phù hợp với bộ lọc.</p>
             </div>
         );

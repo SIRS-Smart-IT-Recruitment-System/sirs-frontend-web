@@ -39,7 +39,11 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const deadline = job?.deadline ? jobDeadlineISO(job.deadline) : undefined;
     const search = typeof state?.candidateJobSearch === "string" && state.candidateJobSearch.startsWith("?")
         ? state.candidateJobSearch : "";
-    const backPath = publicView ? PUBLIC_JOB_RESULTS : ROUTES.CANDIDATE.JOBS + search;
+    const dashboardSearch = state?.candidateDashboardSearch;
+    const candidateBackPath = typeof dashboardSearch === "string" && (!dashboardSearch || dashboardSearch.startsWith("?"))
+        ? { pathname: ROUTES.CANDIDATE.DASHBOARD, search: dashboardSearch, hash: PUBLIC_JOB_RESULTS.hash }
+        : ROUTES.CANDIDATE.JOBS + search;
+    const backPath = publicView ? PUBLIC_JOB_RESULTS : candidateBackPath;
     const isCandidate = Boolean(localStorage.getItem("accessToken"))
         && localStorage.getItem("role")?.toUpperCase() === ROLE.CANDIDATE;
 

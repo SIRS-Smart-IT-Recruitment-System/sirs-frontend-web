@@ -60,7 +60,7 @@ export function AdminUserTable({
     if (users.length === 0) {
         return (
             <div className={shared.emptyState}>
-                <Users size={36} color="#94A3B8" />
+                <Users size={36} color="var(--color-text-muted)" />
                 <p>Không tìm thấy tài khoản người dùng nào phù hợp.</p>
             </div>
         );

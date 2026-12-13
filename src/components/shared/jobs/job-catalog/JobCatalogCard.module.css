@@ -1,0 +1,230 @@
+.stack small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .055em;
+    line-height: 1.25;
+}
+
+.primary {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 17px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    color: var(--color-text-primary);
+    text-align: center;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.primary:hover {
+    background: var(--color-surface-hover);
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 20px 23px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.initials {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--color-primary);
+    background: var(--color-surface-inset);
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.suggestion {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: var(--color-success);
+    font-size: var(--font-size-label);
+}
+
+.suggestion svg {
+    flex: none;
+    margin-top: 3px;
+}
+
+.cardTop,
+.cardBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cardTop {
+    align-items: flex-start;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tags span {
+    padding: 3px 9px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tags span:first-child {
+    background: var(--color-primary-soft);
+}
+
+.salary {
+    text-align: right;
+}
+
+.salary strong {
+    color: var(--color-text-primary);
+    font-size: clamp(1.22rem, 2vw, 1.6rem);
+    line-height: 1.05;
+}
+
+.salary small {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-text-secondary);
+    font-size: .67rem;
+    letter-spacing: .06em;
+}
+
+.jobIdentity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block: 12px;
+}
+
+.jobIdentity h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.16rem, 2.2vw, 1.48rem);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+.jobIdentity h3 a:hover {
+    color: var(--color-primary);
+}
+
+.meta {
+    display: flex;
+    gap: 5px 12px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    color: var(--color-text-secondary);
+    font-size: .83rem;
+}
+
+.meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.meta svg {
+    flex: none;
+}
+
+.stack {
+    padding: 11px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-inset);
+}
+
+.stack ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 7px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stack li {
+    padding: 3px 7px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+    font-size: .8rem;
+}
+
+.cardBottom {
+    margin-top: 14px;
+}
+
+.cardBottom p {
+    flex: 1 1 220px;
+    color: var(--color-success);
+    font-size: .83rem;
+}
+
+.cardBottom > div {
+    display: flex;
+    gap: 7px;
+    margin-left: auto;
+}
+
+.bookmark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+.bookmark:hover {
+    background: var(--color-surface-hover);
+}
+
+.bookmark[aria-pressed="true"] svg {
+    fill: var(--color-surface-hover);
+}
+
+@media (max-width: 680px) {
+    .card {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 370px) {
+    .initials {
+        width: 40px;
+        height: 40px;
+    }
+}

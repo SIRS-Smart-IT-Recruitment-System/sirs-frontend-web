@@ -77,12 +77,12 @@
 .tabBtnActive {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-text-on-dark);
 }
 
 .tabBtnActive:hover {
     background-color: var(--color-primary-hover);
-    color: var(--color-text-white);
+    color: var(--color-text-on-dark);
 }
 
 .filtersRow {
@@ -189,33 +189,33 @@
 }
 
 .btnApprove {
-    color: #047857;
+    color: var(--color-success);
     background-color: var(--color-success-bg);
-    border-color: #A7F3D0;
+    border-color: var(--color-success-border);
 }
 
 .btnApprove:hover:not(:disabled) {
-    background-color: #D1FAE5;
+    background-color: var(--color-success-bg);
 }
 
 .btnReject {
-    color: #B91C1C;
+    color: var(--color-danger);
     background-color: var(--color-danger-bg);
-    border-color: #FECACA;
+    border-color: var(--color-danger-border);
 }
 
 .btnReject:hover:not(:disabled) {
-    background-color: #FEE2E2;
+    background-color: var(--color-danger-bg);
 }
 
 .btnWarn {
-    color: #B45309;
+    color: var(--color-warning);
     background-color: var(--color-warning-bg);
-    border-color: #FDE68A;
+    border-color: var(--color-warning-border);
 }
 
 .btnWarn:hover:not(:disabled) {
-    background-color: #FEF3C7;
+    background-color: var(--color-warning-bg);
 }
 
 .tableFooter {

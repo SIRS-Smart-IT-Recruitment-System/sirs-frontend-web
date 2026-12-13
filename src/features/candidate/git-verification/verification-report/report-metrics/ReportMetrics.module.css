@@ -5,8 +5,8 @@
 }
 
 .metricCardItem {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
     border-radius: 16px;
     padding: 20px;
     display: flex;

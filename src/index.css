@@ -4,49 +4,56 @@
        1. COLOR PALETTE
     ================================= */
 
-    /* Brand Colors */
-    --color-primary: #1554A5;
-    --color-primary-hover: #124785;
-    --color-accent: #2196F3;
-    --color-accent-hover: #1976D2;
-    --color-light-blue: #90CAF9;
+    /* Editorial hiện đại: xanh mực, cát ấm, đỏ đất */
+    --color-primary: #973f30;
+    --color-primary-hover: #783025;
+    --color-primary-soft: #eed1c3;
+    --color-primary-subtle: #f3e4d2;
 
     /* Background & Surface */
-    --color-background: #E3F2FD;
-    --color-workspace: #F3F7FC;
-    --color-surface: #FFFFFF;
-    --color-surface-secondary: #F8FAFC;
-    --color-surface-hover: #F1F5F9;
+    --color-background: #f3e9d8;
+    --color-background-accent: #ebddc7;
+    --color-workspace: var(--color-background);
+    --color-surface: #faf2e5;
+    --color-surface-secondary: #f7eddf;
+    --color-surface-inset: #f6eddf;
+    --color-surface-hover: #ead5bf;
+    --color-surface-inverse: #182f45;
+    --gradient-ink: linear-gradient(125deg, var(--color-surface-inverse), #30485a);
 
     /* Text */
-    --color-text-primary: #0F172A;
-    --color-text-secondary: #475569;
-    --color-text-muted: #596A7F;
-    --color-text-white: #FFFFFF;
+    --color-text-primary: var(--color-surface-inverse);
+    --color-text-secondary: #4c4842;
+    --color-text-muted: #615951;
+    --color-text-on-dark: #fff5e6;
+    --color-text-on-dark-muted: #e5d5c2;
 
     /* Border */
-    --color-border: #D1D5DB;
-    --color-border-light: #E2E8F0;
-    --color-border-focus: #1554A5;
+    --color-border: #b9a488;
+    --color-border-light: #ccbba3;
+    --color-border-focus: var(--color-focus);
 
     /* Status Colors */
-    --color-success: #067647;
-    --color-danger: #B42318;
-    --color-warning: #F59E0B;
-    --color-info: #2196F3;
+    --color-success: #246247;
+    --color-danger: #9d2734;
+    --color-warning: #81531b;
+    --color-info: #34566b;
 
     /* Status Background */
-    --color-success-bg: #ECFDF5;
-    --color-danger-bg: #FEF2F2;
-    --color-warning-bg: #FFFBEB;
-    --color-info-bg: #EFF6FF;
+    --color-success-bg: #e7efe4;
+    --color-danger-bg: #f7e3e0;
+    --color-warning-bg: #f4e8cd;
+    --color-info-bg: #eaf0ef;
+    --color-success-border: #b4cab4;
+    --color-danger-border: #dfb1aa;
+    --color-warning-border: #ddc38e;
 
     /* Overlay */
-    --color-overlay: rgba(0, 0, 0, 0.5);
+    --color-overlay: rgb(24 47 69 / .55);
 
     /* Focus */
-    --color-focus: #1565C0;
-    --color-disabled: #64748B;
+    --color-focus: var(--color-text-muted);
+    --color-disabled: #73695e;
 
 
     /* =================================
@@ -55,6 +62,7 @@
 
     /* Font Family */
     --font-primary: Arial, "Liberation Sans", sans-serif;
+    --font-heading: Cambria, "Times New Roman", "Liberation Serif", serif;
 
     /* Font Size */
     --font-size-heading-1: 32px;
@@ -77,7 +85,7 @@
 
     /* Line Height */
     --line-height-heading: 1.25;
-    --letter-spacing-heading: -0.015em;
+    --letter-spacing-heading: normal;
     --line-height-body: 1.6;
     --line-height-label: 1.5;
     --control-height: 44px;
@@ -88,9 +96,9 @@
     ================================= */
 
     --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --radius-xl: 8px;
     --radius-full: 9999px;
 
 
@@ -103,6 +111,7 @@
 
     --border-style-solid: solid;
     --border-style-dashed: dashed;
+    --border-subtle: var(--border-width-thin) solid var(--color-border-light);
 
 
     /* =================================
@@ -119,19 +128,21 @@
     --spacing-8: 40px;
     --spacing-9: 48px;
     --spacing-10: 64px;
+    --job-home-width: 1220px;
+    --job-home-gutter: clamp(16px, 4vw, 48px);
 
 
     /* =================================
        6. BOX SHADOW
     ================================= */
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.10);
-    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.12);
+    --shadow-sm: 0 1px 2px rgb(56 38 22 / .05);
+    --shadow-md: 0 4px 12px rgb(56 38 22 / .08);
+    --shadow-lg: 0 14px 38px rgb(56 38 22 / .10);
+    --shadow-xl: 0 20px 44px rgb(56 38 22 / .14);
 
     /* Focus Shadow */
-    --shadow-focus: 0 0 0 3px rgba(33, 150, 243, 0.15);
+    --shadow-focus: 0 0 0 2px color-mix(in srgb, var(--color-focus) 24%, transparent);
 
 
     /* =================================
@@ -178,6 +189,7 @@ html {
     font-synthesis-weight: none;
     font-size: 16px;
     scroll-behavior: smooth;
+    color-scheme: light;
 }
 
 body {
@@ -207,10 +219,11 @@ body {
    12. GLOBAL ELEMENTS
 ========================================= */
 
-/* Form Elements */
+/* Editorial headings */
 h1,
 h2,
 h3 {
+    font-family: var(--font-heading);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-heading);
 }
@@ -272,7 +285,7 @@ a:focus-visible {
 ========================================= */
 
 ::selection {
-    color: var(--color-text-white);
+    color: var(--color-text-on-dark);
     background-color: var(--color-primary);
 }
 

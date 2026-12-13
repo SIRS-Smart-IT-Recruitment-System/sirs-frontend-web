@@ -39,7 +39,7 @@ function ReportScorecard({
                         cy="70"
                         r={radius}
                         fill="none"
-                        stroke="#3B82F6"
+                        stroke="var(--color-primary-soft)"
                         strokeWidth="10"
                         strokeLinecap="round"
                         strokeDasharray={circumference}
@@ -91,7 +91,7 @@ function ReportScorecard({
                         fontSize: 13,
                     }}
                 >
-                    <span style={{ color: "#94A3B8" }}>
+                    <span style={{ color: "var(--color-text-on-dark-muted)" }}>
                         Dự án chấm:
                     </span>
                     <strong style={{ color: "white" }}>

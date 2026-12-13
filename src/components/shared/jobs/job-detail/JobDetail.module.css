@@ -3,7 +3,7 @@
 .companyCard {
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-xl);
-    background: #fff;
+    background: var(--color-surface);
     box-shadow: var(--shadow-sm);
 }
 
@@ -20,8 +20,8 @@
     place-items: center;
     flex: 0 0 auto;
     border-radius: 14px;
-    background: linear-gradient(145deg, #e7f1ff, #d5e7ff);
-    color: #1554a5;
+    background: linear-gradient(145deg, var(--color-surface-inset), var(--color-primary-subtle));
+    color: var(--color-primary);
     font-weight: var(--font-weight-bold);
     letter-spacing: -.04em;
 }
@@ -40,12 +40,12 @@
     padding: 6px 0;
     border: 0;
     background: transparent;
-    color: #5e748c;
+    color: var(--color-text-muted);
     font-size: var(--font-size-label);
 }
 
 .backLink:hover {
-    color: #1554a5;
+    color: var(--color-primary-hover);
 }
 
 .detailLayout {
@@ -68,9 +68,9 @@
     gap: 18px;
     min-height: 148px;
     padding: 23px;
-    border: 1px solid #e2eaf4;
+    border: 1px solid var(--color-border-light);
     border-radius: var(--radius-xl);
-    background: linear-gradient(125deg, #fff 0%, #f4f9ff 100%);
+    background: linear-gradient(125deg, var(--color-surface) 0%, var(--color-surface-inset) 100%);
     box-shadow: 0 8px 28px rgba(26,56,92,.04);
 }
 
@@ -90,17 +90,17 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #67809a;
+    color: var(--color-text-muted);
     font-size: var(--font-size-label);
 }
 
 .detailCompany svg {
-    color: #2b8a59;
+    color: var(--color-success);
 }
 
 .detailHero h1 {
     margin: 7px 0 12px;
-    color: #16314f;
+    color: var(--color-text-primary);
     font-size: var(--font-size-page-title);
     letter-spacing: var(--letter-spacing-heading);
 }
@@ -143,8 +143,8 @@
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: #edf5ff;
-    color: #3972b3;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
     font-size: 18px;
 }
 
@@ -156,7 +156,7 @@
 .descriptionText {
     max-width: 780px;
     margin: 0;
-    color: #63768c;
+    color: var(--color-text-muted);
     font-size: var(--font-size-body-default);
     line-height: 1.8;
 }
@@ -171,7 +171,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    color: #63768c;
+    color: var(--color-text-muted);
     font-size: var(--font-size-body-default);
     line-height: 1.6;
 }
@@ -184,8 +184,8 @@
     height: 20px;
     margin-top: -1px;
     border-radius: 50%;
-    background: #effaf3;
-    color: #22864a;
+    background: var(--color-surface-inset);
+    color: var(--color-success);
 }
 
 .detailAside {
@@ -198,12 +198,12 @@
 
 .applyCard {
     padding: 21px;
-    border-color: #d7e6f6;
+    border-color: var(--color-border-light);
 }
 
 .applyCard h2 {
     margin: 10px 0 0;
-    color: #1554a5;
+    color: var(--color-primary);
     font-size: 27px;
     letter-spacing: -.04em;
 }
@@ -214,15 +214,15 @@
     gap: 15px;
     margin: 20px 0;
     padding: 17px 0;
-    border-top: 1px solid #edf1f5;
-    border-bottom: 1px solid #edf1f5;
+    border-top: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border-light);
 }
 
 .applyFacts > div {
     display: flex;
     align-items: center;
     gap: 11px;
-    color: #6081a4;
+    color: var(--color-primary);
 }
 
 .applyFacts > div > span {
@@ -234,7 +234,7 @@
 }
 
 .applyFacts strong {
-    color: #344d68;
+    color: var(--color-text-muted);
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-bold);
 }
@@ -269,7 +269,7 @@
 }
 
 .companyCardBrand strong {
-    color: #304a66;
+    color: var(--color-text-muted);
     font-size: var(--font-size-label);
 }
 
@@ -290,7 +290,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
-    color: #60758b;
+    color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: 1.7;
 }
@@ -305,9 +305,9 @@
     gap: 10px;
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #dfe9f4;
+    border: 1px solid var(--color-border-light);
     border-radius: 11px;
-    background: #f8fbff;
+    background: var(--color-surface-inset);
 }
 
 .fileBadge {
@@ -316,8 +316,8 @@
     width: 34px;
     height: 38px;
     border-radius: 8px;
-    background: #e8f1ff;
-    color: #2867aa;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
     font-size: var(--font-size-caption);
     font-weight: var(--font-weight-bold);
 }
@@ -330,7 +330,7 @@
 
 .selectedFile strong {
     overflow: hidden;
-    color: #3e5976;
+    color: var(--color-primary);
     font-size: var(--font-size-label);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -365,7 +365,7 @@
 
 .applyApiNote svg {
     flex: 0 0 auto;
-    color: #7594b5;
+    color: var(--color-text-muted);
 }
 
 .publicDetail {
@@ -380,10 +380,10 @@
     gap: 12px;
     margin: 0 0 12px;
     padding: 10px 12px;
-    border: 1px solid #bfe5ce;
+    border: 1px solid var(--color-success-border);
     border-radius: 10px;
-    background: #f0fbf4;
-    color: #32784e;
+    background: var(--color-surface-inset);
+    color: var(--color-success);
     font-size: var(--font-size-label);
 }
 

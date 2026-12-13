@@ -89,7 +89,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #94A3B8;
+    color: var(--color-text-muted);
     pointer-events: none;
     display: flex;
     align-items: center;

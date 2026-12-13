@@ -1,9 +1,9 @@
 .scorecardHeroCard {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    background: var(--gradient-ink);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--radius-xl);
     padding: 32px 36px;
-    color: #FFFFFF;
+    color: var(--color-text-on-dark);
     display: grid;
     grid-template-columns: 180px 1fr 220px;
     gap: 28px;
@@ -37,21 +37,21 @@
 .gaugeScoreVal {
     font-size: 38px;
     font-weight: var(--font-weight-bold);
-    color: #FFFFFF;
+    color: var(--color-text-on-dark);
     line-height: 1;
 }
 
 .gaugeScoreMax {
     font-size: 10px;
     font-weight: 700;
-    color: #94A3B8;
+    color: var(--color-text-on-dark-muted);
     margin-top: 4px;
     letter-spacing: 0.5px;
 }
 
 .scorecardTitle {
     margin: 0 0 6px;
-    color: #ffffff;
+    color: var(--color-text-on-dark);
     font-size: var(--font-size-heading-2);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-heading);
@@ -59,7 +59,7 @@
 }
 
 .scorecardDescription {
-    color: #94a3b8;
+    color: var(--color-text-on-dark-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-body);
 }
@@ -68,10 +68,10 @@
     display: inline-block;
     margin-bottom: 8px;
     padding: 4px 12px;
-    border: 1px solid #10b981;
+    border: 1px solid var(--color-success-border);
     border-radius: var(--radius-full);
-    background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
+    background: var(--color-success-bg);
+    color: var(--color-success);
     font-size: var(--font-size-caption);
     font-weight: var(--font-weight-bold);
 }

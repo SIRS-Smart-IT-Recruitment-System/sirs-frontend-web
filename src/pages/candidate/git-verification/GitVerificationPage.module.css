@@ -8,7 +8,7 @@
     padding-bottom: var(--spacing-6);
     container-type: inline-size;
     font-family: var(--font-primary);
-    color: var(--color-text-primary, #0F172A);
+    color: var(--color-text-primary);
 }
 .loadingScreen {
     display: grid;
@@ -24,27 +24,27 @@
     gap: 12px;
     width: min(100%, 480px);
     padding: 32px 24px;
-    border: 1px solid var(--color-border, #E2E8F0);
+    border: 1px solid var(--color-border, var(--color-border-light));
     border-radius: 20px;
-    background: #FFFFFF;
+    background: var(--color-surface);
     text-align: center;
 }
 
 .analysisLoadingCard h1 {
     margin: 8px 0 0;
-    color: var(--color-text-primary, #0F172A);
+    color: var(--color-text-primary);
     font-size: clamp(1.125rem, 3vw, 1.5rem);
 }
 
 .analysisLoadingCard p {
     margin: 0;
-    color: var(--color-text-secondary, #475569);
+    color: var(--color-text-secondary, var(--color-text-muted));
 }
 
 .alertError {
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
-    color: #991B1B;
+    background: var(--color-surface-inset);
+    border: 1px solid var(--color-danger-border);
+    color: var(--color-danger);
     padding: 12px 18px;
     border-radius: 12px;
     display: flex;
@@ -54,13 +54,27 @@
 }
 
 .alertSuccess {
-    background: #ECFDF5;
-    border: 1px solid #A7F3D0;
-    color: #065F46;
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success-border);
+    color: var(--color-success);
     padding: 12px 18px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 13.5px;
+}
+
+.pendingReport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-info-bg);
+    color: var(--color-info);
+    font-size: var(--font-size-label);
 }

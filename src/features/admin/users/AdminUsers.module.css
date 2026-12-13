@@ -15,9 +15,9 @@
     margin-top: var(--spacing-4);
     padding: var(--spacing-3) var(--spacing-4);
     border-radius: var(--radius-lg);
-    background-color: #FFF1F2;
-    border: var(--border-width-thin) solid #FECDD3;
-    color: #9F1239;
+    background-color: var(--color-danger-bg);
+    border: var(--border-width-thin) solid var(--color-danger-border);
+    color: var(--color-danger);
     font-size: 13px;
     line-height: 1.6;
 }

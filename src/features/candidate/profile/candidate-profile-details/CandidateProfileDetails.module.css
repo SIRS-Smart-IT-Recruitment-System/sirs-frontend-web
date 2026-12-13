@@ -6,7 +6,7 @@
 }
 
 .percent {
-    color: #2460e8;
+    color: var(--color-primary);
     font-size: 21px;
     font-weight: 700;
 }
@@ -15,7 +15,7 @@
     width: 100%;
     height: 8px;
     margin-top: 5px;
-    accent-color: #405ce9;
+    accent-color: var(--color-text-muted);
 }
 .checkList {
     display: grid;
@@ -27,15 +27,15 @@
     grid-template-columns: 17px minmax(0,1fr) auto;
     align-items: start;
     gap: 7px;
-    color: #52647f;
+    color: var(--color-text-muted);
     font-size: 13px;
     line-height: 1.45;
 }
 .checkList svg {
-    color: #08a879;
+    color: var(--color-success);
 }
 .checkList b {
-    color: #08a879;
+    color: var(--color-success);
     font-size: 12px;
     white-space: nowrap;
 }
@@ -53,10 +53,10 @@
     width: 100%;
     margin-top: 16px;
     padding: 12px;
-    border: 1px solid #d9e5ff;
+    border: 1px solid var(--color-border-light);
     border-radius: 10px;
-    background: #f0f5ff;
-    color: #2354bc;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
     font: inherit;
     font-size: 14px;
     font-weight: var(--font-weight-bold);
@@ -64,15 +64,15 @@
 }
 
 .completeAction:hover {
-    background: #e6efff;
+    background: var(--color-surface-inset);
 }
 
 .verifications article:nth-child(2) .verifyIcon {
-    background: #116a9f;
+    background: var(--color-primary);
 }
 
 .verifications article:nth-child(3) .verifyIcon {
-    background: #355bcc;
+    background: var(--color-primary);
 }
 .verifications article {
     display: grid;
@@ -80,34 +80,34 @@
     align-items: center;
     gap: 9px;
     padding: 10px;
-    border: 1px solid #e3eaf4;
+    border: 1px solid var(--color-border-light);
     border-radius: 10px;
-    background: #fafbfd;
+    background: var(--color-surface-inset);
 }
 .verifyIcon {
     display: grid;
     place-items: center;
-    color: white;
+    color: var(--color-text-on-dark);
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: #14213b;
+    background: var(--color-surface-inverse);
 }
 .verifications strong,.verifications article div span {
     display: block;
 }
 .verifications strong {
-    color: #273752;
+    color: var(--color-text-muted);
     font-size: 12px;
     line-height: 1.4;
 }
 .verifications article div span {
     margin-top: 3px;
-    color: #8290a6;
+    color: var(--color-text-muted);
     font-size: 11px;
 }
 
 .checkList li[data-complete="false"] svg,
 .checkList li[data-complete="false"] b {
-    color: #66768d;
+    color: var(--color-text-muted);
 }

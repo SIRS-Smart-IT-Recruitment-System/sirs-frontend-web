@@ -41,7 +41,7 @@
     content: '';
     width: 5px;
     height: 9px;
-    border: 2px solid var(--color-text-white);
+    border: 2px solid var(--color-text-on-dark);
     border-top: none;
     border-left: none;
     transform: rotate(45deg) translate(-1px, -1px);

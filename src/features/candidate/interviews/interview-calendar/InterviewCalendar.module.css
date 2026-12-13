@@ -1,9 +1,5 @@
 .calendar {
     min-width: 0;
-    overflow: hidden;
-    border: 1px solid #e8ebf5;
-    border-radius: 14px;
-    background: #fff;
 }
 
 .header {
@@ -12,11 +8,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 14px;
+    padding: 12px var(--schedule-gutter);
 }
 
 .header h2 {
-    font-size: 1.13rem;
+    font-size: 1.38rem;
     text-transform: capitalize;
 }
 
@@ -28,12 +24,13 @@
 .header button {
     display: grid;
     place-items: center;
-    min-height: 34px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 4px 8px;
-    border: 0;
-    border-radius: 7px;
-    background: #eff2fc;
-    color: #2154bd;
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-primary);
     font: inherit;
     font-size: .86rem;
     font-weight: 700;
@@ -41,19 +38,53 @@
 }
 
 .header button:hover {
-    background: #dce6ff;
+    background: var(--color-primary-subtle);
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 0 var(--schedule-gutter) 14px;
+    color: var(--color-text-muted);
+    font-size: .83rem;
+}
+
+.legend ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--interview-status-bg);
+    color: var(--interview-status-ink);
+    font-weight: var(--font-weight-semibold);
+}
+
+.legend svg, .day button svg {
+    flex: none;
 }
 
 .grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    border-top: 1px solid #eceefa;
+    border-top: 1px solid var(--color-border-light);
 }
 
 .weekday {
     padding: 7px 3px;
-    background: #f3f5fd;
-    color: #536686;
+    background: var(--color-surface-inset);
+    color: var(--color-text-muted);
     text-align: center;
     font-size: .79rem;
     font-weight: 700;
@@ -67,10 +98,9 @@
 .day {
     min-height: 75px;
     min-width: 0;
-    overflow: hidden;
     padding: 4px;
-    border-top: 1px solid #eceefa;
-    border-right: 1px solid #eceefa;
+    border-top: 1px solid var(--color-border-light);
+    border-right: 1px solid var(--color-border-light);
 }
 
 .day:nth-child(7n) {
@@ -78,8 +108,8 @@
 }
 
 .day[data-outside="true"] {
-    background: #fafbff;
-    color: #677993;
+    background: var(--color-surface-inset);
+    color: var(--color-text-muted);
 }
 
 .day time {
@@ -92,8 +122,8 @@
 
 .day time[aria-current="date"] {
     border-radius: 50%;
-    color: #fff;
-    background: #235ce8;
+    color: var(--color-text-on-dark);
+    background: var(--color-primary);
     font-weight: 700;
 }
 
@@ -103,13 +133,13 @@
     justify-content: flex-start;
     gap: 4px;
     width: 100%;
-    min-height: 26px;
+    min-height: 36px;
     margin-top: 4px;
     padding: 2px 4px;
     border: 0;
     border-radius: 5px;
-    color: #1b4cae;
-    background: #e7efff;
+    color: var(--interview-status-ink);
+    background: var(--interview-status-bg);
     cursor: pointer;
 }
 
@@ -121,22 +151,8 @@
     font-size: .78rem;
 }
 
-.day button span {
-    width: 6px;
-    height: 6px;
-    flex: none;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.day button[data-status="completed"], .day button[data-status="offer"] {
-    background: #e6f9f0;
-    color: #096d51;
-}
-
-.day button[data-status="rescheduled"] {
-    background: #fff1d7;
-    color: #8d4d08;
+.day button:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
 }
 
 @media (max-width: 610px) {
@@ -149,7 +165,8 @@
     }
 
     .day {
-        min-height: 53px;
+        min-height: 64px;
+        padding-inline: 3px;
     }
 
     .day button strong {

@@ -4,28 +4,18 @@ import {
     BriefcaseBusiness,
     CalendarDays,
     MapPin,
-    Sparkles,
 } from "lucide-react";
 import { generatePath, Link, useLocation } from "react-router-dom";
 import { ROUTES } from "../../../../routers/routePaths";
 import type { JobPreview } from "../../../../types/jobTypes";
 import styles from "./JobCard.module.css";
 
-interface JobCardProps {
-    job: JobPreview;
-    suggestion?: string;
-}
+type JobCardProps = { job: JobPreview } & (
+    | { preview: true; onRemove?: never }
+    | { preview?: false; onRemove: () => void }
+);
 
-type JobCardActionProps = { preview: true; saved?: never; onToggleSaved?: never }
-    | { preview?: false; saved: boolean; onToggleSaved: () => void };
-
-function JobCard({
-    job,
-    saved,
-    preview,
-    suggestion,
-    onToggleSaved,
-}: JobCardProps & JobCardActionProps) {
+function JobCard({ job, preview, onRemove }: JobCardProps) {
     const { search } = useLocation();
     const position = [job.level, job.workType].filter(Boolean).join(" · ");
     const tags = [...new Set([job.category, ...(job.technologies ?? []), ...(job.niceToHaveSkills ?? [])])].filter(Boolean);
@@ -36,7 +26,7 @@ function JobCard({
         : "";
 
     return (
-        <article className={styles.card}>
+        <article className={styles.card} data-saved={!preview || undefined}>
             <header className={styles.header}>
                 <span className={styles.companyMark} aria-hidden="true">{job.initials}</span>
                 <div className={styles.identity}>
@@ -53,9 +43,9 @@ function JobCard({
                     <button
                         type="button"
                         className={styles.bookmark}
-                        aria-label={(saved ? "Bỏ lưu " : "Lưu ") + job.title}
-                        aria-pressed={saved}
-                        onClick={onToggleSaved}
+                        aria-label={"Bỏ lưu " + job.title}
+                        title="Bỏ lưu"
+                        onClick={onRemove}
                     >
                         <Bookmark size={17} aria-hidden="true" />
                     </button>
@@ -67,10 +57,6 @@ function JobCard({
                     {job.location && <li><MapPin size={15} aria-hidden="true" />{job.location}</li>}
                     {position && <li><BriefcaseBusiness size={15} aria-hidden="true" />{position}</li>}
                 </ul>
-            )}
-
-            {suggestion && (
-                <p className={styles.suggestion}><Sparkles size={16} aria-hidden="true" />{suggestion}</p>
             )}
 
             {tags.length > 0 && (

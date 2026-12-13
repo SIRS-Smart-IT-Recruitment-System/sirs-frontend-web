@@ -2,7 +2,7 @@
     margin: 0 0 0 6px;
     padding: 0 0 0 20px;
     list-style: none;
-    border-inline-start: 2px solid #dce5f6;
+    border-inline-start: 2px solid var(--color-border-light);
 }
 
 .timeline li {
@@ -23,10 +23,10 @@
     left: -27px;
     width: 12px;
     height: 12px;
-    border: 2px solid white;
+    border: 2px solid var(--color-surface);
     border-radius: 50%;
-    background: #3173d6;
-    box-shadow: 0 0 0 1px #a8c6ef;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary-soft);
 }
 
 .timeline li:first-child::before {
@@ -40,6 +40,6 @@
 }
 
 .timeline time {
-    color: #355784;
+    color: var(--color-primary);
     font-variant-numeric: tabular-nums;
 }

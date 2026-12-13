@@ -5,7 +5,7 @@
     justify-content: center;
     min-height: 240px;
     padding: 28px;
-    border: 1px dashed #d9e3ee;
+    border: 1px dashed var(--color-border-light);
     border-radius: 16px;
     background: rgba(255,255,255,.7);
     text-align: center;
@@ -18,8 +18,8 @@
     height: 52px;
     margin-bottom: 14px;
     border-radius: 16px;
-    background: #eff6ff;
-    color: #5681b4;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
 }
 
 .emptyState h3 {

@@ -37,7 +37,7 @@
     justify-content: center;
     flex-shrink: 0;
     color: var(--color-danger);
-    background-color: #FEF2F2;
+    background-color: var(--color-surface-inset);
     border-radius: var(--radius-md);
 }
 

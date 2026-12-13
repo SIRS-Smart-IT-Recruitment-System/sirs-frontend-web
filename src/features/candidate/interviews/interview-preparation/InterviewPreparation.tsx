@@ -1,11 +1,7 @@
 import { useState } from "react";
-import {
-    ClipboardCheck,
-    Lightbulb,
-    Mic,
-    ShieldCheck,
-} from "lucide-react";
+import { ChevronDown, ClipboardCheck, Mic } from "lucide-react";
 import { Link } from "react-router-dom";
+import Button from "../../../../components/common/button/Button";
 import { ROUTES } from "../../../../routers/routePaths";
 import styles from "./InterviewPreparation.module.css";
 
@@ -27,38 +23,28 @@ const preparationTips = [
 
 function InterviewPreparation() {
     return (
-        <aside
-            className={styles.aside}
-            aria-label="Chuẩn bị phỏng vấn"
-        >
-            <DeviceCheck />
-            <section className={styles.sideCard}>
-                <div className={styles.sideHeading}>
-                    <span>
-                        <Lightbulb size={19} />
-                    </span>
-                    <h2>Mẹo chuẩn bị phỏng vấn</h2>
-                </div>
-                <ol className={styles.tips}>
-                    {preparationTips.map(({ title, description }) => (
-                        <li key={title}>
-                            <strong>{title}</strong>
-                            <p>{description}</p>
-                        </li>
-                    ))}
-                </ol>
-            </section>
-            <section className={styles.sideCard}>
-                <div className={styles.sideHeading}>
-                    <span>
-                        <ShieldCheck size={19} />
-                    </span>
-                    <h2>Hồ sơ kỹ thuật</h2>
-                </div>
-                <p>Kiểm tra CV và repo GitHub bạn dự định trao đổi với nhà tuyển dụng.</p>
-                <Link to={ROUTES.CANDIDATE.GIT_VERIFICATION}>Mở đánh giá Git</Link>
-            </section>
-        </aside>
+        <details className={styles.preparation}>
+            <summary>
+                <ClipboardCheck size={19} aria-hidden="true" />
+                Chuẩn bị phỏng vấn
+                <ChevronDown size={18} aria-hidden="true" />
+            </summary>
+            <div className={styles.content}>
+                <section>
+                    <h2>Mẹo chuẩn bị</h2>
+                    <ul className={styles.tips}>
+                        {preparationTips.map(({ title, description }) => (
+                            <li key={title}>
+                                <strong>{title}</strong>
+                                <p>{description}</p>
+                            </li>
+                        ))}
+                    </ul>
+                    <Link to={ROUTES.CANDIDATE.GIT_VERIFICATION}>Mở đánh giá Git</Link>
+                </section>
+                <DeviceCheck />
+            </div>
+        </details>
     );
 }
 
@@ -90,22 +76,18 @@ function DeviceCheck() {
     }
 
     return (
-        <section className={styles.sideCard}>
-            <div className={styles.sideHeading}>
-                <span>
-                    <ClipboardCheck size={19} />
-                </span>
-                <h2>Kiểm tra trước phỏng vấn</h2>
-            </div>
+        <section>
+            <h2>Kiểm tra thiết bị</h2>
             <p>Kiểm tra trình duyệt có nhận micro và camera hay chưa.</p>
-            <button
+            <Button
                 type="button"
+                variant="outline"
                 className={styles.deviceCheck}
                 onClick={() => void checkDevices()}
                 disabled={loading}
             >
-                <Mic size={17} /> {loading ? "Đang kiểm tra…" : "Kiểm tra micro & camera"}
-            </button>
+                <Mic size={17} aria-hidden="true" /> {loading ? "Đang kiểm tra…" : "Kiểm tra micro và camera"}
+            </Button>
             {message && (
                 <p
                     role="status"

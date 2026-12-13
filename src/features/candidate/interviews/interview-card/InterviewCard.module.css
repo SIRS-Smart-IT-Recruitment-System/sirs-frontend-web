@@ -1,177 +1,96 @@
-.cardFooter button {
+.row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px clamp(12px, 2.2vw, 24px);
+    padding-block: 16px;
+}
+
+.row + .row {
+    border-top: var(--border-subtle);
+}
+
+.date {
+    display: grid;
+    place-content: center;
+    gap: 3px;
+    width: 70px;
+    min-height: 68px;
+    border-radius: var(--radius-sm);
+    background: var(--interview-status-bg);
+    color: var(--interview-status-ink);
+    text-align: center;
+}
+
+.date span {
+    font: 400 1.9rem/1 var(--font-heading);
+}
+
+.date small {
+    font-size: .75rem;
+}
+
+.content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.content h3 {
+    font-size: clamp(1.05rem, 1.7vw, 1.29rem);
+    line-height: 1.25;
+}
+
+.content p {
+    margin-top: 3px;
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+}
+
+.content .when {
+    margin-top: 5px;
+    color: var(--color-text-muted);
+    font-size: .83rem;
+}
+
+.when strong {
+    color: var(--color-text-primary);
+}
+
+.action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    min-height: 38px;
-    padding: 7px 11px;
-    border: 0;
-    border-radius: 8px;
-    color: #194cb8;
-    background: #edf1ff;
-    font: inherit;
-    font-size: .87rem;
-    font-weight: 700;
-    text-align: center;
-    cursor: pointer;
-}
-
-.card {
-    border: 1px solid #eaedf6;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 1px 2px #26375808;
-}
-
-.card {
-    --status-color: #087b58;
-    --status-bg: #e5f9ef;
-    --status-border: #0dae7d;
-    border-left: 4px solid var(--status-border);
-    overflow: hidden;
-}
-
-.card[data-status="upcoming"]:not(:first-child) {
-    --status-color: #2155ca;
-    --status-bg: #e8efff;
-    --status-border: #2e64ec;
-}
-
-.card[data-status="completed"] {
-    --status-color: #435473;
-    --status-bg: #ebeff7;
-    --status-border: #a3aec8;
-}
-
-.card[data-status="offer"] {
-    --status-color: #00634a;
-    --status-bg: #d6f7e9;
-    --status-border: #067555;
-}
-
-.card[data-status="rescheduled"] {
-    --status-color: #854807;
-    --status-bg: #fff0d6;
-    --status-border: #eaa52b;
-}
-
-.cardBody {
-    display: grid;
-    gap: 11px;
-    padding: clamp(15px, 2vw, 22px);
-}
-
-.cardHeading {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-}
-
-.companyIcon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    color: #205cdb;
-    background: #eef2ff;
-}
-
-.cardHeading > div > div {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.cardHeading h2 {
-    font-size: 1.14rem;
-    line-height: 1.23;
-    letter-spacing: -.015em;
-}
-
-.cardHeading p {
-    color: #1e53ce;
-    font-size: .87rem;
-    font-weight: 700;
-}
-
-.status {
-    display: inline-flex;
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: var(--status-bg);
-    color: var(--status-color);
-    font-size: .75rem;
-    font-weight: 700;
-}
-
-.cardTime strong {
-    font-size: 1.1rem;
-}
-
-.cardTime p {
-    color: var(--interview-muted);
-    font-size: .84rem;
-}
-
-.format {
-    display: inline-flex;
-    justify-self: start;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 7px;
-    border-radius: 6px;
-    background: #f3f5f9;
-    color: #415777;
-    font-size: .83rem;
-}
-
-.notes, .preparation {
-    display: flex;
-    align-items: flex-start;
     gap: 8px;
-    padding: 9px 11px;
-    border-radius: 8px;
-    background: #f3f6fa;
-    color: #394b65;
-    font-size: .88rem;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
 }
 
-.notes strong, .preparation strong {
-    color: #354d78;
-    font-size: .83rem;
+.action:hover {
+    background: var(--color-primary-subtle);
 }
 
-.preparation {
-    background: #e9eeff;
-}
+@media (max-width: 560px) {
+    .row {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+    }
 
-.notes svg, .preparation svg {
-    flex: none;
-    color: #2358cf;
-}
+    .date {
+        width: 54px;
+        min-height: 60px;
+    }
 
-.cardFooter {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 7px;
-    padding: 9px clamp(15px, 2vw, 22px);
-    border-top: 1px solid #f0f1f7;
-    background: #f8fafd;
-}
-
-.cardFooter button {
-    min-height: 33px;
-}
-
-.cardFooter .primary {
-    background: var(--interview-blue);
-    color: #fff;
-}
-
-.cardFooter button:hover {
-    filter: brightness(.94);
+    .action {
+        grid-column: 2;
+        justify-self: start;
+    }
 }

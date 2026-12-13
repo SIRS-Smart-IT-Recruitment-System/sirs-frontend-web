@@ -1,46 +1,78 @@
 .details {
     display: grid;
-    gap: 10px;
+    gap: 14px;
 }
 
 .details h3 {
-    font-size: 1.07rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.company {
+    margin-top: 4px;
+    color: var(--color-text-secondary);
 }
 
 .details dl {
     display: grid;
-    gap: 6px;
     margin: 0;
+    padding: 4px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-inset);
 }
 
 .details dl div {
     display: grid;
-    grid-template-columns: minmax(88px, .4fr) minmax(0, 1fr);
-    gap: 7px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    background: #f4f6fc;
+    grid-template-columns: minmax(106px, .8fr) minmax(0, 1.6fr);
+    gap: 10px;
+    padding-block: 6px;
+}
+
+.details dl div + div {
+    border-top: var(--border-subtle);
 }
 
 .details dt {
-    color: #4d617d;
+    color: var(--color-text-muted);
 }
 
 .details dd {
     margin: 0;
-    font-weight: 700;
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
 }
 
-.details a {
-    color: #1a52cc;
-    font-weight: 700;
+.notes {
+    display: grid;
+    gap: 10px;
+    color: var(--color-text-secondary);
+}
+
+.notes strong {
+    color: var(--color-text-primary);
+}
+
+.jobLink, .meetingLink {
+    justify-self: start;
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.meetingLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 6px;
 }
 
 .meetingNotice {
     display: flex;
     align-items: flex-start;
     gap: 7px;
-    color: #485f80;
+    color: var(--color-text-muted);
 }
 
 .meetingNotice svg {

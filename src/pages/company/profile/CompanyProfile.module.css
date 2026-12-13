@@ -47,7 +47,7 @@
     padding: 18px 22px;
     border: 1px solid #e7d4ba;
     border-radius: 14px;
-    background: #fffbf4;
+    background: var(--color-surface-inset);
 }
 .loadError > div { flex: 1 1 320px; }
 .loadError h2 { margin-bottom: 4px; }
@@ -61,7 +61,7 @@
     border: 1px solid var(--color-border-light);
 
     border-radius: 16px;
-    background: linear-gradient(105deg, #003f87, #286fb0) top / 100% 52px no-repeat, white;
+    background: var(--gradient-ink) top / 100% 52px no-repeat, var(--color-surface);
 }
 
 .sampleHeader > svg {
@@ -69,7 +69,7 @@
     flex: none;
     padding: 14px;
     border-radius: 16px;
-    background: #edf3fd;
+    background: var(--color-surface-inset);
     color: var(--color-primary);
 }
 
@@ -88,4 +88,4 @@
 
 .sampleHeader > button { margin-left: auto; }
 .specialties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.specialties span { padding: 3px 9px; font-size: 12px; background: #eef0ff; border-radius: 5px; color: #214a84; }
+.specialties span { padding: 3px 9px; font-size: 12px; background: var(--color-surface-inset); border-radius: 5px; color: var(--color-primary); }

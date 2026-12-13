@@ -42,7 +42,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 <Avatar name={item.name} size="lg" />
                 <div>
                     <h2>{item.name}</h2>
-                    <p style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7", fontWeight: 600 }}>
+                    <p style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-info)", fontWeight: 600 }}>
                         <Briefcase size={15} /> {item.matchedJobTitle || item.job}
                     </p>
                 </div>
@@ -54,25 +54,25 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 <section
                     className={s.inset}
                     style={{
-                        background: "linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)",
-                        border: "1px solid #a7f3d0",
+                        background: "var(--color-success-bg)",
+                        border: "1px solid var(--color-success-border)",
                         borderRadius: "10px",
                         padding: "16px",
                     }}
                 >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-                        <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px", color: "#065f46" }}>
-                            <Sparkles size={18} color="#059669" /> Đánh giá độ phù hợp tuyển dụng
+                        <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px", color: "var(--color-success)" }}>
+                            <Sparkles size={18} color="var(--color-success)" /> Đánh giá độ phù hợp tuyển dụng
                         </h3>
                         <span
                             style={{
                                 fontSize: "12px",
                                 fontWeight: 700,
-                                color: item.matchScore >= 80 ? "#15803d" : "#0369a1",
-                                background: item.matchScore >= 80 ? "#dcfce7" : "#e0f2fe",
+                                color: item.matchScore >= 80 ? "var(--color-success)" : "var(--color-info)",
+                                background: item.matchScore >= 80 ? "var(--color-success-bg)" : "var(--color-info-bg)",
                                 padding: "3px 10px",
                                 borderRadius: "999px",
-                                border: `1px solid ${item.matchScore >= 80 ? "#86efac" : "#7dd3fc"}`,
+                                border: `1px solid ${item.matchScore >= 80 ? "var(--color-success-border)" : "var(--color-border-light)"}`,
                             }}
                         >
                             Khớp {item.matchScore}% yêu cầu
@@ -80,7 +80,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     </div>
 
                     <div style={{ marginBottom: "12px" }}>
-                        <div style={{ fontSize: "13px", color: "#334155", marginBottom: "4px" }}>
+                        <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>
                             Vị trí đối soát: <strong>{item.matchedJobTitle}</strong>
                         </div>
                         <progress
@@ -92,7 +92,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     </div>
 
                     <div style={{ marginBottom: "12px" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#166534", marginBottom: "6px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--color-success)", marginBottom: "6px" }}>
                             Kỹ năng yêu cầu đã xác thực qua Git:
                         </div>
                         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -103,26 +103,26 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                                         style={{
                                             fontSize: "12px",
                                             fontWeight: 600,
-                                            background: "#dcfce7",
-                                            color: "#14532d",
+                                            background: "var(--color-success-bg)",
+                                            color: "var(--color-success)",
                                             padding: "2px 8px",
                                             borderRadius: "6px",
                                             display: "inline-flex",
                                             alignItems: "center",
                                             gap: "4px",
-                                            border: "1px solid #bbf7d0",
+                                            border: "1px solid var(--color-success-border)",
                                         }}
                                     >
-                                        <CheckCircle2 size={13} color="#16a34a" /> {sk}
+                                        <CheckCircle2 size={13} color="var(--color-success)" /> {sk}
                                     </span>
                                 ))
                             ) : (
-                                <span style={{ fontSize: "12px", color: "#64748b" }}>Chưa xác định</span>
+                                <span style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>Chưa xác định</span>
                             )}
                         </div>
                     </div>
 
-                    <p style={{ margin: "10px 0 0 0", fontSize: "12px", lineHeight: "1.5", color: "#1e3a5f", background: "rgba(255,255,255,0.7)", padding: "8px 12px", borderRadius: "6px" }}>
+                    <p style={{ margin: "10px 0 0 0", fontSize: "12px", lineHeight: "1.5", color: "var(--color-text-primary)", background: "var(--color-surface)", padding: "8px 12px", borderRadius: "6px" }}>
                         {item.matchScore >= 80
                             ? `Năng lực mã nguồn của ứng viên đáp ứng xuất sắc các tiêu chuẩn kỹ thuật cho vị trí ${item.matchedJobTitle}. Khuyến nghị nhà tuyển dụng kết nối và mời ứng tuyển.`
                             : `Ứng viên có kỹ năng nền tảng vững vàng về ${item.matchedSkills.join(", ")}, có khả năng thích ứng tốt với vị trí ${item.matchedJobTitle}.`}
@@ -131,8 +131,8 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     <small>Chức năng gửi lời mời ứng tuyển chưa được kết nối.</small>
                 </section>
             ) : (
-                <section className={s.inset} style={{ background: "#f8fafc", border: "1px dashed #cbd5e1" }}>
-                    <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
+                <section className={s.inset} style={{ background: "var(--color-surface-inset)", border: "1px dashed var(--color-border)" }}>
+                    <p style={{ margin: 0, fontSize: "13px", color: "var(--color-text-muted)" }}>
                         Ứng viên này chưa có kỹ năng trùng khớp với các vị trí tuyển dụng đang mở hiện tại của công ty.
                     </p>
                 </section>
@@ -150,7 +150,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                         <Code2 size={18} /> Báo cáo năng lực Git (SIRS Engine)
                     </h3>
                     {item.gitReport.state === "available" && (
-                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#16a34a", background: "#dcfce7", padding: "2px 8px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-success)", background: "var(--color-success-bg)", padding: "2px 8px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
                             <ShieldCheck size={12} /> Đã thẩm định
                         </span>
                     )}
@@ -159,7 +159,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                     <>
                         <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "8px" }}>
                             <b className={s.score}>{item.gitReport.score}</b>
-                            <span style={{ color: "var(--muted)", fontSize: "14px", fontWeight: 600 }}>/ 100 điểm</span>
+                            <span style={{ color: "var(--color-text-muted)", fontSize: "14px", fontWeight: 600 }}>/ 100 điểm</span>
                         </div>
                         <progress max={100} value={item.gitReport.score} aria-label="Điểm Git thẩm định" />
                         <Button
@@ -196,7 +196,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
                 {item.cvSummary ? (
                     <p style={{ margin: 0, fontSize: "13px" }}>{item.cvSummary}</p>
                 ) : (
-                    <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>Chưa có thông tin bổ sung.</p>
+                    <p style={{ margin: 0, fontSize: "13px", color: "var(--color-text-muted)" }}>Chưa có thông tin bổ sung.</p>
                 )}
             </section>
 

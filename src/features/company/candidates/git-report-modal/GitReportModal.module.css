@@ -6,11 +6,11 @@
 .summary, .metrics > div, .repositories li {
     padding: 14px 16px;
     border-radius: 10px;
-    background: #f4f7fb;
+    background: var(--color-surface-inset);
 }
 .summary {
-    background: #edf3fd;
-    color: #184882;
+    background: var(--color-surface-inset);
+    color: var(--color-primary);
 }
 .summary strong { font-size: 28px; }
 .metrics {
@@ -27,6 +27,6 @@
     padding: 0;
 }
 .repositories a {
-    color: var(--blue);
+    color: var(--color-primary);
     font-weight: 600;
 }

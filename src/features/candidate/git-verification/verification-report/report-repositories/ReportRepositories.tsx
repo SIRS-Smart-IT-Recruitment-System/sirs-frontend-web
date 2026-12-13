@@ -19,7 +19,7 @@ function ReportRepositories({
                     fontSize: 16,
                     fontWeight: 700,
                     margin: "0 0 14px 0",
-                    color: "#0F172A",
+                    color: "var(--color-text-primary)",
                 }}
             >
                 Chi tiết {evaluatedRepoCount} repository được chấm điểm
@@ -46,7 +46,7 @@ function ReportRepositories({
                                         target="_blank"
                                         rel="noreferrer"
                                         style={{
-                                            color: "#2563EB",
+                                            color: "var(--color-primary)",
                                             textDecoration: "none",
                                             fontWeight: 700,
                                             display: "inline-flex",
@@ -62,7 +62,7 @@ function ReportRepositories({
                                             style={{
                                                 display: "block",
                                                 fontSize: 12,
-                                                color: "#64748B",
+                                                color: "var(--color-text-muted)",
                                                 marginTop: 2,
                                                 maxWidth: 260,
                                                 whiteSpace: "nowrap",
@@ -92,7 +92,7 @@ function ReportRepositories({
                                                     GIT_LANGUAGE_COLORS[
                                                         r.primaryLanguage ||
                                                             ""
-                                                    ] || "#94A3B8",
+                                                    ] || "var(--color-text-muted)",
                                             }}
                                         />
                                         {r.primaryLanguage || "Khác"}
@@ -107,7 +107,7 @@ function ReportRepositories({
                                     <span
                                         style={{
                                             fontSize: 11,
-                                            color: "#94A3B8",
+                                            color: "var(--color-text-muted)",
                                             display: "block",
                                         }}
                                     >
@@ -119,10 +119,10 @@ function ReportRepositories({
                                     {r.hasReadme ? (
                                         <span
                                             style={{
-                                                color: "#10B981",
+                                                color: "var(--color-success)",
                                                 fontWeight: 700,
                                                 fontSize: 12,
-                                                background: "#ECFDF5",
+                                                background: "var(--color-success-bg)",
                                                 padding: "3px 8px",
                                                 borderRadius: 6,
                                             }}
@@ -132,7 +132,7 @@ function ReportRepositories({
                                     ) : (
                                         <span
                                             style={{
-                                                color: "#94A3B8",
+                                                color: "var(--color-text-muted)",
                                                 fontSize: 12,
                                             }}
                                         >
@@ -144,10 +144,10 @@ function ReportRepositories({
                                     {r.hasTests ? (
                                         <span
                                             style={{
-                                                color: "#10B981",
+                                                color: "var(--color-success)",
                                                 fontWeight: 700,
                                                 fontSize: 12,
-                                                background: "#ECFDF5",
+                                                background: "var(--color-success-bg)",
                                                 padding: "3px 8px",
                                                 borderRadius: 6,
                                             }}
@@ -157,7 +157,7 @@ function ReportRepositories({
                                     ) : (
                                         <span
                                             style={{
-                                                color: "#94A3B8",
+                                                color: "var(--color-text-muted)",
                                                 fontSize: 12,
                                             }}
                                         >
@@ -169,10 +169,10 @@ function ReportRepositories({
                                     {r.hasCiCd ? (
                                         <span
                                             style={{
-                                                color: "#10B981",
+                                                color: "var(--color-success)",
                                                 fontWeight: 700,
                                                 fontSize: 12,
-                                                background: "#ECFDF5",
+                                                background: "var(--color-success-bg)",
                                                 padding: "3px 8px",
                                                 borderRadius: 6,
                                             }}
@@ -182,7 +182,7 @@ function ReportRepositories({
                                     ) : (
                                         <span
                                             style={{
-                                                color: "#94A3B8",
+                                                color: "var(--color-text-muted)",
                                                 fontSize: 12,
                                             }}
                                         >
@@ -194,7 +194,7 @@ function ReportRepositories({
                                     <strong
                                         style={{
                                             fontSize: 15,
-                                            color: "#2563EB",
+                                            color: "var(--color-primary)",
                                         }}
                                     >
                                         {r.repoScore == null

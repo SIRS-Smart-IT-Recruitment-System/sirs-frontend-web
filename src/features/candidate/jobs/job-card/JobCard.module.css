@@ -108,13 +108,9 @@
     color: var(--job-card-accent-hover);
 }
 
-button.bookmark:is(:hover, [aria-pressed="true"]) {
+button.bookmark:hover {
     border-color: var(--job-card-accent);
     background: var(--job-card-tint);
-}
-
-.bookmark[aria-pressed="true"] svg {
-    fill: var(--job-card-accent);
 }
 
 .meta, .tags {
@@ -134,25 +130,9 @@ button.bookmark:is(:hover, [aria-pressed="true"]) {
     overflow-wrap: anywhere;
 }
 
-.meta svg, .date svg, .detailLink svg, .suggestion svg {
+.meta svg, .date svg, .detailLink svg {
     flex: none;
     color: var(--job-card-accent);
-}
-
-.suggestion {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 8px 10px;
-    border-radius: var(--job-card-radius);
-    background: var(--job-card-tint);
-    color: var(--job-card-accent-hover);
-    font-size: .8125rem;
-    overflow-wrap: anywhere;
-}
-
-.suggestion svg {
-    margin-top: 2px;
 }
 
 .tags {
@@ -296,4 +276,43 @@ a.detailLink:hover {
     .card {
         padding: 14px 13px 8px;
     }
+}
+
+.card[data-saved] {
+    --job-card-ink: var(--color-text-primary);
+    --job-card-muted: var(--color-text-muted);
+    --job-card-accent: var(--color-primary);
+    --job-card-accent-hover: var(--color-primary-hover);
+    --job-card-surface: var(--color-surface);
+    --job-card-tint: var(--color-surface-inset);
+    --job-card-line: var(--color-border-light);
+    --job-card-radius: var(--radius-lg);
+}
+
+.card[data-saved] .bookmark {
+    width: 44px;
+    height: 44px;
+    background: var(--job-card-tint);
+    cursor: pointer;
+}
+
+.card[data-saved] .bookmark svg {
+    fill: var(--color-primary-subtle);
+}
+
+.card[data-saved] .detailLink {
+    min-height: 44px;
+    padding: 5px 11px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--color-text-on-dark);
+}
+
+.card[data-saved] .detailLink svg {
+    color: inherit;
+}
+
+.card[data-saved] .detailLink:hover {
+    background: var(--color-primary-hover);
+    text-decoration: none;
 }

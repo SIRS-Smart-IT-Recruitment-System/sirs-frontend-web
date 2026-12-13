@@ -31,6 +31,8 @@ type GitPageData = GitAnalysisStatus & {
     justConnected?: boolean;
 };
 
+type PendingReport = { id: string; paused: boolean };
+
 function errorMessage(error: unknown, fallback: string) {
     if (isAxiosError<{ message?: string }>(error)) {
         const message = error.response?.data?.message;
@@ -131,6 +133,18 @@ export default function GitVerificationPage() {
     const [searchKeyword, setSearchKeyword] = useState("");
     const [selectedLanguageFilter, setSelectedLanguageFilter] = useState<string>("ALL");
     const [report, setReport] = useState<GitVerificationReport | null>(null);
+    const [pendingReport, setPendingReport] = useState<PendingReport | null>(null);
+
+    const showCompletedReport = useCallback((completed: GitVerificationReport) => {
+        const evaluated = new Map((completed.evaluatedRepositories ?? []).map((repo) => [repo.id, repo]));
+        setRepos((current) => current.map(
+            (repo) => evaluated.get(repo.id) ?? { ...repo, isSelected: false }
+        ));
+        setReport(completed);
+        setPendingReport(null);
+        setSuccessMessage("Phân tích và chấm điểm hoàn tất.");
+        setCurrentStep("report");
+    }, []);
 
     const initialLoad = useRef<Promise<GitPageData> | null>(null);
 
@@ -151,6 +165,9 @@ export default function GitVerificationPage() {
                 );
                 const completedReport = data.report?.status === "COMPLETED" ? data.report : null;
                 setReport(completedReport);
+                if (!data.error && (data.report?.status === "PENDING" || data.report?.status === "PROCESSING")) {
+                    setPendingReport({ id: data.report.id, paused: false });
+                }
                 setCurrentStep(completedReport && !data.error ? "report" : "connect");
                 setError(data.error ?? null);
                 if (data.justConnected) {
@@ -172,6 +189,51 @@ export default function GitVerificationPage() {
             active = false;
         };
     }, [candidateId]);
+
+    useEffect(() => {
+        if (!candidateId || !pendingReport || pendingReport.paused) return;
+
+        const controller = new AbortController();
+        const deadline = Date.now() + 30_000;
+        const profileId = candidateId;
+        const reportId = pendingReport.id;
+        let timer: number;
+
+        async function checkReport() {
+            try {
+                const data = await gitAnalysisService.getStatus(profileId, controller.signal);
+                if (controller.signal.aborted) return;
+                if (data?.report?.id === reportId) {
+                    if (data.report.status === "COMPLETED") {
+                        showCompletedReport(data.report);
+                        return;
+                    }
+                    if (data.report.status === "FAILED") {
+                        setPendingReport(null);
+                        setError("Phân tích Git thất bại. Vui lòng thử lại.");
+                        return;
+                    }
+                }
+            } catch (cause) {
+                if (controller.signal.aborted) return;
+                setError(errorMessage(cause, "Không thể kiểm tra báo cáo Git. Vui lòng thử lại."));
+                setPendingReport({ id: reportId, paused: true });
+                return;
+            }
+
+            if (Date.now() < deadline) {
+                timer = window.setTimeout(checkReport, 2000);
+            } else {
+                setPendingReport({ id: reportId, paused: true });
+            }
+        }
+
+        timer = window.setTimeout(checkReport, 2000);
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [candidateId, pendingReport, showCompletedReport]);
 
     const isConnected = account !== null;
 
@@ -262,6 +324,7 @@ export default function GitVerificationPage() {
             setSearchKeyword("");
             setSelectedLanguageFilter("ALL");
             setReport(null);
+            setPendingReport(null);
             sessionStorage.removeItem(OAUTH_STATE_KEY);
             setCurrentStep("connect");
             setSuccessMessage(
@@ -304,7 +367,7 @@ export default function GitVerificationPage() {
     }
 
     const handleAnalyze = async () => {
-        if (!candidateId || isAnalyzing || isSyncing)
+        if (!candidateId || isAnalyzing || isSyncing || pendingReport)
             return;
         if (selectedRepoIds.length === 0) {
             setError("Chọn ít nhất một repository trước khi phân tích.");
@@ -330,20 +393,10 @@ export default function GitVerificationPage() {
                 return;
             }
             if (reportData.status !== "COMPLETED") {
-                setSuccessMessage("Yêu cầu đã được gửi. Báo cáo Git đang được xử lý.");
+                setPendingReport({ id: reportData.id, paused: false });
                 return;
             }
-            const evaluated = new Map(
-                (reportData.evaluatedRepositories ?? []).map((repo) => [repo.id, repo])
-            );
-            setRepos((current) =>
-                current.map(
-                    (repo) => evaluated.get(repo.id) ?? { ...repo, isSelected: false }
-                )
-            );
-            setReport(reportData);
-            setSuccessMessage("Phân tích và chấm điểm hoàn tất.");
-            setCurrentStep("report");
+            showCompletedReport(reportData);
         } catch (err: unknown) {
             setError(
                 errorMessage(err, "Có lỗi trong quá trình phân tích. Vui lòng thử lại.")
@@ -424,6 +477,28 @@ export default function GitVerificationPage() {
                 </div>
             )}
 
+            {pendingReport && (
+                <div className={styles.pendingReport} role="status">
+                    <span>
+                        {pendingReport.paused
+                            ? "Báo cáo Git đang chờ cập nhật."
+                            : "Báo cáo Git đang được xử lý…"}
+                    </span>
+                    {pendingReport.paused && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                setError(null);
+                                setPendingReport({ id: pendingReport.id, paused: false });
+                            }}
+                        >
+                            Kiểm tra kết quả
+                        </Button>
+                    )}
+                </div>
+            )}
+
             {connectNotice && (
                 <Toast message={connectNotice} type="info" onClose={dismissConnectNotice} />
             )}
@@ -447,7 +522,7 @@ export default function GitVerificationPage() {
                     selectedRepoIds={selectedRepoIds}
                     searchKeyword={searchKeyword}
                     selectedLanguageFilter={selectedLanguageFilter}
-                    isSyncing={isSyncing}
+                    isSyncing={isSyncing || Boolean(pendingReport)}
                     onSearchChange={setSearchKeyword}
                     onLanguageChange={setSelectedLanguageFilter}
                     onToggleRepo={toggleSelectRepo}

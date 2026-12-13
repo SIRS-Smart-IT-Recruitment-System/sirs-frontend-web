@@ -40,7 +40,7 @@
     width: 52px;
     height: 52px;
     border-radius: var(--radius-lg);
-    background-color: var(--color-light-blue);
+    background-color: var(--color-primary-soft);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -53,8 +53,8 @@
 }
 
 .roleIconGreen {
-    background-color: #ECFDF5;
-    color: #10B981;
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
 }
 
 .roleName {

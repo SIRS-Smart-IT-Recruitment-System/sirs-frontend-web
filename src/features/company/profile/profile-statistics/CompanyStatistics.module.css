@@ -6,13 +6,13 @@
 }
 
 .card {
-    --accent: #3353c4;
-    --tint: #eef2ff;
+    --accent: var(--color-primary);
+    --tint: var(--color-surface-inset);
     display: grid;
     align-content: space-between;
     gap: 12px;
     padding: clamp(16px, 1.6vw, 24px);
-    background: white;
+    background: var(--color-surface);
     border: 1px solid var(--color-border-light);
     border-radius: 16px;
     box-shadow: var(--shadow-sm);
@@ -20,17 +20,17 @@
 
 .card[data-color="green"] {
     --accent: #087857;
-    --tint: #e4f8ef;
+    --tint: var(--color-success-bg);
 }
 
 .card[data-color="cyan"] {
-    --accent: #036d9c;
-    --tint: #e4f5ff;
+    --accent: var(--color-primary);
+    --tint: var(--color-surface-inset);
 }
 
 .card[data-color="amber"] {
-    --accent: #a35b00;
-    --tint: #fff5d9;
+    --accent: var(--color-warning);
+    --tint: var(--color-warning-bg);
 }
 
 .card dt {
@@ -40,7 +40,7 @@
     gap: 6px;
     font-size: 13px;
     font-weight: var(--font-weight-bold);
-    color: #4e6182;
+    color: var(--color-text-muted);
 }
 
 .card dt span {
@@ -69,7 +69,7 @@
 .card small {
     display: block;
     margin-top: 8px;
-    border-top: 1px solid #e7ecf4;
+    border-top: 1px solid var(--color-border-light);
     padding-top: 10px;
     font-size: 13px;
 }
