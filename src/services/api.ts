@@ -56,4 +56,12 @@ export function apiErrorMessage(error: unknown, fallback: string) {
         ?? fallback;
 }
 
+export function isLegacyProfileError(error: unknown, message: string) {
+    if (!isAxiosError<{ error?: string; message?: string }>(error)) return false;
+    const response = error.response;
+    return response?.status === 400
+        && response.data?.error === "BUSINESS_ERROR"
+        && response.data.message === message;
+}
+
 export default api;

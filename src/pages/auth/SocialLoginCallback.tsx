@@ -11,7 +11,6 @@ import {
     getCandidateProfile,
     updateCandidateProfile,
 } from "../../services/candidateProfileService";
-import { getCompanyProfile } from "../../services/companyProfileService";
 import type { AuthResponse } from "../../types/authTypes";
 import {
     finishSocialLogin,
@@ -79,13 +78,7 @@ async function resolvePostOAuthDestination(
         return syncCandidateOAuthProfile(account, mode);
     }
 
-    if (mode !== "register" || normalized !== ROLE.RECRUITER) return dashboard;
-
-    try {
-        return await getCompanyProfile() ? dashboard : ROUTES.RECRUITER.PROFILE;
-    } catch {
-        return dashboard;
-    }
+    return dashboard;
 }
 
 function SocialLoginCallback() {

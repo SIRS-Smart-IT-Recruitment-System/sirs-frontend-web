@@ -6,7 +6,7 @@
  *   – AdminRejectCompanyModal : Modal nhập lý do từ chối
  *   – AdminCompaniesView      : Giao diện tổng thể nhận dữ liệu & callbacks từ Page
  */
-import { Eye, CheckCircle2, XCircle, Building2, FileText, ExternalLink, Search } from "lucide-react";
+import { Eye, Building2, FileText, ExternalLink, Search } from "lucide-react";
 import { Badge, Button, Input, Modal, Pagination, Spinner, Textarea, Toast } from "../../../components/common";
 import type { AdminCompanyItem, CompanyVerificationStatus } from "../../../types/adminTypes";
 import { formatDateVi } from "../adminFormatters";
@@ -35,15 +35,11 @@ function getVerificationBadge(status: CompanyVerificationStatus) {
 interface AdminCompanyTableProps {
     companies: AdminCompanyItem[];
     isLoading: boolean;
-    isSubmitting: boolean;
     onViewDetail: (company: AdminCompanyItem) => void;
-    onApprove: (company: AdminCompanyItem) => void;
-    onOpenReject: (company: AdminCompanyItem) => void;
 }
 
 export function AdminCompanyTable({
-    companies, isLoading, isSubmitting,
-    onViewDetail, onApprove, onOpenReject,
+    companies, isLoading, onViewDetail,
 }: AdminCompanyTableProps) {
     if (isLoading) {
         return (
@@ -82,7 +78,7 @@ export function AdminCompanyTable({
                             <tr key={comp.companyId}>
                                 <td>
                                     <span className={shared.cellPrimary}>{comp.companyName}</span>
-                                    <span className={shared.cellSecondary}>{comp.email}</span>
+                                    <span className={shared.cellSecondary}>{comp.email || "—"}</span>
                                 </td>
                                 <td>
                                     <span className={shared.cellPrimary}>{comp.businessRegistrationNumber}</span>
@@ -105,29 +101,6 @@ export function AdminCompanyTable({
                                             <Eye size={14} />
                                             Chi tiết
                                         </button>
-
-                                        {comp.verificationStatus === "PENDING" && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    className={`${shared.iconActionBtn} ${shared.btnApprove}`}
-                                                    disabled={isSubmitting}
-                                                    onClick={() => onApprove(comp)}
-                                                >
-                                                    <CheckCircle2 size={14} />
-                                                    Duyệt
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={`${shared.iconActionBtn} ${shared.btnReject}`}
-                                                    disabled={isSubmitting}
-                                                    onClick={() => onOpenReject(comp)}
-                                                >
-                                                    <XCircle size={14} />
-                                                    Từ chối
-                                                </button>
-                                            </>
-                                        )}
                                     </div>
                                 </td>
                             </tr>
@@ -151,6 +124,7 @@ interface AdminCompanyDetailModalProps {
 export function AdminCompanyDetailModal({
     company, isSubmitting, onClose, onApprove, onOpenReject,
 }: AdminCompanyDetailModalProps) {
+    const missingEmail = company?.verificationStatus === "PENDING" && !company.email?.trim();
     return (
         <Modal
             isOpen={Boolean(company)}
@@ -163,14 +137,14 @@ export function AdminCompanyDetailModal({
                             Đóng
                         </Button>
 
-                        {company.verificationStatus !== "REJECTED" && (
+                        {company.verificationStatus === "PENDING" && (
                             <Button variant="danger" onClick={() => onOpenReject(company)} disabled={isSubmitting}>
                                 Từ chối
                             </Button>
                         )}
 
-                        {company.verificationStatus !== "VERIFIED" && (
-                            <Button variant="primary" loading={isSubmitting} onClick={() => onApprove(company)}>
+                        {company.verificationStatus === "PENDING" && (
+                            <Button variant="primary" loading={isSubmitting} disabled={missingEmail} onClick={() => onApprove(company)}>
                                 Duyệt doanh nghiệp
                             </Button>
                         )}
@@ -197,8 +171,8 @@ export function AdminCompanyDetailModal({
                         </div>
 
                         <div className={shared.detailItem}>
-                            <span className={shared.detailLabel}>Email liên hệ</span>
-                            <span className={shared.detailValue}>{company.email}</span>
+                            <span className={shared.detailLabel}>Email nhận kết quả duyệt</span>
+                            <span className={shared.detailValue}>{missingEmail ? "Doanh nghiệp cần bổ sung email" : company.email || "—"}</span>
                         </div>
 
                         <div className={shared.detailItem}>
@@ -214,7 +188,7 @@ export function AdminCompanyDetailModal({
                         </div>
                     </div>
 
-                    <div className={styles.licenseBox}>
+                    {company.licenseUrl && <div className={styles.licenseBox}>
                         <div className={styles.licenseLeft}>
                             <div className={styles.licenseIcon}><FileText size={20} /></div>
                             <div className={styles.licenseMeta}>
@@ -230,7 +204,7 @@ export function AdminCompanyDetailModal({
                         ) : (
                             <span className={shared.cellSecondary}>Chưa có link tệp</span>
                         )}
-                    </div>
+                    </div>}
 
                     {company.verificationStatus === "REJECTED" && company.rejectionReason && (
                         <div className={styles.rejectionBox}>
@@ -391,10 +365,7 @@ export default function AdminCompaniesView({
                             <AdminCompanyTable
                                 companies={companies}
                                 isLoading={false}
-                                isSubmitting={isSubmitting}
                                 onViewDetail={onSelectCompany}
-                                onApprove={onApprove}
-                                onOpenReject={onOpenReject}
                             />
 
                             {companies.length > 0 && (

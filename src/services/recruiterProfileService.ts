@@ -1,6 +1,5 @@
 import { isAxiosError } from "axios";
-import api from "./api";
-import { getCompanyProfile } from "./companyProfileService";
+import api, { isLegacyProfileError } from "./api";
 import type { RecruiterProfileResponse } from "../types/authTypes";
 
 const profilePath = "/api/v1/recruiters/profile";
@@ -15,6 +14,7 @@ export async function getRecruiterProfile(signal?: AbortSignal): Promise<Recruit
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) return null;
+        if (isLegacyProfileError(error, "Hồ sơ Recruiter chưa được khởi tạo!")) return null;
         throw error;
     }
 }
@@ -36,7 +36,9 @@ export async function linkRecruiterToCompany(companyId: string, recruiter: Recru
         try {
             saved = await createRecruiterProfile(companyId);
         } catch (error) {
-            if (!isAxiosError(error) || error.response?.status !== 409) throw error;
+            const alreadyCreated = (isAxiosError(error) && error.response?.status === 409)
+                || isLegacyProfileError(error, "Tài khoản này đã tạo hồ sơ Recruiter rồi!");
+            if (!alreadyCreated) throw error;
             // Another request may have created the profile since it was read.
             const current = await getRecruiterProfile();
             if (!current) throw error;
@@ -49,25 +51,6 @@ export async function linkRecruiterToCompany(companyId: string, recruiter: Recru
         throw new Error("API chưa xác nhận liên kết với doanh nghiệp này. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
     }
     return saved;
-}
-
-export async function ensureRecruiterProfileForPosting(companyId?: string) {
-    const recruiter = await getRecruiterProfile();
-    if (recruiter?.companyId?.trim()) {
-        if (companyId && recruiter.companyId !== companyId) {
-            throw new Error("Hồ sơ nhà tuyển dụng đang liên kết với doanh nghiệp khác. Hãy kiểm tra mục Đội ngũ trong hồ sơ.");
-        }
-        return recruiter;
-    }
-
-    if (!companyId) {
-        companyId = (await getCompanyProfile())?.companyId;
-    }
-    if (!companyId?.trim()) {
-        throw new Error("Tài khoản chưa có hồ sơ doanh nghiệp. Hãy tạo hồ sơ ở mục Doanh nghiệp trước khi đăng tin.");
-    }
-
-    return linkRecruiterToCompany(companyId, recruiter);
 }
 
 async function updateRecruiterProfile(companyId: string) {

@@ -32,11 +32,13 @@ function validateTaxCode(code: string): string {
 }
 
 function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) {
+    const accountEmail = localStorage.getItem("accountEmail")?.trim();
     const [formData, setFormData] = useState<CompanyProfileRequest>({
         companyName: company?.companyName ?? "",
         headquartersAddress: company?.headquartersAddress ?? "",
         businessRegistrationNumber: company?.businessRegistrationNumber ?? "",
         legalRepresentative: company?.legalRepresentative ?? "",
+        contactEmail: accountEmail || company?.contactEmail || "",
     });
     const [formError, setFormError] = useState<
         Partial<Record<keyof CompanyProfileRequest, string>>
@@ -69,13 +71,14 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (isSaving || !validate()) return;
+        if (isSaving || !validate() || !e.currentTarget.reportValidity()) return;
 
         const trimmedData: CompanyProfileRequest = {
             companyName: formData.companyName.trim(),
             headquartersAddress: formData.headquartersAddress.trim(),
             businessRegistrationNumber: formData.businessRegistrationNumber.trim(),
             legalRepresentative: formData.legalRepresentative.trim(),
+            contactEmail: accountEmail ? undefined : formData.contactEmail?.trim(),
         };
 
         try {
@@ -164,6 +167,19 @@ function EditCompanyModal({ company, onClose, onSaved }: EditCompanyModalProps) 
                             onChange={handleChange}
                             placeholder="123 Đường ABC, Quận XYZ, TP.HCM"
                             error={formError.headquartersAddress}
+                        />
+                    </div>
+                    <div className={styles.fullWidth}>
+                        <Input
+                            type="email"
+                            label="Email nhận kết quả duyệt"
+                            name="contactEmail"
+                            value={formData.contactEmail}
+                            onChange={handleChange}
+                            autoComplete="email"
+                            maxLength={255}
+                            readOnly={Boolean(accountEmail)}
+                            required
                         />
                     </div>
                 </div>

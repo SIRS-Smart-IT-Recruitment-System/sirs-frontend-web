@@ -69,6 +69,7 @@ const workTypeOptions = [
     { label: "Bán thời gian", value: "Bán thời gian" },
     { label: "Hợp đồng", value: "Hợp đồng" },
     { label: "Thực tập", value: "Thực tập" },
+    { label: "Onsite", value: "Onsite" },
     { label: "Hybrid", value: "Hybrid" },
     { label: "Từ xa (Remote)", value: "Từ xa" },
 ];
@@ -83,7 +84,7 @@ function getJobDraft(job?: JobPreview | null): JobDraft {
         location: job.location,
         salary: job.salary,
         level: job.level,
-        workType: job.workType,
+        workType: job.workType === "Remote" ? "Từ xa" : job.workType,
         category: job.category,
         deadline: job.deadline,
         description: job.description,

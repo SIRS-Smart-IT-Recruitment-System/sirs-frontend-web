@@ -478,50 +478,21 @@ export const adminService = {
     },
 
     getCompanies: async (params: CompanyQueryParams = {}): Promise<PaginatedResult<AdminCompanyItem>> => {
-        try {
-            const response = await api.get<PaginatedResult<AdminCompanyItem>>("/api/v1/admin/companies", {
-                params,
-            });
-            return readAdminPage(response.data);
-        } catch (error) {
-            if (!isAdminEndpointUnavailable(error)) throw error;
-            const keyword = (params.keyword || "").trim().toLowerCase();
-            const status = params.status || "ALL";
-
-            const filtered = mockCompanies.filter((item) => {
-                const matchStatus = status === "ALL" || item.verificationStatus === status;
-                const matchKeyword =
-                    !keyword ||
-                    item.companyName.toLowerCase().includes(keyword) ||
-                    item.businessRegistrationNumber.toLowerCase().includes(keyword) ||
-                    item.legalRepresentative.toLowerCase().includes(keyword) ||
-                    item.email.toLowerCase().includes(keyword);
-                return matchStatus && matchKeyword;
-            });
-
-            return paginateItems(filtered, params.page, params.pageSize);
-        }
+        const response = await api.get<PaginatedResult<AdminCompanyItem>>("/api/v1/admin/companies", { params });
+        return readAdminPage(response.data);
     },
 
     verifyCompany: async (
-        companyId: string,
+        company: AdminCompanyItem,
         decision: "VERIFIED" | "REJECTED",
         rejectionReason?: string,
-        isMockData = false
     ): Promise<AdminCompanyItem> => {
-        if (!isMockData) {
-            const response = await api.put<AdminCompanyItem>(`/api/v1/admin/companies/${encodeURIComponent(companyId)}/verify`, {
-                verificationStatus: decision,
-                rejectionReason,
-            });
-            return response.data;
-        }
-        const target = mockCompanies.find((company) => company.companyId === companyId);
-        if (!target) throw new Error("Không tìm thấy doanh nghiệp trong dữ liệu minh họa.");
-        target.verificationStatus = decision;
-        target.rejectionReason = decision === "REJECTED" ? rejectionReason : undefined;
-        target.reviewedAt = new Date().toISOString();
-        return { ...target };
+        const response = await api.put<AdminCompanyItem>(`/api/v1/admin/companies/${encodeURIComponent(company.companyId)}/verify`, {
+            verificationStatus: decision,
+            rejectionReason,
+            expectedUpdatedAt: company.updatedAt ?? null,
+        });
+        return response.data;
     },
 
     getUsers: async (params: UserQueryParams = {}): Promise<PaginatedResult<AdminUserItem>> => {

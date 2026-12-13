@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import Toast from "../../components/common/toast/Toast";
+import { ROLE } from "../../constants/role";
 import { getDashboardPath, PUBLIC_JOB_RESULTS } from "../../routers/routePaths";
 import PublicJobsPage from "./jobs/PublicJobsPage";
 
@@ -8,9 +9,8 @@ export default function HomePage() {
     const location = useLocation();
     const navigate = useNavigate();
     const [toastMessage, setToastMessage] = useState<string | undefined>(location.state?.toastMessage);
-    const dashboard = localStorage.getItem("accessToken")
-        ? getDashboardPath(localStorage.getItem("role"))
-        : undefined;
+    const role = localStorage.getItem("accessToken") ? localStorage.getItem("role")?.toUpperCase() : undefined;
+    const dashboard = role === ROLE.RECRUITER_APPLICANT ? undefined : getDashboardPath(role);
 
     useEffect(() => {
         if (location.state?.toastMessage) {

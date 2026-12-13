@@ -58,6 +58,17 @@ export interface CompanyProfileRequest {
     headquartersAddress: string;
     businessRegistrationNumber: string;
     legalRepresentative: string;
+    contactEmail?: string;
+}
+
+export type CompanyVerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
+
+export interface CompanyAccess {
+    companyName?: string | null;
+    verificationStatus: CompanyVerificationStatus | "MISSING";
+    rejectionReason?: string | null;
+    owner: boolean;
+    hasContactEmail?: boolean;
 }
 
 export interface CompanyProfileResponse {
@@ -67,6 +78,9 @@ export interface CompanyProfileResponse {
     headquartersAddress: string;
     businessRegistrationNumber: string;
     legalRepresentative: string;
+    verificationStatus: CompanyVerificationStatus;
+    rejectionReason?: string | null;
+    contactEmail?: string | null;
     createdAt?: string;
     updatedAt?: string;
 }

@@ -12,7 +12,6 @@ export default function AdminCompanies() {
     const [page,            setPage]            = useState(1);
     const [totalPages,      setTotalPages]      = useState(1);
     const [total,           setTotal]           = useState(0);
-    const [isMockData,      setIsMockData]      = useState(false);
     const [isLoading,       setIsLoading]       = useState(true);
     const [isSubmitting,    setIsSubmitting]    = useState(false);
 
@@ -30,7 +29,6 @@ export default function AdminCompanies() {
             setCompanies(result.items);
             setTotalPages(result.totalPages);
             setTotal(result.total);
-            setIsMockData(Boolean(result.isMockData));
         } catch (err) {
             setToast({ message: apiErrorMessage(err, "Không thể tải danh sách doanh nghiệp."), type: "error" });
         } finally {
@@ -46,8 +44,8 @@ export default function AdminCompanies() {
         if (isSubmitting) return;
         try {
             setIsSubmitting(true);
-            await adminService.verifyCompany(company.companyId, "VERIFIED", undefined, isMockData);
-            setToast({ message: `Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "success" });
+            await adminService.verifyCompany(company, "VERIFIED");
+            setToast({ message: `Đã duyệt hồ sơ doanh nghiệp "${company.companyName}".`, type: "success" });
             setSelectedCompany(null);
             await loadCompanies();
         } catch (err) {
@@ -72,8 +70,8 @@ export default function AdminCompanies() {
         }
         try {
             setIsSubmitting(true);
-            await adminService.verifyCompany(rejectTarget.companyId, "REJECTED", trimmed, isMockData);
-            setToast({ message: `Đã từ chối hồ sơ "${rejectTarget.companyName}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "info" });
+            await adminService.verifyCompany(rejectTarget, "REJECTED", trimmed);
+            setToast({ message: `Đã từ chối hồ sơ "${rejectTarget.companyName}".`, type: "info" });
             setRejectTarget(null);
             setSelectedCompany(null);
             await loadCompanies();

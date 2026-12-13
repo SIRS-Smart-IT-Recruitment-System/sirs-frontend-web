@@ -9,6 +9,7 @@ import {
     useSearchParams,
 } from "react-router-dom";
 import logoSrc from "../../../assets/logo.png";
+import { ROLE } from "../../../constants/role";
 import { getDashboardPath, PUBLIC_JOB_RESULTS, ROUTES } from "../../../routers/routePaths";
 import styles from "./PublicLayout.module.css";
 
@@ -18,10 +19,8 @@ function PublicLayout() {
     const navigate = useNavigate();
     const searchRef = useRef<HTMLInputElement>(null);
     const keyword = params.get("q") ?? "";
-    const accessToken = localStorage.getItem("accessToken");
-    const portal = accessToken
-        ? getDashboardPath(localStorage.getItem("role"))
-        : undefined;
+    const role = localStorage.getItem("accessToken") ? localStorage.getItem("role")?.toUpperCase() : undefined;
+    const portal = getDashboardPath(role);
 
     function search(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -78,7 +77,7 @@ function PublicLayout() {
                                 className={styles.primary}
                                 to={portal}
                             >
-                                Vào trang của tôi
+                                {role === ROLE.RECRUITER_APPLICANT ? "Hồ sơ doanh nghiệp" : "Vào trang của tôi"}
                             </Link>
                         ) : (
                             <>

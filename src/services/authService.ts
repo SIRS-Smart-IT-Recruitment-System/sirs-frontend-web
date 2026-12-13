@@ -5,6 +5,7 @@ import type {
     LoginRequest,
 } from "../types/authTypes";
 import { clearCandidateProfileCache } from "./candidateProfileService";
+import { clearCompanyAccessCache } from "./companyProfileService";
 import { OAUTH_STATE_KEY } from "../features/candidate/git-verification/github-oauth/githubOAuth";
 
 export interface CheckEmailResult {
@@ -23,7 +24,7 @@ export const checkEmailExists = async (email: string): Promise<CheckEmailResult>
 
 // Đăng ký tài khoản
 export const register = async (data: RegisterRequest) => {
-    const response = await api.post<AuthResponse>(
+    const response = await api.post<AuthResponse & { companyRegistrationTicket?: string | null }>(
         "/api/v1/auth/register",
         data
     );
@@ -201,6 +202,7 @@ export function saveSession(account: AuthResponse, identifier: string) {
     }
 
     clearCandidateProfileCache();
+    clearCompanyAccessCache();
     sessionStorage.removeItem(OAUTH_STATE_KEY);
     localStorage.setItem("accessToken", account.accessToken);
     localStorage.setItem("role", account.role);
@@ -232,6 +234,13 @@ export function saveSession(account: AuthResponse, identifier: string) {
     }
 }
 
+export function updateSessionRole(role: string) {
+    const previous = localStorage.getItem("role");
+    if (previous === role || !localStorage.getItem("accessToken")) return;
+    localStorage.setItem("role", role);
+    window.dispatchEvent(new StorageEvent("storage", { key: "role", oldValue: previous, newValue: role }));
+}
+
 export function getSessionAvatarUrl() {
     return asHttpUrl(localStorage.getItem("accountAvatarUrl"));
 }
@@ -261,6 +270,7 @@ export const clearSession = (): void => {
     localStorage.removeItem("accountAvatarUrl");
     localStorage.removeItem("accountName");
     clearCandidateProfileCache();
+    clearCompanyAccessCache();
     sessionStorage.clear();
 };
 

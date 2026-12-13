@@ -1,19 +1,38 @@
 
 import { isAxiosError } from "axios";
-import api from "./api";
+import api, { isLegacyProfileError } from "./api";
 import type {
+    CompanyAccess,
     CompanyProfileRequest,
     CompanyProfileResponse,
 } from "../types/authTypes";
 
+let companyAccessCache: {
+    token: string | null;
+    verified?: CompanyAccess;
+    request?: Promise<CompanyAccess>;
+} | undefined;
+
+export function clearCompanyAccessCache() {
+    companyAccessCache = undefined;
+}
+
+export function getVerifiedCompanyAccess() {
+    if (companyAccessCache?.token === localStorage.getItem("accessToken")) {
+        return companyAccessCache.verified;
+    }
+}
+
 // Tạo hồ sơ doanh nghiệp
 export const createCompanyProfile = async (
-    data: CompanyProfileRequest
+    data: CompanyProfileRequest,
+    registrationTicket?: string,
 ): Promise<CompanyProfileResponse> => {
+    const endpoint = registrationTicket ? "registration" : "create";
     const response = await api.post<CompanyProfileResponse>(
-        "/api/v1/company/profile/create",
+        `/api/v1/company/profile/${endpoint}`,
         data,
-        { timeout: 15000 }
+        { timeout: 15000, headers: registrationTicket ? { "X-Company-Registration": registrationTicket } : undefined },
     );
 
     return response.data;
@@ -34,9 +53,31 @@ export const getCompanyProfile = async (
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) return null;
+        if (isLegacyProfileError(error, "Hồ sơ công ty chưa được khởi tạo!")) return null;
         throw error;
     }
 };
+
+export function getCompanyAccess(): Promise<CompanyAccess> {
+    const token = localStorage.getItem("accessToken");
+    if (companyAccessCache?.token === token) {
+        if (companyAccessCache.verified) return Promise.resolve(companyAccessCache.verified);
+        if (companyAccessCache.request) return companyAccessCache.request;
+    }
+
+    const entry: NonNullable<typeof companyAccessCache> = { token };
+    companyAccessCache = entry;
+    entry.request = api.get<CompanyAccess>("/api/v1/company/profile/access", { timeout: 12000 })
+        .then(({ data }) => {
+            if (!["MISSING", "PENDING", "VERIFIED", "REJECTED"].includes(data?.verificationStatus)) {
+                throw new Error("Phản hồi trạng thái duyệt doanh nghiệp không hợp lệ.");
+            }
+            if (data.verificationStatus === "VERIFIED") entry.verified = data;
+            return data;
+        })
+        .finally(() => { entry.request = undefined; });
+    return entry.request;
+}
 
 // Cập nhật hồ sơ doanh nghiệp
 export const updateCompanyProfile = async (

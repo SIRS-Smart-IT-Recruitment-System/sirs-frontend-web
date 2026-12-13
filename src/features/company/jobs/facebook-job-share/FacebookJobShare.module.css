@@ -1,0 +1,48 @@
+.share {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: var(--facebook-share-align, flex-start);
+    gap: 7px;
+}
+
+.share .action {
+    min-height: 40px;
+    max-width: 100%;
+    padding: 7px 10px;
+    text-align: center;
+}
+
+.action svg {
+    flex: none;
+}
+
+.feedback {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+
+.feedback:empty {
+    position: absolute;
+}
+
+.message {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-size: .8125rem;
+    line-height: 1.5;
+    resize: vertical;
+}

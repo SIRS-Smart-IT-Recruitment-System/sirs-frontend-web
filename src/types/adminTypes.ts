@@ -1,3 +1,7 @@
+import type { CompanyVerificationStatus } from "./authTypes";
+
+export type { CompanyVerificationStatus } from "./authTypes";
+
 export type DashboardGranularity = "DAY" | "MONTH" | "YEAR";
 
 export interface DashboardFilterParams {
@@ -5,8 +9,6 @@ export interface DashboardFilterParams {
     endDate: string;
     granularity: DashboardGranularity;
 }
-
-export type CompanyVerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
 export interface AdminCompanyItem {
     companyId: string;
@@ -21,6 +23,7 @@ export interface AdminCompanyItem {
     verificationStatus: CompanyVerificationStatus;
     rejectionReason?: string;
     submittedAt: string;
+    updatedAt?: string | null;
     reviewedAt?: string;
 }
 

@@ -4,8 +4,8 @@ import Sidebar from "../../components/Sidebar/Sidebar.tsx";
 import Header from "../../components/Header/Header.tsx";
 
 import type { SidebarRole } from "../../../constants/navigation.ts";
-import { getSessionAccountName, getSessionAvatarUrl } from "../../../services/authService.ts";
 import { ROUTES } from "../../../routers/routePaths";
+import { getSessionAccountName, getSessionAvatarUrl } from "../../../services/authService.ts";
 import { useCandidateAccount } from "./useCandidateAccount";
 import styles from "./MainLayout.module.css";
 
@@ -16,6 +16,7 @@ interface MainLayoutProps {
 function MainLayout({ role }: MainLayoutProps) {
     const { pathname } = useLocation();
     const isCandidate = role === "candidate";
+    const isJobCreate = role === "company" && matchPath(ROUTES.RECRUITER.JOB_CREATE, pathname);
     const account = useCandidateAccount(isCandidate, pathname);
     const header = (
         <Header
@@ -45,6 +46,7 @@ function MainLayout({ role }: MainLayoutProps) {
         <div
             className={styles.layout}
             data-role={role}
+            data-view={isJobCreate ? "job-create" : undefined}
         >
             <div className={styles.sidebarArea}>
                 <Sidebar role={role} />
