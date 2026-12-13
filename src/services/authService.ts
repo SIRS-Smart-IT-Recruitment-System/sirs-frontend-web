@@ -5,6 +5,7 @@ import type {
     LoginRequest,
 } from "../types/authTypes";
 import { clearCandidateProfileCache } from "./candidateProfileService";
+import { clearCompanyAccessCache } from "./companyProfileService";
 import { OAUTH_STATE_KEY } from "../features/candidate/git-verification/github-oauth/githubOAuth";
 
 export interface CheckEmailResult {
@@ -201,6 +202,7 @@ export function saveSession(account: AuthResponse, identifier: string) {
     }
 
     clearCandidateProfileCache();
+    clearCompanyAccessCache();
     sessionStorage.removeItem(OAUTH_STATE_KEY);
     localStorage.setItem("accessToken", account.accessToken);
     localStorage.setItem("role", account.role);
@@ -268,6 +270,7 @@ export const clearSession = (): void => {
     localStorage.removeItem("accountAvatarUrl");
     localStorage.removeItem("accountName");
     clearCandidateProfileCache();
+    clearCompanyAccessCache();
     sessionStorage.clear();
 };
 

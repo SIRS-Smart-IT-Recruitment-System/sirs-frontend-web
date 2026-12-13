@@ -10,7 +10,7 @@ import { ROLE } from "../../constants/role";
 import EditCompanyModal from "../../features/company/profile/edit-company-modal/EditCompanyModal";
 import { apiErrorMessage } from "../../services/api";
 import { logout, updateSessionRole } from "../../services/authService";
-import { getCompanyAccess, getCompanyProfile } from "../../services/companyProfileService";
+import { getCompanyAccess, getCompanyProfile, getVerifiedCompanyAccess } from "../../services/companyProfileService";
 import type { CompanyAccess, CompanyProfileResponse } from "../../types/authTypes";
 import { ROUTES } from "../routePaths";
 import styles from "./RecruiterAccessGate.module.css";
@@ -31,10 +31,13 @@ const states = {
 };
 
 function RecruiterAccessGate({ children }: { children?: ReactNode }) {
-    const { pathname, state } = useLocation();
+    const { state } = useLocation();
     const navigate = useNavigate();
     const isEnrollment = children === undefined;
-    const [checked, setChecked] = useState<{ path: string; attempt: number; access?: CompanyAccess; error?: string }>();
+    const [result, setResult] = useState<{ attempt: number; access?: CompanyAccess; error?: string } | undefined>(() => {
+        const access = getVerifiedCompanyAccess();
+        return access ? { attempt: 0, access } : undefined;
+    });
     const [editError, setEditError] = useState("");
     const [attempt, setAttempt] = useState(0);
     const [companyForEdit, setCompanyForEdit] = useState<CompanyProfileResponse | null>();
@@ -42,26 +45,25 @@ function RecruiterAccessGate({ children }: { children?: ReactNode }) {
     const [loggingOut, setLoggingOut] = useState(false);
 
     useEffect(() => {
-        const controller = new AbortController();
-        void getCompanyAccess(controller.signal)
+        const token = localStorage.getItem("accessToken");
+        let active = true;
+        void getCompanyAccess()
             .then((result) => {
-                if (controller.signal.aborted) return;
+                if (!active || token !== localStorage.getItem("accessToken")) return;
                 const role = result.verificationStatus === "VERIFIED" ? ROLE.RECRUITER : ROLE.RECRUITER_APPLICANT;
                 if (role === ROLE.RECRUITER || isEnrollment) updateSessionRole(role);
-                setChecked({ path: pathname, attempt, access: result });
+                setResult({ attempt, access: result });
             })
             .catch((cause: unknown) => {
-                if (controller.signal.aborted) return;
-                setChecked({
-                    path: pathname,
+                if (!active || token !== localStorage.getItem("accessToken")) return;
+                setResult({
                     attempt,
                     error: apiErrorMessage(cause, "Không kiểm tra được trạng thái duyệt doanh nghiệp. Hãy thử lại."),
                 });
             });
-        return () => controller.abort();
-    }, [pathname, attempt, isEnrollment]);
+        return () => { active = false; };
+    }, [attempt, isEnrollment]);
 
-    const result = checked?.path === pathname ? checked : undefined;
     const access = result?.access;
     const loading = !result;
     const refreshing = result?.attempt !== attempt;

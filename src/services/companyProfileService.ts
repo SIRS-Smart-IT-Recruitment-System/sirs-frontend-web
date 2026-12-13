@@ -7,6 +7,22 @@ import type {
     CompanyProfileResponse,
 } from "../types/authTypes";
 
+let companyAccessCache: {
+    token: string | null;
+    verified?: CompanyAccess;
+    request?: Promise<CompanyAccess>;
+} | undefined;
+
+export function clearCompanyAccessCache() {
+    companyAccessCache = undefined;
+}
+
+export function getVerifiedCompanyAccess() {
+    if (companyAccessCache?.token === localStorage.getItem("accessToken")) {
+        return companyAccessCache.verified;
+    }
+}
+
 // Tạo hồ sơ doanh nghiệp
 export const createCompanyProfile = async (
     data: CompanyProfileRequest,
@@ -42,12 +58,25 @@ export const getCompanyProfile = async (
     }
 };
 
-export async function getCompanyAccess(signal?: AbortSignal) {
-    const { data } = await api.get<CompanyAccess>("/api/v1/company/profile/access", { signal, timeout: 12000 });
-    if (!["MISSING", "PENDING", "VERIFIED", "REJECTED"].includes(data?.verificationStatus)) {
-        throw new Error("Phản hồi trạng thái duyệt doanh nghiệp không hợp lệ.");
+export function getCompanyAccess(): Promise<CompanyAccess> {
+    const token = localStorage.getItem("accessToken");
+    if (companyAccessCache?.token === token) {
+        if (companyAccessCache.verified) return Promise.resolve(companyAccessCache.verified);
+        if (companyAccessCache.request) return companyAccessCache.request;
     }
-    return data;
+
+    const entry: NonNullable<typeof companyAccessCache> = { token };
+    companyAccessCache = entry;
+    entry.request = api.get<CompanyAccess>("/api/v1/company/profile/access", { timeout: 12000 })
+        .then(({ data }) => {
+            if (!["MISSING", "PENDING", "VERIFIED", "REJECTED"].includes(data?.verificationStatus)) {
+                throw new Error("Phản hồi trạng thái duyệt doanh nghiệp không hợp lệ.");
+            }
+            if (data.verificationStatus === "VERIFIED") entry.verified = data;
+            return data;
+        })
+        .finally(() => { entry.request = undefined; });
+    return entry.request;
 }
 
 // Cập nhật hồ sơ doanh nghiệp
