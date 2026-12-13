@@ -9,8 +9,8 @@
     background: var(--color-surface-inset);
 }
 .summary {
-    background: var(--color-surface-inset);
-    color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    color: var(--color-primary-hover);
 }
 .summary strong { font-size: 28px; }
 .metrics {
@@ -27,6 +27,6 @@
     padding: 0;
 }
 .repositories a {
-    color: var(--color-primary);
+    color: var(--blue);
     font-weight: 600;
 }

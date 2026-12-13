@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
     BriefcaseBusiness,
     CirclePlus,
-    FileText,
-    Eye,
     Pencil,
     Power,
     Search,
@@ -172,18 +170,10 @@ function CompanyJobsPage() {
                         Đăng tin tuyển dụng mới
                     </Button></div>
                 </header>
-                <section className={styles.summaryGrid} aria-label="Tổng quan tin tuyển dụng">
-                    {[
-                        { label: "Tổng tin tuyển dụng", count: jobs.length, icon: FileText, color: styles.summaryBlue },
-                        { label: "Đang mở tuyển", count: counts["Đang mở"], icon: Eye, color: styles.summaryGreen },
-                        { label: "Lượt ứng tuyển", count: "—", icon: Users, color: styles.summaryViolet },
-                    ].map(({ label, count, icon: Icon, color }) => (
-                        <div className={styles.summaryCard} key={label}>
-                            <span className={`${styles.summaryIcon} ${color}`}><Icon size={19} aria-hidden="true" /></span>
-                            <span className={styles.summaryLabel}>{label}</span>
-                            <strong>{typeof count === "number" ? String(count).padStart(2, "0") : count}</strong>
-                        </div>
-                    ))}
+                <section className={c.metrics} aria-label="Tổng quan tin tuyển dụng">
+                    <div><strong>{jobs.length}</strong><span>Tổng tin tuyển dụng</span></div>
+                    <div><strong>{counts["Đang mở"]}</strong><span>Đang mở tuyển</span></div>
+                    <div><strong>—</strong><span>Lượt ứng tuyển</span></div>
                 </section>
                 <section className={c.filters}>
                     <div className={styles.panelTitleRow}>

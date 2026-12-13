@@ -25,7 +25,6 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-sm);
 }
 
 .details > section {
@@ -45,9 +44,9 @@
     gap: 12px;
     align-items: center;
     padding: 18px 22px;
-    border: 1px solid #e7d4ba;
+    border: 1px solid var(--color-border-light);
     border-radius: 14px;
-    background: var(--color-surface-inset);
+    background: var(--color-warning-bg);
 }
 .loadError > div { flex: 1 1 320px; }
 .loadError h2 { margin-bottom: 4px; }
@@ -56,20 +55,20 @@
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 64px 24px 20px;
+    padding: clamp(16px, 2.3vw, 24px);
     flex-wrap: wrap;
     border: 1px solid var(--color-border-light);
 
-    border-radius: 16px;
-    background: var(--gradient-ink) top / 100% 52px no-repeat, var(--color-surface);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
 }
 
 .sampleHeader > svg {
     box-sizing: content-box;
     flex: none;
     padding: 14px;
-    border-radius: 16px;
-    background: var(--color-surface-inset);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-subtle);
     color: var(--color-primary);
 }
 
@@ -86,6 +85,10 @@
     margin-inline-start: auto;
 }
 
-.sampleHeader > button { margin-left: auto; }
+.sampleHeader > button { margin-inline-start: auto; }
+
+.sampleHeader h2 {
+    overflow-wrap: anywhere;
+}
 .specialties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.specialties span { padding: 3px 9px; font-size: 12px; background: var(--color-surface-inset); border-radius: 5px; color: var(--color-primary); }
+.specialties span { padding: 3px 9px; font-size: 12px; background: var(--color-primary-subtle); border-radius: 5px; color: var(--color-primary-hover); }

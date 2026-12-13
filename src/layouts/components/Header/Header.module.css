@@ -140,6 +140,10 @@
     font-size: var(--font-size-caption);
 }
 
+:global([data-role="company"]) .header {
+    background: var(--color-background);
+}
+
 .candidateHeader {
     height: var(--candidate-header-height);
     gap: 16px;

@@ -107,16 +107,12 @@
     }
 }
 
-.layout[data-view="job-create"] .sidebarArea img {
-    mix-blend-mode: multiply;
-}
-
-.layout[data-view="job-create"] .mainArea {
-    background: var(--wizard-surface, var(--color-workspace));
+.layout[data-role="company"] .headerArea {
+    box-shadow: none;
 }
 
 .layout[data-role="company"] .contentArea {
-    --control-height: 38px;
+    max-width: 1264px;
 }
 
 @media (min-width: 981px) {

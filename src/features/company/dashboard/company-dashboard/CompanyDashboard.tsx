@@ -78,13 +78,20 @@ export default function CompanyDashboard() {
                     </Link>
                 </div>
             </div>
-            <div className={c.strip}>
-                <Link to={routes.CANDIDATES}>{pipeline.enabled ? cohort.length : "—"} đơn mới trong {days} ngày</Link> ·
+            <section className={c.metrics} aria-label="Số liệu tuyển dụng">
+                <Link to={routes.CANDIDATES}>
+                    <strong>{pipeline.enabled ? cohort.length : "—"}</strong>
+                    <span>Đơn mới trong {days} ngày</span>
+                </Link>
                 <Link to={routes.JOBS}>
-                    {data.companyJobTotal === undefined ? "Quản lý tin tuyển dụng" : `${data.companyJobTotal} tin tuyển dụng của doanh nghiệp`}
-                </Link> ·
-                <Link to={routes.INTERVIEWS}>{directoryState === "ready" ? meetings.length : "—"} lịch trong 7 ngày tới</Link>
-            </div>
+                    <strong>{data.companyJobTotal ?? "—"}</strong>
+                    <span>Tin tuyển dụng của doanh nghiệp</span>
+                </Link>
+                <Link to={routes.INTERVIEWS}>
+                    <strong>{directoryState === "ready" ? meetings.length : "—"}</strong>
+                    <span>Lịch trong 7 ngày tới</span>
+                </Link>
+            </section>
             {pipeline.enabled && (
                 <section className={c.ledger} aria-label="Hồ sơ đang xử lý">
                     <div className={c.body}>
@@ -100,14 +107,14 @@ export default function CompanyDashboard() {
                             </select>
                         </div>
                     </div>
-                    {rows.length ? <table><thead><tr><th>Ứng viên</th><th>Điểm Git</th><th>Ngày nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    {rows.length ? <div className={c.tableScroll} tabIndex={0} role="region" aria-label="Bảng hồ sơ đang xử lý"><table><thead><tr><th>Ứng viên</th><th>Điểm Git</th><th>Ngày nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                         <tbody>{rows.slice((current - 1) * 10, current * 10).map(a => <tr key={a.id}>
                             <td><div className={c.person}><Avatar size="sm" name={a.name}/><div><Link className={c.titleButton} to={routes.CANDIDATES + "?submission=" + encodeURIComponent(a.id)}>{a.name}</Link><small>{a.job}</small></div></div></td>
                             <td>{a.gitScore ?? "—"}</td>
                             <td>{displayDate(a.submitted)}</td>
                             <td><Status value={submissionStage(a, pipeline.interviews)} /></td>
                             <td>{!interviewed.has(a.id) && a.stage !== "Đã từ chối" ? <Link className={s.textButton} to={routes.INTERVIEWS + "?schedule=" + encodeURIComponent(a.id)}>Xếp lịch</Link> : <Link className={s.textButton} to={routes.CANDIDATES + "?submission=" + encodeURIComponent(a.id)}>Xem đơn</Link>}</td>
-                        </tr>)}</tbody></table> : <Empty title="Không có hồ sơ trong danh sách này" />}
+                        </tr>)}</tbody></table></div> : <Empty title="Không có hồ sơ trong danh sách này" />}
                     <footer className={c.foot}><small>{rows.length} đơn ứng tuyển</small><Pagination currentPage={current} totalPages={Math.ceil(rows.length / 10)} onPageChange={setPage} /></footer>
                 </section>
             )}

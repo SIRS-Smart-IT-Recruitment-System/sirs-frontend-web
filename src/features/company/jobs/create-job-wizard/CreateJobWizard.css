@@ -1,41 +1,25 @@
-[data-role="company"][data-view="job-create"],
 .wizard-page {
-    --wizard-accent: #973f30;
-    --wizard-accent-hover: #752e23;
-    --wizard-accent-tint: #f3e4d2;
-    --wizard-accent-soft: #ecd5c5;
-    --wizard-ink: #182f45;
-    --wizard-muted: #5c5148;
-    --wizard-line: #ccbba3;
-    --wizard-control-line: #b9a488;
-    --wizard-surface: #f3e9d8;
-    --wizard-hero: #ebddc7;
-    --wizard-panel: #faf2e5;
-    --wizard-field: #fff8ec;
-    --wizard-on-accent: #fff5e6;
+    --wizard-accent: var(--color-primary);
+    --wizard-accent-hover: var(--color-primary-hover);
+    --wizard-accent-tint: var(--color-primary-subtle);
+    --wizard-accent-soft: var(--color-primary-soft);
+    --wizard-ink: var(--color-text-primary);
+    --wizard-muted: var(--color-text-muted);
+    --wizard-line: var(--color-border-light);
+    --wizard-control-line: var(--color-border);
+    --wizard-surface: var(--color-background);
+    --wizard-hero: var(--color-background-accent);
+    --wizard-panel: var(--color-surface);
+    --wizard-field: var(--color-surface-inset);
+    --wizard-on-accent: var(--color-text-on-dark);
     --wizard-success: #16825e;
     --wizard-success-text: #096247;
     --wizard-success-bg: #e3eee1;
     --wizard-success-line: #bfd2bc;
     --wizard-error: #a53025;
-    --wizard-radius: 4px;
-    --wizard-font-heading: Georgia, "Times New Roman", serif;
-}
+    --wizard-radius: var(--radius-lg);
+    --wizard-font-heading: var(--font-heading);
 
-[data-role="company"][data-view="job-create"] {
-    --color-primary: var(--wizard-accent);
-    --color-primary-hover: var(--wizard-accent-hover);
-    --color-border-light: var(--wizard-line);
-    --color-surface: var(--wizard-surface);
-    --color-text-primary: var(--wizard-ink);
-    --color-text-secondary: var(--wizard-muted);
-    --color-text-muted: var(--wizard-muted);
-    --color-info-bg: var(--wizard-accent-tint);
-    --color-focus: var(--wizard-accent);
-    --radius-md: var(--wizard-radius);
-}
-
-.wizard-page {
     container-type: inline-size;
     padding-block-end: 16px;
     color: var(--wizard-ink);

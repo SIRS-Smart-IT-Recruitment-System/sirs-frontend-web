@@ -116,11 +116,13 @@ export default function CompanyInterviews() {
                     {message}
                 </p>
             )}
-            {(directoryState === "ready" || data.interviews.length > 0) && <div className={c.strip}>
-                <b>{active.filter(m => m.date === today).length} lịch hôm nay</b> ·
-                <span>{upcoming.length} lịch trong 7 ngày tới</span> ·
-                <span>Tỷ lệ xác nhận {active.length ? Math.round(confirmed * 100 / active.length) + "%" : "—"}</span>
-            </div>}
+            {(directoryState === "ready" || data.interviews.length > 0) && (
+                <section className={c.metrics} aria-label="Số liệu phỏng vấn">
+                    <div><strong>{active.filter(m => m.date === today).length}</strong><span>Lịch hôm nay</span></div>
+                    <div><strong>{upcoming.length}</strong><span>Lịch trong 7 ngày tới</span></div>
+                    <div><strong>{active.length ? Math.round(confirmed * 100 / active.length) + "%" : "—"}</strong><span>Tỷ lệ xác nhận</span></div>
+                </section>
+            )}
             {data.interviews.length > 0 && <section className={c.filters}>
                 <div className={s.segmented}>
                     {[["", "Tất cả"], ["today", "Hôm nay"], ["week", "7 ngày tới"], ["month", "Tháng này"], ["past", "Đã qua"]].map(([id, label]) =>

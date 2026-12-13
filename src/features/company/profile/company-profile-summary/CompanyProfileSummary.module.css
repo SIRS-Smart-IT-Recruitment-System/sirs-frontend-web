@@ -1,9 +1,8 @@
 .hero {
     overflow: hidden;
     border: 1px solid var(--color-border-light);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
 }
 
 .description span,
@@ -28,10 +27,9 @@
     place-items: center;
     width: 60px;
     aspect-ratio: 1;
-    border-radius: 20px;
+    border-radius: var(--radius-md);
     background: var(--color-primary);
     color: var(--color-text-on-dark);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-surface-inverse) 15%, transparent);
 }
 
 .description {
@@ -41,7 +39,9 @@
 }
 
 .description h2 {
-    font-size: clamp(20px, 1.7vw, 25px);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 400;
     line-height: 1.16;
     letter-spacing: -0.035em;
 }

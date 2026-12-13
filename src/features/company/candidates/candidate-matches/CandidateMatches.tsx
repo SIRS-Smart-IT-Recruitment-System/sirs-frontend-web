@@ -94,14 +94,11 @@ function MatchedCandidates() {
     }
     const reports = applications.filter(a => a.gitReport.state === "available");
     return <>
-        <header className={s.heading}><div>
-            <h2>Ứng viên phù hợp</h2>
-            <div className={c.strip}>
-                <b>{applications.filter(a => a.matchScore >= 75).length} hồ sơ khớp cao</b>
-                <span>{openJobs.length} vị trí đang mở</span>
-                <span>Điểm Git TB · {reports.length ? Math.round(reports.reduce((sum, a) => sum + gitScore(a), 0) / reports.length) + "/100" : "—"}</span>
-            </div>
-        </div></header>
+        <section className={c.metrics} aria-label="Số liệu ứng viên phù hợp">
+            <div><strong>{applications.filter(a => a.matchScore >= 75).length}</strong><span>Hồ sơ khớp cao</span></div>
+            <div><strong>{openJobs.length}</strong><span>Vị trí đang mở</span></div>
+            <div><strong>{reports.length ? Math.round(reports.reduce((sum, a) => sum + gitScore(a), 0) / reports.length) + "/100" : "—"}</strong><span>Điểm Git trung bình</span></div>
+        </section>
         <section className={c.filters} aria-label="Bộ lọc ứng viên">
             <div className={s.segmented} aria-label="Nhóm hồ sơ">
                 {groups.map(g => <button key={g.id} aria-pressed={group.id === g.id} onClick={() => { setGroup(g); setPage(1); }}>

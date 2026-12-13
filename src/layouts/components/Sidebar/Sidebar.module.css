@@ -75,6 +75,19 @@
     color: currentColor;
 }
 
+:global([data-role="company"]) .sidebar {
+    background: var(--color-background);
+}
+
+:global([data-role="company"]) .sidebarLink:hover {
+    background: var(--color-surface-hover);
+}
+
+:global([data-role="company"]) .sidebarLink.active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-hover);
+}
+
 @media (max-width: 980px) {
     .sidebar {
         width: 68px;

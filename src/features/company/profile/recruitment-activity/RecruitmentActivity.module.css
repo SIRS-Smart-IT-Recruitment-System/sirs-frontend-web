@@ -26,11 +26,11 @@
     border: 2px solid var(--color-surface);
     border-radius: 50%;
     background: var(--color-primary);
-    box-shadow: 0 0 0 1px var(--color-primary-soft);
+    box-shadow: 0 0 0 1px var(--color-border-light);
 }
 
 .timeline li:first-child::before {
-    background: #09916b;
+    background: var(--color-success);
 }
 
 .timeline time,
@@ -40,6 +40,6 @@
 }
 
 .timeline time {
-    color: var(--color-primary);
+    color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
 }

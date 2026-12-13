@@ -16,7 +16,6 @@ interface MainLayoutProps {
 function MainLayout({ role }: MainLayoutProps) {
     const { pathname } = useLocation();
     const isCandidate = role === "candidate";
-    const isJobCreate = role === "company" && matchPath(ROUTES.RECRUITER.JOB_CREATE, pathname);
     const account = useCandidateAccount(isCandidate, pathname);
     const header = (
         <Header
@@ -43,11 +42,7 @@ function MainLayout({ role }: MainLayoutProps) {
     }
 
     return (
-        <div
-            className={styles.layout}
-            data-role={role}
-            data-view={isJobCreate ? "job-create" : undefined}
-        >
+        <div className={styles.layout} data-role={role}>
             <div className={styles.sidebarArea}>
                 <Sidebar role={role} />
             </div>

@@ -44,7 +44,7 @@
     gap: 12px;
     padding: 14px;
     border: 1px solid var(--color-border-light);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--color-surface-inset);
 }
 
@@ -78,9 +78,9 @@
     align-items: center;
     width: fit-content;
     padding: 4px 9px;
-    border-radius: 8px;
-    background: var(--color-surface-inset);
-    color: var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-primary-subtle);
+    color: var(--color-primary-hover);
     font-size: 13px;
     font-weight: var(--font-weight-bold);
 }

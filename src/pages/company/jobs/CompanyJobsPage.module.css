@@ -1,192 +1,36 @@
-.companyJobsHero {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 230px;
-    padding: 34px 44px;
-    border-radius: var(--radius-xl);
-    background: var(--gradient-ink);
-    color: var(--color-text-on-dark);
-    --color-focus: var(--color-text-on-dark);
-    box-shadow: var(--shadow-sm);
-}
-
-.eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--color-text-on-dark-muted);
-    font-size: var(--font-size-caption);
-    font-weight: 700;
-    letter-spacing: .12em;
-}
-
-.companyJobsHero h1 {
-    margin: 15px 0 10px;
-    color: var(--color-text-on-dark);
-    font-size: var(--font-size-page-title);
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--letter-spacing-heading);
-}
-
-.companyJobsHero p {
-    margin: 0;
-    color: var(--color-text-on-dark-muted);
-    font-size: 14px;
-}
-
-.managementPanel {
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
-}
-
 .panelTitleRow {
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
-
-.panelTitleRow h2 {
-    margin: 4px 0 0;
-    font-size: 18px;
-    letter-spacing: -.02em;
-}
-
-.sectionKicker {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-caption);
-    font-weight: 700;
-    letter-spacing: .12em;
-}
-
-.sortButton {
-    min-width: 140px;
-}
-
-.companyJobsHero {
-    min-height: 190px;
-    padding: 32px 38px;
-}
-
-.companyJobsHero h1 {
-    margin-top: 12px;
-    font-size: var(--font-size-page-title);
-}
-
-.companyJobsHero > :global(.btn) {
-    flex: 0 0 auto;
-    min-height: 42px;
-    border-color: var(--color-surface);
-    background: var(--color-surface);
-    color: var(--color-primary);
-}
-
-.companyJobsHero > :global(.btn):hover {
-    background: var(--color-surface-inset);
-}
-
-.summaryGrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 18px 0;
-}
-
-.summaryCard {
-    display: grid;
-    grid-template-columns: 42px 1fr;
-    grid-template-rows: auto auto auto;
-    align-items: center;
-    column-gap: 12px;
-    padding: 17px;
-    border: 1px solid var(--color-border-light);
-    border-radius: 16px;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
-}
-
-.summaryIcon {
-    grid-row: 1 / span 3;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-}
-
-.summaryBlue {
-    color: var(--color-primary);
-    background: var(--color-surface-inset);
-}
-
-.summaryGreen {
-    color: var(--color-success);
-    background: var(--color-success-bg);
-}
-
-.summaryViolet {
-    color: var(--color-text-secondary);
-    background: var(--color-surface-inset);
-}
-
-.summaryLabel {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-}
-
-.summaryCard strong {
-    margin-top: 2px;
-    color: var(--color-primary);
-    font-size: 23px;
-    line-height: 1.1;
-}
-
-.summaryCard small {
-    margin-top: 4px;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-}
-
-.managementPanel {
-    padding: 21px 22px 0;
-}
-
-.panelTitleRow {
-    margin-bottom: 17px;
-}
-
-.panelTitleRow h2 {
-    font-size: 18px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
 }
 
 .previewCount {
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: var(--color-surface-inset);
-    color: var(--color-text-muted);
+    padding: 4px 9px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-subtle);
+    color: var(--color-text-secondary);
     font-size: var(--font-size-label);
 }
 
 .jobTabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
+    gap: 4px 16px;
     border-bottom: 1px solid var(--color-border-light);
 }
 
 .jobTab,
 .jobTabActive {
-    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    flex: 0 0 auto;
-    padding: 0 0 12px;
+    min-height: 40px;
+    padding: 6px 0;
     border: 0;
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--color-text-secondary);
     font-size: var(--font-size-label);
@@ -194,58 +38,25 @@
 
 .jobTab span,
 .jobTabActive span {
-    display: inline-grid;
-    place-items: center;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--color-surface-inset);
-    color: var(--color-text-secondary);
+    padding: 1px 6px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-subtle);
     font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+}
+
+.jobTab:hover,
+.jobTabActive {
+    color: var(--color-primary-hover);
 }
 
 .jobTabActive {
-    color: var(--color-primary);
-    font-weight: 700;
-}
-
-.jobTabActive::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    border-radius: 2px 2px 0 0;
-    background: var(--color-primary);
-    content: "";
+    border-bottom-color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
 }
 
 .jobTabActive span {
-    background: var(--color-surface-inset);
-    color: var(--color-primary);
-}
-
-.managementToolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 15px 0;
-}
-
-.managementToolbar :global(.input-group) {
-    width: min(100%, 350px);
-}
-
-.managementToolbar :global(.input-wrapper) {
-    min-height: 38px;
-    border-color: var(--color-border-light);
-    background: var(--color-surface-inset);
-}
-
-.managementToolbar :global(.input-field) {
-    font-size: var(--font-size-body-default);
+    background: var(--color-primary-soft);
 }
 
 .inlineNotice {
@@ -253,11 +64,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 0 12px;
     padding: 10px 12px;
-    border: 1px solid var(--color-success-border);
-    border-radius: 10px;
-    background: var(--color-surface-inset);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    background: var(--color-success-bg);
     color: var(--color-success);
     font-size: var(--font-size-label);
 }
@@ -269,252 +79,69 @@
     font-size: 17px;
 }
 
-.tableScroller {
-    overflow-x: auto;
-}
-
-.jobsTable {
-    width: 100%;
-    min-width: 660px;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.jobsTable th {
-    padding: 11px 10px;
-    border-bottom: 1px solid var(--color-border-light);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-    font-weight: 700;
-    letter-spacing: .08em;
-}
-
-.jobsTable td {
-    padding: 14px 10px;
-    border-bottom: 1px solid var(--color-border-light);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-body-default);
-}
-
-.jobsTable tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.tableJob {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 220px;
-}
-
-.tableJobIcon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 37px;
-    height: 37px;
-    border-radius: 11px;
-    background: var(--color-surface-inset);
-    color: var(--color-primary);
-}
-
-.tableJob > span:last-child {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.tableJob strong {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-body-default);
-    font-weight: var(--font-weight-bold);
-}
-
-.tableJob small {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-}
-
-.applicantCount {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.applicantCount svg {
-    color: var(--color-text-muted);
-}
-
-.deadlineCell {
-    white-space: nowrap;
-}
-
 .rowActions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
 }
 
 .rowActions button {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--color-text-secondary);
 }
 
 .rowActions button:enabled:hover {
     border-color: var(--color-border-light);
-    background: var(--color-surface-inset);
+    background: var(--color-surface-hover);
     color: var(--color-primary-hover);
 }
 
 .rowActions .deleteAction:enabled:hover {
-    border-color: var(--color-danger-border);
-    background: var(--color-surface-inset);
+    background: var(--color-danger-bg);
     color: var(--color-danger);
-}
-
-.tableFooter {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 0;
-    border-top: 1px solid var(--color-border-light);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-}
-
-.textLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 0;
-    background: transparent;
-    color: var(--color-primary);
-    font-size: var(--font-size-label);
-    font-weight: var(--font-weight-bold);
 }
 
 .formFooter {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 9px;
     width: 100%;
 }
 
-.formFooter :global(.btn) {
-    min-height: 38px;
-    padding: 8px 13px;
-    font-size: var(--font-size-label);
-}
-
 .deletePrompt {
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     font-size: var(--font-size-label);
     line-height: 1.7;
 }
 
-@media (max-width: 800px) {
-    .companyJobsHero {
-        min-height: 0;
-        padding: 26px 24px;
-        border-radius: var(--radius-xl);
-    }
-    .summaryGrid {
-        gap: 9px;
-    }
-    .summaryCard {
-        grid-template-columns: 34px 1fr;
-        padding: 13px 10px;
-        column-gap: 8px;
-    }
-    .summaryIcon {
-        width: 34px;
-        height: 34px;
-    }
-    .summaryLabel {
-        font-size: var(--font-size-label);
-    }
-    .summaryCard strong {
-        font-size: 20px;
-    }
-    .summaryCard small {
-        font-size: var(--font-size-label);
-    }
-}
-
-@media (max-width: 560px) {
-    .companyJobsHero {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 18px;
-        padding: 23px 19px;
-    }
-    .summaryGrid {
-        grid-template-columns: 1fr;
-    }
-    .summaryCard {
-        grid-template-columns: 42px 1fr;
-        padding: 14px;
-    }
-    .summaryIcon {
-        width: 40px;
-        height: 40px;
-    }
-    .summaryLabel {
-        font-size: var(--font-size-label);
-    }
-    .summaryCard small {
-        font-size: var(--font-size-label);
-    }
-    .managementPanel {
-        padding: 17px 13px 0;
-    }
-    .jobTabs {
-        gap: 15px;
-    }
-    .managementToolbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-    .managementToolbar :global(.input-group) {
-        width: 100%;
-    }
-    .managementToolbar > .sortButton {
-        align-self: flex-start;
-    }
-    .tableFooter {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
 .emptyState {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 240px;
-    padding: 28px;
-    border: 1px dashed var(--color-border-light);
-    border-radius: 16px;
-    background: rgba(255,255,255,.7);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 218px;
+    padding: 24px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
     text-align: center;
 }
 
 .emptyIcon {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 14px;
-    border-radius: 16px;
-    background: var(--color-surface-inset);
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-subtle);
     color: var(--color-primary);
 }
 
@@ -526,11 +153,5 @@
 .emptyState p {
     margin: 0 0 16px;
     color: var(--color-text-secondary);
-    font-size: var(--font-size-label);
-}
-
-.emptyState :global(.btn) {
-    min-height: 36px;
-    padding: 7px 13px;
     font-size: var(--font-size-label);
 }

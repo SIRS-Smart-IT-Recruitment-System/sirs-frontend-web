@@ -4,7 +4,7 @@ import { Button, Pagination } from "../../../../components/common";
 import { ROUTES } from "../../../../routers/routePaths";
 import { displayDate, searchable } from "../../recruitment/recruitment-data/recruitmentUtils";
 import { sampleStages } from "../../../../types/recruitmentTypes";
-import { SearchField, Status, Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import { Empty, SearchField, Status, Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import { submissionStage } from "../../recruitment/recruitment-data/submissions";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
 import PipelineSource from "../../recruitment/recruitment-ui/PipelineSource";
@@ -41,16 +41,30 @@ export default function SubmittedApplications() {
                     <PipelineSource />
                 </div>
             </div>
-            <table><thead><tr><th>Ứng viên</th><th>Vị trí đã nộp</th><th>Ngày nộp</th><th>Điểm Git</th><th>Trạng thái</th></tr></thead>
-                <tbody>{filtered.slice((current - 1) * 25, current * 25).map(item => <tr key={item.id}>
-                    <td><button className={c.titleButton} onClick={() => { setError(""); setParams({tab:"submitted", submission:item.id}); }}>{item.name}</button></td>
-                    <td>{item.job}</td><td>{displayDate(item.submitted)}</td><td>{item.gitScore ?? "—"}</td>
-                    <td><Status value={submissionStage(item, pipeline.interviews)} /></td>
-                </tr>)}</tbody></table>
-            <footer className={c.foot}>
-                <small>{!pipeline.enabled ? "Chưa có nguồn dữ liệu đơn của doanh nghiệp." : filtered.length ? filtered.length + " đơn ứng tuyển" : "Không có đơn phù hợp bộ lọc."}</small>
-                <Pagination currentPage={current} totalPages={Math.ceil(filtered.length / 25)} onPageChange={setPage} />
-            </footer>
+            {filtered.length > 0 ? (
+                <>
+                    <div className={c.tableScroll} tabIndex={0} role="region" aria-label="Bảng đơn ứng tuyển">
+                        <table>
+                            <thead><tr><th>Ứng viên</th><th>Vị trí đã nộp</th><th>Ngày nộp</th><th>Điểm Git</th><th>Trạng thái</th></tr></thead>
+                            <tbody>{filtered.slice((current - 1) * 25, current * 25).map(item => <tr key={item.id}>
+                                <td><button className={c.titleButton} onClick={() => { setError(""); setParams({tab:"submitted", submission:item.id}); }}>{item.name}</button></td>
+                                <td>{item.job}</td><td>{displayDate(item.submitted)}</td><td>{item.gitScore ?? "—"}</td>
+                                <td><Status value={submissionStage(item, pipeline.interviews)} /></td>
+                            </tr>)}</tbody>
+                        </table>
+                    </div>
+                    <footer className={c.foot}>
+                        <small>{filtered.length} đơn ứng tuyển</small>
+                        <Pagination currentPage={current} totalPages={Math.ceil(filtered.length / 25)} onPageChange={setPage} />
+                    </footer>
+                </>
+            ) : (
+                <Empty
+                    title={!pipeline.enabled ? "Chưa có nguồn dữ liệu đơn của doanh nghiệp" : "Không có đơn phù hợp"}
+                    filtered={pipeline.enabled && Boolean(query || stage)}
+                    onReset={() => { setQuery(""); setStage(""); setPage(1); }}
+                />
+            )}
         </section>
         {selected && <Surface drawer title="Chi tiết đơn ứng tuyển" onClose={() => setParams({tab:"submitted"}, {replace:true})}>
             <h3>{selected.name}</h3><Status value={submissionStage(selected, pipeline.interviews)} />
