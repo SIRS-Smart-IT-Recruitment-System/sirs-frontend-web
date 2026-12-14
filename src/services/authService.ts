@@ -153,28 +153,26 @@ function extractAvatarFromRecord(record: Record<string, unknown> | undefined): s
     return undefined;
 }
 
-function extractOAuthProfileMetadata(accessToken: string): {
-    avatarUrl?: string;
-    fullName?: string;
+function readTokenPayload(accessToken: string): {
+    exp?: number;
+    user_metadata?: Record<string, unknown>;
 } {
     try {
         const parts = accessToken.split(".");
-        if (parts.length < 2) return {};
+        if (parts.length !== 3) return {};
         const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
         const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
         const binary = atob(padded);
         const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-        const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
-            user_metadata?: Record<string, unknown>;
-        };
-        const meta = payload.user_metadata;
-        return {
-            avatarUrl: extractAvatarFromRecord(meta),
-            fullName: asNonBlankString(meta?.full_name) ?? asNonBlankString(meta?.name),
-        };
+        return JSON.parse(new TextDecoder().decode(bytes)) ?? {};
     } catch {
         return {};
     }
+}
+
+export function sessionExpiresAt(accessToken: string): number {
+    const { exp } = readTokenPayload(accessToken);
+    return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : 0;
 }
 
 export async function completeOAuthLogin(
@@ -187,18 +185,21 @@ export async function completeOAuthLogin(
         payload,
         { timeout: 25000 }
     );
-    const tokenMeta = extractOAuthProfileMetadata(accessToken);
+    const meta = readTokenPayload(accessToken).user_metadata;
     return {
         ...data,
         accessToken,
-        avatarUrl: asHttpUrl(data.avatarUrl) ?? tokenMeta.avatarUrl,
-        fullName: asNonBlankString(data.fullName) ?? tokenMeta.fullName,
+        avatarUrl: asHttpUrl(data.avatarUrl) ?? extractAvatarFromRecord(meta),
+        fullName: asNonBlankString(data.fullName) ?? asNonBlankString(meta?.full_name) ?? asNonBlankString(meta?.name),
     };
 }
 
 export function saveSession(account: AuthResponse, identifier: string) {
     if (!account.accessToken || !account.role) {
         throw new Error("Phản hồi xác thực thiếu thông tin phiên.");
+    }
+    if (sessionExpiresAt(account.accessToken) <= Date.now()) {
+        throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     }
 
     clearCandidateProfileCache();
@@ -232,6 +233,7 @@ export function saveSession(account: AuthResponse, identifier: string) {
     } else {
         localStorage.removeItem("accountName");
     }
+    window.dispatchEvent(new StorageEvent("storage", { key: "accessToken" }));
 }
 
 export function updateSessionRole(role: string) {
@@ -260,7 +262,16 @@ export function getLoginName() {
     return getSessionPhoneNumber();
 }
 
-// Xóa sạch toàn bộ dữ liệu phiên (localStorage, sessionStorage)
+export function clearTabSession() {
+    clearCandidateProfileCache();
+    clearCompanyAccessCache();
+    sessionStorage.removeItem(OAUTH_STATE_KEY);
+    sessionStorage.removeItem("sirs.recruiter.live.candidates.v2");
+    for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith("sirs.ats.preview.v1.")) sessionStorage.removeItem(key);
+    }
+}
+
 export const clearSession = (): void => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("role");
@@ -269,19 +280,19 @@ export const clearSession = (): void => {
     localStorage.removeItem("accountPhone");
     localStorage.removeItem("accountAvatarUrl");
     localStorage.removeItem("accountName");
-    clearCandidateProfileCache();
-    clearCompanyAccessCache();
-    sessionStorage.clear();
+    clearTabSession();
+    window.dispatchEvent(new StorageEvent("storage", { key: "accessToken" }));
 };
 
 // Hàm gọi API Đăng xuất
 export const logout = async (): Promise<void> => {
+    const token = localStorage.getItem("accessToken");
     try {
         await api.post("/api/v1/auth/logout");
     } catch {
         // Clear the local session even when the server cannot be reached.
     } finally {
-        clearSession();
+        if (localStorage.getItem("accessToken") === token) clearSession();
     }
 };
 

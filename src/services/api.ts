@@ -24,6 +24,7 @@ const publicAuthPaths = new Set([
     "/api/v1/auth/phone/complete-registration",
     "/api/v1/auth/phone/login",
     "/api/v1/auth/oauth/callback",
+    "/api/v1/company/profile/registration",
 ]);
 
 // Tự động đính kèm Access Token

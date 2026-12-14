@@ -1,8 +1,9 @@
-import { Fragment, useSyncExternalStore } from "react";
+import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { getDashboardPath, ROUTES } from "./routePaths";
 import { ROLE } from "../constants/role";
+import { useSession } from "../services/useSession";
 import type { SidebarRole } from "../constants/navigation";
 
 interface ProtectedRouteProps {
@@ -11,16 +12,8 @@ interface ProtectedRouteProps {
     children: ReactNode;
 }
 
-function subscribe(notify: () => void) {
-    window.addEventListener("storage", notify);
-    return () => window.removeEventListener("storage", notify);
-}
-
 function ProtectedRoute({ children, role, allowedRoles }: ProtectedRouteProps) {
-    const token = useSyncExternalStore(subscribe, () => localStorage.getItem("accessToken"));
-    const storedRole = useSyncExternalStore(subscribe, () => localStorage.getItem("role"));
-
-    const accountRole = storedRole?.toUpperCase();
+    const { token, role: accountRole } = useSession();
     const dashboard = getDashboardPath(accountRole);
 
     if (!token || !dashboard) {

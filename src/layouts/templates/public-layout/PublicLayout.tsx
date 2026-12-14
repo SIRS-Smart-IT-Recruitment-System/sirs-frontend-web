@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 import logoSrc from "../../../assets/logo.png";
 import { ROLE } from "../../../constants/role";
+import { useSession } from "../../../services/useSession";
 import { getDashboardPath, PUBLIC_JOB_RESULTS, ROUTES } from "../../../routers/routePaths";
 import styles from "./PublicLayout.module.css";
 
@@ -19,7 +20,7 @@ function PublicLayout() {
     const navigate = useNavigate();
     const searchRef = useRef<HTMLInputElement>(null);
     const keyword = params.get("q") ?? "";
-    const role = localStorage.getItem("accessToken") ? localStorage.getItem("role")?.toUpperCase() : undefined;
+    const { role, token } = useSession();
     const portal = getDashboardPath(role);
 
     function search(event: FormEvent<HTMLFormElement>) {
@@ -94,7 +95,7 @@ function PublicLayout() {
                 </div>
             </header>
             <main className={styles.content}>
-                <Outlet />
+                <Outlet key={token} />
             </main>
             <footer className={styles.footer}>
                 <div className={styles.footerInner}>
