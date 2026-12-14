@@ -36,6 +36,18 @@
     outline-offset: 2px;
 }
 .form textarea { min-height: 112px; resize: vertical; }
+.panelists { display: grid; gap: 6px; min-width: 0; }
+.panelists select { width: 100%; text-overflow: ellipsis; }
+.panelists button {
+    display: block;
+    padding: 8px 0;
+    border: 0;
+    color: var(--color-primary);
+    background: transparent;
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
 .note { font-size: .875rem; color: var(--color-text-secondary); line-height: 1.6; }
 .error { color: var(--color-danger, #962f21); font-size: .9rem; }
 .choice { display: flex; align-items: center; gap: 8px; padding-block: 6px; overflow-wrap: anywhere; }
