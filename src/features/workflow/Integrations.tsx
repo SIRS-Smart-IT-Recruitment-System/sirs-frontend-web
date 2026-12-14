@@ -8,9 +8,9 @@ import c from "../company/recruitment/recruitment-ui/Console.module.css";
 import w from "./Workflow.module.css";
 import { dateTime, useRows } from "./workflow";
 
-export type Connection = { provider: "facebook" | "linkedin"; account: string };
+export type Connection = { provider: "facebook"; account: string };
 type Provider = Connection["provider"] | "calendar";
-const labels = { facebook: "Facebook", linkedin: "LinkedIn", calendar: "Google Calendar" };
+const labels = { facebook: "Facebook", calendar: "Google Calendar" };
 const base = (p: Provider) => "/api/v1/" + (p === "calendar" ? p : "social/" + p);
 
 export function Connect({ provider }: { provider: Provider }) {
@@ -59,11 +59,12 @@ export function IntegrationCallback() {
 }
 
 export function SocialSelection({ selected, onChange }: { selected: Connection[]; onChange: (items: Connection[]) => void }) {
-    const { rows, loading, error } = useRows<Connection>("social/connections");
+    const { rows: connections, loading, error } = useRows<Connection>("social/connections");
+    const rows = connections.filter(item => item.provider === "facebook");
     return <section className="wizard-review-section">
-        <h3>Đăng thêm lên mạng xã hội</h3>
+        <h3>Đăng thêm lên Facebook</h3>
         {loading ? <p>Đang tải kết nối…</p> : error ? <p role="alert">{error} Bạn vẫn có thể đăng trên SIRS.</p>
-            : !rows.length ? <p>Kết nối Facebook hoặc LinkedIn ở trang <Link to={ROUTES.RECRUITER.JOBS} target="_blank">Quản lý tin tuyển dụng</Link> trước khi chọn kênh.</p>
+            : !rows.length ? <p>Kết nối Facebook ở trang <Link to={ROUTES.RECRUITER.JOBS} target="_blank">Quản lý tin tuyển dụng</Link> để chọn Trang đăng tin.</p>
             : rows.map(item => {
                 const other = selected.filter(a => a.provider !== item.provider || a.account !== item.account);
                 return <label key={item.provider + item.account} className={w.choice}>
@@ -87,12 +88,12 @@ export function SocialPanel({ jobs }: { jobs: { id: string; title: string }[] })
         } catch { setNote("Chưa gửi lại được tin. Hãy kiểm tra kết nối."); }
     }
     return <details className={s.card}>
-        <summary className={s.disclosure}>Phân phối tin lên mạng xã hội</summary>
+        <summary className={s.disclosure}>Đăng tin lên Facebook</summary>
         <div className={c.tools}>
-            <Connect provider="facebook" /><Connect provider="linkedin" /><Button variant="outline" onClick={reload}>Tải lại</Button>
+            <Connect provider="facebook" /><Button variant="outline" onClick={reload}>Tải lại</Button>
         </div>
         {(error || note) && <p role="alert">{error || note}</p>}
-        {rows.map(post => <div className={c.foot} key={post.job_id + post.provider + post.account}>
+        {rows.filter(post => post.provider === "facebook").map(post => <div className={c.foot} key={post.job_id + post.provider + post.account}>
             <strong>{jobs.find(j => j.id === post.job_id)?.title || post.job_id}</strong>
             <span>{labels[post.provider]} · {post.account}</span>
             <small>{dateTime(post.updated_at)}</small>

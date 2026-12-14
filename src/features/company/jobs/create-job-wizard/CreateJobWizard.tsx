@@ -481,8 +481,8 @@ function CreateJobWizard() {
             if (posting.publishMode !== "INTERNAL" && connections.length) {
                 try {
                     await api.post("/api/v1/social/jobs/" + job.id, { connections });
-                    setDistribution("Đã xếp hàng phân phối. Theo dõi kết quả trong Quản lý tin tuyển dụng.");
-                } catch { setDistribution("Tin đã lưu trên SIRS. Chưa xác nhận được việc phân phối lên mạng xã hội."); }
+                    setDistribution("Đã lên lịch gửi tin đến Facebook. Theo dõi kết quả trong Quản lý tin tuyển dụng.");
+                } catch { setDistribution("Tin đã lưu trên SIRS. Chưa xác nhận được yêu cầu đăng lên Facebook."); }
             }
             setSavedJob(job);
             try {

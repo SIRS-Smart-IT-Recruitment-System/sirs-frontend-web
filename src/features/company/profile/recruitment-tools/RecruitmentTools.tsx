@@ -2,7 +2,7 @@ import {
     CalendarDays,
     GitFork,
     Network,
-    UsersRound,
+    Share2,
     Video,
 } from "lucide-react";
 import CompanyPanel, { CompanyPanelRow } from "../company-panel/CompanyPanel";
@@ -19,9 +19,9 @@ const tools = [
         icon: Video,
     },
     {
-        name: "LinkedIn Recruiter",
-        detail: "Tìm kiếm ứng viên",
-        icon: UsersRound,
+        name: "Trang Facebook",
+        detail: "Đăng tin tuyển dụng",
+        icon: Share2,
     },
     {
         name: "GitHub",
