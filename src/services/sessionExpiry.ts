@@ -2,8 +2,24 @@ import { isAxiosError } from "axios";
 import api from "./api";
 import { clearSession, clearTabSession, sessionExpiresAt } from "./authService";
 
+const identityPath = "/api/v1/auth/me";
+const profileReads = new Set(["/api/v1/company/profile/access", "/api/v1/candidates/profile", "/api/v1/company/profile"]);
+
 export function installSessionExpiry() {
     let timer: number | undefined;
+    let pending: { token: string; check: Promise<boolean> } | undefined;
+
+    function verifySession(token: string) {
+        if (pending?.token === token) return pending.check;
+        const check = api.get(identityPath, { timeout: 6000 })
+            .then(response => response.status === 200 && Boolean(response.data?.role))
+            .catch(() => false)
+            .finally(() => {
+                if (pending?.check === check) pending = undefined;
+            });
+        pending = { token, check };
+        return check;
+    }
 
     function checkSession() {
         window.clearTimeout(timer);
@@ -26,16 +42,27 @@ export function installSessionExpiry() {
         checkSession();
     }
 
-    const interceptor = api.interceptors.response.use(undefined, (error: unknown) => {
-        if (isAxiosError(error) && error.response?.status === 401) {
-            const token = localStorage.getItem("accessToken");
-            const request = error.config;
-            // Auth also returns INVALID_TOKEN when the current password is incorrect.
-            const badPassword = request?.url === "/api/v1/auth/password/change"
-                && error.response.data?.error === "INVALID_TOKEN";
-            if (token && request?.headers.Authorization === `Bearer ${token}` && !badPassword) {
-                clearSession();
-            }
+    const interceptor = api.interceptors.response.use(undefined, async (error: unknown) => {
+        if (!isAxiosError(error) || error.response?.status !== 401) throw error;
+        const token = localStorage.getItem("accessToken");
+        const request = error.config;
+        if (!token || !request || request.headers.Authorization !== `Bearer ${token}`) throw error;
+
+        // Only Auth can confirm revocation. A downstream 401 may be local to that service.
+        if (request.url === identityPath || sessionExpiresAt(token) <= Date.now()) {
+            clearSession();
+            throw error;
+        }
+        if ("retriedProfile" in request || request.url === "/api/v1/auth/logout"
+            || (request.url === "/api/v1/auth/password/change" && error.response.data?.error === "INVALID_TOKEN")) {
+            throw error;
+        }
+
+        const valid = await verifySession(token);
+        if (valid && localStorage.getItem("accessToken") === token && !request.signal?.aborted
+            && request.method === "get" && profileReads.has(request.url ?? "")) {
+            const retry = { ...request, retriedProfile: true };
+            return api.request(retry);
         }
         throw error;
     });

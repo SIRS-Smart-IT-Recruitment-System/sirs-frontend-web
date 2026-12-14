@@ -48,7 +48,9 @@ export function apiErrorMessage(error: unknown, fallback: string) {
         return error instanceof Error ? error.message : fallback;
     }
     const status = error.response?.status;
-    if (status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+    if (status === 401) {
+        return localStorage.getItem("accessToken") ? fallback : "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+    }
     if (!status || status >= 500) return fallback;
 
     const { message, detail } = error.response?.data ?? {};

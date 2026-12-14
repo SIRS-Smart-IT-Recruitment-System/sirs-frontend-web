@@ -10,8 +10,9 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { installSessionExpiry } = await vite.ssrLoadModule("/src/services/sessionExpiry.ts");
-const { saveSession } = await vite.ssrLoadModule("/src/services/authService.ts");
-const { default: api } = await vite.ssrLoadModule("/src/services/api.ts");
+const { login, saveSession } = await vite.ssrLoadModule("/src/services/authService.ts");
+const { default: api, apiErrorMessage } = await vite.ssrLoadModule("/src/services/api.ts");
+const { getCompanyAccess } = await vite.ssrLoadModule("/src/services/companyProfileService.ts");
 
 class Storage {
     getItem(key) { return this[key] ?? null; }
@@ -90,8 +91,27 @@ test("reschedules for a new login and clears tab data on remote logout", t => {
     assert.equal(sessionStorage.getItem("sirs.recruiter.live.candidates.v2"), null);
 });
 
-test("only a 401 for the active bearer token ends the session", async t => {
+const identity = "/api/v1/auth/me";
+const access = "/api/v1/company/profile/access";
+const candidate = "/api/v1/candidates/profile";
+
+function stubRequests(t, respond) {
+    const original = api.defaults.adapter;
+    t.after(() => { api.defaults.adapter = original; });
+    const paths = [];
+    api.defaults.adapter = async config => {
+        paths.push(config.url);
+        const status = await respond(config);
+        const result = { status, config, headers: {}, data: { role: "RECRUITER" } };
+        if (status >= 400) throw new AxiosError("request failed", "ERR_BAD_REQUEST", config, null, result);
+        return result;
+    };
+    return paths;
+}
+
+test("public errors, wrong password and stale responses cannot end a new session", async t => {
     t.after(installSessionExpiry());
+    const checks = stubRequests(t, () => 401);
     const current = account();
     saveSession(current, "admin@example.invalid");
     const fail = (url, status, beforeResponse) => assert.rejects(api.get(url, {
@@ -110,7 +130,77 @@ test("only a 401 for the active bearer token ends the session", async t => {
     assert.equal(localStorage.getItem("accessToken"), current.accessToken);
     await fail(users, 401, () => saveSession(account(120), "new@example.invalid"));
     assert.equal(localStorage.getItem("accessToken"), account(120).accessToken);
+    assert.deepEqual(checks, []);
     await fail(users, 401);
+    assert.deepEqual(checks, [identity]);
     assert.equal(localStorage.getItem("accessToken"), null);
     assert.equal(timers.size, 0);
+});
+
+for (const path of [access, candidate]) {
+    test(`a transient 401 on ${path} verifies once and retries only the failed read`, async t => {
+        t.after(installSessionExpiry());
+        const current = account();
+        saveSession(current, "user@example.invalid");
+        const paths = stubRequests(t, config => {
+            assert.equal(config.headers.Authorization, "Bearer " + current.accessToken);
+            return paths.length === 1 ? 401 : 200;
+        });
+        assert.equal((await api.get(path)).status, 200);
+        assert.deepEqual(paths, [path, identity, path]);
+        assert.equal(localStorage.getItem("accessToken"), current.accessToken);
+    });
+}
+
+test("concurrent failures share a check, persistent 401s stop and writes are never replayed", async t => {
+    t.after(installSessionExpiry());
+    const current = account();
+    saveSession(current, "user@example.invalid");
+    const paths = stubRequests(t, config => config.url === identity ? 200 : 401);
+    await Promise.all([assert.rejects(api.get(access)), assert.rejects(api.post("/api/v1/interviews"))]);
+    assert.deepEqual(paths, [access, "/api/v1/interviews", identity, access]);
+    assert.equal(localStorage.getItem("accessToken"), current.accessToken);
+    assert.deepEqual([...timers.values()], [60000]);
+});
+
+test("unavailable Auth Service or a delayed rejection of a previous token cannot log out the user", async t => {
+    t.after(installSessionExpiry());
+    saveSession(account(), "user@example.invalid");
+    let replace = false;
+    const paths = stubRequests(t, config => {
+        if (config.url !== identity) return 401;
+        if (!replace) return 502;
+        saveSession(account(120), "new@example.invalid");
+        return 401;
+    });
+    await assert.rejects(api.get(access), error => error.response?.status === 401 && error.config.url === access);
+    assert.equal(localStorage.getItem("accessToken"), account().accessToken);
+    replace = true;
+    await assert.rejects(api.get(access));
+    assert.deepEqual(paths, [access, identity, access, identity]);
+    assert.equal(localStorage.getItem("accessToken"), account(120).accessToken);
+});
+
+test("recruiter can retry company access after a gateway outage without signing in again", async t => {
+    t.after(installSessionExpiry());
+    const original = api.defaults.adapter;
+    t.after(() => { api.defaults.adapter = original; });
+    const current = { ...account(), role: "RECRUITER" };
+    let reads = 0;
+    api.defaults.adapter = async config => {
+        if (config.url === "/api/v1/auth/login") {
+            assert.equal(config.headers.Authorization, undefined);
+            return { status: 200, headers: {}, data: current };
+        }
+        assert.equal(config.url, access);
+        assert.equal(config.headers.Authorization, "Bearer " + current.accessToken);
+        if (++reads === 1) throw new AxiosError("gateway", undefined, config, null, { status: 502 });
+        return { status: 200, headers: {}, data: { verificationStatus: "VERIFIED" } };
+    };
+    const email = "recruiter@example.invalid";
+    saveSession(await login({ email, password: "fixture" }), email);
+    await assert.rejects(getCompanyAccess(), error => apiErrorMessage(error, "retry") === "retry");
+    assert.equal(localStorage.getItem("accessToken"), current.accessToken);
+    assert.equal((await getCompanyAccess()).verificationStatus, "VERIFIED");
+    assert.equal(reads, 2);
 });

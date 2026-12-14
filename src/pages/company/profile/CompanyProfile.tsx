@@ -114,7 +114,6 @@ function LiveCompanyProfile({ section, onSectionChange }: {
     const [company, setCompany] = useState<CompanyProfileResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [requiresLogin, setRequiresLogin] = useState(false);
     const [editing, setEditing] = useState(false);
     const [saved, setSaved] = useState("");
     const [missing, setMissing] = useState(false);
@@ -133,9 +132,7 @@ function LiveCompanyProfile({ section, onSectionChange }: {
             .catch((err) => {
                 if (signal.aborted) return;
                 const status = isAxiosError(err) ? err.response?.status : undefined;
-                setRequiresLogin(status === 401);
                 switch (status) {
-                    case 401: setError("Phiên đăng nhập không được chấp nhận. Vui lòng đăng nhập lại để xem hồ sơ."); break;
                     case 403: setError("Tài khoản hiện tại chưa có quyền xem hồ sơ doanh nghiệp."); break;
                     default: setError(apiErrorMessage(err, "Không tải được hồ sơ doanh nghiệp. Hãy thử lại."));
                 }
@@ -149,7 +146,6 @@ function LiveCompanyProfile({ section, onSectionChange }: {
     function retryCompany() {
         setLoading(true);
         setError("");
-        setRequiresLogin(false);
         setMissing(false);
         setAttempt((previous) => previous + 1);
     }
@@ -192,7 +188,6 @@ function LiveCompanyProfile({ section, onSectionChange }: {
                 {error && (
                     <div className={styles.loadError} role="alert">
                         <div><h2>Hồ sơ doanh nghiệp</h2><p>{error}</p></div>
-                        {requiresLogin && <Link className={ui.primaryLink} to={ROUTES.LOGIN}>Đăng nhập lại</Link>}
                         <Button variant="outline" onClick={retryCompany}>
                             Thử lại
                         </Button>

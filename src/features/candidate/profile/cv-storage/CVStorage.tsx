@@ -114,7 +114,7 @@ function previewErrorMessage(cause: unknown): string {
     if (!isAxiosError(cause)) return "Không mở được liên kết CV. Hãy kiểm tra lại tệp trong hồ sơ.";
     if (!cause.response) return "Không kết nối được dịch vụ xem CV. Hãy kiểm tra kết nối rồi thử lại.";
     const { status, data } = cause.response;
-    if (status === 401) return "Phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại để xem CV.";
+    if (status === 401) return apiErrorMessage(cause, "Chưa xác minh được quyền xem CV. Vui lòng thử lại.");
     if (status === 403) return "Tài khoản hiện tại không có quyền xem CV này.";
     if (data?.error === "STORAGE_ERROR") return "Dịch vụ lưu trữ chưa mở được tệp CV (HTTP " + status + ").";
     if (status === 400 && data?.error === "BUSINESS_ERROR" && typeof data.message === "string") {

@@ -33,9 +33,6 @@ export function useCandidateAccount(enabled: boolean, pathname: string) {
                 const status = isAxiosError(cause) ? cause.response?.status : undefined;
                 let message = "Không thể tải hồ sơ cá nhân. Vui lòng thử lại.";
                 if (status === 404) message = "";
-                if (status === 401) {
-                    message = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-                }
                 if (isAxiosError(cause) && cause.code === "ECONNABORTED") {
                     message = "Máy chủ phản hồi chậm. Bạn có thể thử tải lại hồ sơ.";
                 }
