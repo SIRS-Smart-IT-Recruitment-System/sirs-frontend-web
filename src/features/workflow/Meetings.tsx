@@ -7,7 +7,7 @@ import { Empty, Surface } from "../company/recruitment/recruitment-ui/Recruitmen
 import c from "../company/recruitment/recruitment-ui/Console.module.css";
 import s from "../company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import w from "./Workflow.module.css";
-import { Documents } from "./Applications";
+import { Documents } from "./Documents";
 import { Connect } from "./Integrations";
 import { dateTime, localTime, useRows, type Meeting, type Submission } from "./workflow";
 
@@ -114,7 +114,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 <p>{selected.location}</p><p>Người phỏng vấn · {selected.interviewer_email}</p>
                 {selected.calendar_status && <p>Google Calendar · {selected.calendar_status} {selected.calendar_error}</p>}
                 {selected.sync_error && <p role="alert">Chưa đồng bộ được với hồ sơ ứng tuyển.</p>}
-                {selected.status !== "CANCELLED" && <Documents path={"interviews/" + selected.id} />}
+                {selected.status !== "CANCELLED" && <Documents key={selected.id} path={"interviews/" + selected.id} name={selected.candidate_name} />}
                 {selected.score != null && <section><h3>Kết quả · {selected.score}/10</h3>
                     <p>{selected.comments}</p><small>{selected.submitted_at && dateTime(selected.submitted_at)}</small></section>}
                 {editable && (interviewer ? <form className={w.form} onSubmit={e => save("grade",e)}>

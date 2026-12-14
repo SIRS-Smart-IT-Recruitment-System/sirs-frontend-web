@@ -8,6 +8,7 @@ import { displayDate, searchable } from "../../recruitment/recruitment-data/recr
 import { type Application } from "../../../../types/recruitmentTypes";
 import { Empty, SearchField } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import Applications from "../../../workflow/Applications";
+import review from "../../../workflow/Applications.module.css";
 import SubmittedApplications from "../submitted-applications/SubmittedApplications";
 import ApplicationPanel from "../application-panel/ApplicationPanel";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
@@ -27,11 +28,13 @@ export default function CandidateMatches() {
     const { directoryState, retryDirectory, pipeline } = useRecruitment();
     const matched = params.get("tab") === "matched" || params.has("detail") || params.has("job") || params.has("q");
     return <>
-        <header className={s.heading}><h1>Quản lý ứng viên</h1></header>
-        <nav aria-label="Loại danh sách ứng viên" className={s.segmented}>
-            <button aria-pressed={!matched} onClick={() => setParams({tab:"submitted"})}>Đã ứng tuyển</button>
-            <button aria-pressed={matched} onClick={() => setParams({tab:"matched"})}>Ứng viên phù hợp</button>
-        </nav>
+        <header className={review.heading}>
+            <h1>Quản lý ứng viên</h1>
+            <nav aria-label="Loại danh sách ứng viên">
+                <button aria-pressed={!matched} onClick={() => setParams({tab:"submitted"})}>Đã ứng tuyển</button>
+                <button aria-pressed={matched} onClick={() => setParams({tab:"matched"})}>Ứng viên phù hợp</button>
+            </nav>
+        </header>
         {!matched && (pipeline.enabled ? <SubmittedApplications /> : <Applications />)}
         {matched && directoryState === "ready" && <MatchedCandidates />}
         {matched && directoryState === "loading" && <p role="status">Đang tải danh sách đối sánh Git…</p>}
