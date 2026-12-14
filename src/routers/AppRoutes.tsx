@@ -28,7 +28,7 @@ import { ROLE } from "../constants/role";
 import RecruiterAccessGate from "./recruiter-access/RecruiterAccessGate";
 import { PUBLIC_JOB_RESULTS, ROUTES } from "./routePaths";
 
-import Applications from "../features/workflow/Applications";
+import CandidateApplications from "../features/candidate/applications/CandidateApplications";
 import Meetings from "../features/workflow/Meetings";
 import { IntegrationCallback } from "../features/workflow/Integrations";
 import Skills from "../features/workflow/Skills";
@@ -83,7 +83,7 @@ function AppRoutes() {
                     </ProtectedRoute>
                 }
             >
-                <Route path={ROUTES.CANDIDATE.APPLICATIONS} element={<Applications candidate />} />
+                <Route path={ROUTES.CANDIDATE.APPLICATIONS} element={<CandidateApplications />} />
                 <Route
                     path={ROUTES.CANDIDATE.DASHBOARD}
                     element={<CandidateDashboardPage />}
