@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock3, RefreshCw, Search, X } from "lucide-react";
 import { Button } from "../../components/common";
@@ -156,11 +156,13 @@ export default function Applications() {
                 <span><Clock3 size={15} /> Nộp lúc <Timestamp value={selected.submitted_at} /></span>
                 <span>Cập nhật <Timestamp value={selected.updated_at} /></span>
             </div>
-            {selected.status !== "WITHDRAWN" && <Documents key={selected.id} name={selected.name} path={"applications/" + selected.id} showReport />}
-            <Decision key={selected.id} application={selected} onUpdated={() => {
-                if (filter) select();
-                reload();
-            }} />
+            <Fragment key={selected.id}>
+                {selected.status !== "WITHDRAWN" && <Documents name={selected.name} path={"applications/" + selected.id} compact />}
+                <Decision application={selected} onUpdated={() => {
+                    if (filter) select();
+                    reload();
+                }} />
+            </Fragment>
         </section>}
     </section>;
 }

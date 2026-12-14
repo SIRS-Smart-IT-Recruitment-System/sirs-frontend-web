@@ -18,7 +18,7 @@ type Report = Partial<Record<typeof metrics[number][0] | "overallScore", number>
 const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const score = (value?: number) => typeof value === "number" && Number.isFinite(value) ? format.format(value) : "—";
 
-function GitReport({ path }: { path: string }) {
+function GitReport({ path, compact = false }: { path: string; compact?: boolean }) {
     const [report, setReport] = useState<Report>();
     const [message, setMessage] = useState("");
     const [attempt, setAttempt] = useState(0);
@@ -37,6 +37,14 @@ function GitReport({ path }: { path: string }) {
         });
         return () => controller.abort();
     }, [path, attempt]);
+
+    const notice = <div className={s.reportNote} role="status">{message || "Đang tải điểm Git…"}
+        {message && <button type="button" className={s.secondary} onClick={() => { setMessage(""); setAttempt(attempt + 1); }}>Tải lại</button>}
+    </div>;
+    if (compact) return <div className={s.bestScore}>
+        <h3><GitBranch size={17} aria-hidden="true" />Điểm Git cao nhất</h3>
+        {report ? <span><strong>{score(report.overallScore)}</strong> / 100</span> : notice}
+    </div>;
 
     const repos = report?.evaluatedRepositories ?? [];
     return <section className={s.report}>
@@ -61,9 +69,7 @@ function GitReport({ path }: { path: string }) {
                     <span>{[repo.primaryLanguage, repo.candidateCommitCount != null && repo.candidateCommitCount + " commit"].filter(Boolean).join(" · ")}</span>
                 </div>)}
             </details>}
-        </> : <div className={s.reportNote} role="status">{message || "Đang tải báo cáo…"}
-            {message && <button className={s.secondary} onClick={() => { setMessage(""); setAttempt(attempt + 1); }}>Tải lại</button>}
-        </div>}
+        </> : notice}
     </section>;
 }
 
@@ -115,18 +121,20 @@ function CvViewer({ path, name, close }: { path: string; name: string; close: ()
     </dialog>;
 }
 
-export function Documents({ path, name, showReport = false }: { path: string; name: string; showReport?: boolean }) {
+export function Documents({ path, name, compact = false }: { path: string; name: string; compact?: boolean }) {
     const [viewing, setViewing] = useState(false);
-    const [expanded, setExpanded] = useState(showReport);
+    const [expanded, setExpanded] = useState(false);
     const root = "/api/v1/" + path + "/documents/";
     return <div className={s.documents}>
         <div className={s.cv}>
-            <FileText size={22} aria-hidden="true" />
-            <strong>CV đã nộp <span>PDF</span></strong>
+            {compact ? <GitReport path={root + "git"} compact /> : <>
+                <FileText size={22} aria-hidden="true" />
+                <strong>CV đã nộp <span>PDF</span></strong>
+            </>}
             <button className={s.preview} type="button" onClick={() => setViewing(true)}><Eye size={17} /> Xem CV</button>
         </div>
         {viewing && <CvViewer path={root + "cv"} name={name} close={() => setViewing(false)} />}
-        {expanded ? <GitReport path={root + "git"} />
-            : <button className={s.secondary} onClick={() => setExpanded(true)}><GitBranch size={17} /> Báo cáo Git</button>}
+        {!compact && (expanded ? <GitReport path={root + "git"} />
+            : <button className={s.secondary} onClick={() => setExpanded(true)}><GitBranch size={17} /> Báo cáo Git</button>)}
     </div>;
 }
