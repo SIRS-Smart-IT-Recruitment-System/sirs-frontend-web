@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api, { apiErrorMessage } from "../../services/api";
+import type { CalendarStatus } from "../../types/interviewTypes";
 
 export const stages = {
     SUBMITTED: "Chờ duyệt", REVIEWING: "Đang xem xét", SHORTLISTED: "Đã duyệt CV",
@@ -16,10 +17,10 @@ export interface Meeting {
     candidate_name: string; interviewer_email: string; starts_at: string; ends_at: string;
     location: string; round: string; self_assigned?: boolean; score?: number; comments?: string; submitted_at?: string;
     status: "SCHEDULED" | "RESCHEDULED" | "CANCELLED" | "COMPLETED" | "DRAFT";
-    calendar_status?: string; calendar_error?: string; pending_transition?: boolean; sync_error?: string;
+    calendar_status?: CalendarStatus | null; calendar_error?: string; pending_transition?: boolean; sync_error?: string;
 }
 
-export function useRows<T>(path: string, refresh = 0) {
+export function useRows<T>(path: string, refresh = 0, pollDelay?: (rows: T[]) => number | undefined) {
     const [attempt, setAttempt] = useState(0);
     const key = [path, refresh, attempt].join("/");
     const [result, setResult] = useState<{ key: string; rows: T[]; error: string }>();
@@ -27,14 +28,29 @@ export function useRows<T>(path: string, refresh = 0) {
         if (!path) return;
         const controller = new AbortController();
         const { signal } = controller;
-        api.get<T[]>("/api/v1/" + path, { signal }).then(({ data }) => {
-            if (!Array.isArray(data)) throw new Error("Dữ liệu trả về không hợp lệ.");
-            if (!signal.aborted) setResult({ key, rows: data, error: "" });
-        }).catch(e => {
-            if (!signal.aborted) setResult({ key, rows: [], error: apiErrorMessage(e, "Không tải được dữ liệu. Vui lòng thử lại.") });
-        });
-        return () => controller.abort();
-    }, [path, key]);
+        let timer: number | undefined;
+        function load() {
+            api.get<T[]>("/api/v1/" + path, { signal }).then(({ data }) => {
+                if (!Array.isArray(data)) throw new Error("Dữ liệu trả về không hợp lệ.");
+                if (signal.aborted) return;
+                setResult({ key, rows: data, error: "" });
+                const delay = pollDelay?.(data);
+                if (delay) timer = window.setTimeout(load, delay);
+            }).catch(e => {
+                if (signal.aborted) return;
+                if (timer !== undefined) {
+                    timer = window.setTimeout(load, 60000);
+                    return;
+                }
+                setResult({ key, rows: [], error: apiErrorMessage(e, "Không tải được dữ liệu. Vui lòng thử lại.") });
+            });
+        }
+        load();
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [path, key, pollDelay]);
     const current = result?.key === key ? result : undefined;
     return { rows: current?.rows ?? [], error: current?.error ?? "", loading: !!path && !current,
         reload: () => setAttempt(n => n + 1) };

@@ -1,4 +1,5 @@
 export type InterviewStatus = "upcoming" | "completed" | "offer" | "rescheduled";
+export type CalendarStatus = "PENDING" | "SYNCED" | "FAILED" | "CANCELLED";
 
 export interface CandidateInterview {
     id: string;
@@ -9,6 +10,7 @@ export interface CandidateInterview {
     startsAt: number;
     duration: number;
     status: InterviewStatus;
+    calendarStatus?: CalendarStatus | null;
     format: string;
     meetingUrl?: string;
     panel: { name: string; role: string; initials: string }[];

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { CalendarCheck, CalendarPlus, ExternalLink } from "lucide-react";
+import { ROLE } from "../../constants/role";
 import { Button } from "../../components/common";
 import { getDashboardPath, ROUTES } from "../../routers/routePaths";
 import api, { apiErrorMessage } from "../../services/api";
@@ -13,46 +15,65 @@ type Provider = Connection["provider"] | "calendar";
 const labels = { facebook: "Facebook", calendar: "Google Calendar" };
 const base = (p: Provider) => "/api/v1/" + (p === "calendar" ? p : "social/" + p);
 
-export function Connect({ provider }: { provider: Provider }) {
+export function Connect({ provider, showCalendarLink = false }: { provider: Provider; showCalendarLink?: boolean }) {
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
-    const [connected, setConnected] = useState(false);
+    const [connected, setConnected] = useState<boolean | null>(provider === "calendar" ? null : false);
     useEffect(() => {
-        if (provider === "calendar") api.get("/api/v1/calendar/connection")
-            .then(({ data }) => setConnected(data.connected)).catch(() => setMessage("Không kiểm tra được kết nối lịch."));
+        if (provider !== "calendar") return;
+        const controller = new AbortController();
+        api.get("/api/v1/calendar/connection", { signal: controller.signal })
+            .then(({ data }) => setConnected(data.connected === true))
+            .catch(() => {
+                if (controller.signal.aborted) return;
+                setConnected(false);
+                setMessage("Không kiểm tra được kết nối lịch.");
+            });
+        return () => controller.abort();
     }, [provider]);
     async function start() {
         setBusy(true);
+        setMessage("");
         try {
             const { data } = await api.post(base(provider) + "/authorize");
             window.location.assign(data.url);
         } catch { setMessage("Chưa kết nối được " + labels[provider] + ". Kiểm tra cấu hình dịch vụ."); setBusy(false); }
     }
     return <>
-        <Button type="button" variant="outline" loading={busy} onClick={start}>
-            {connected ? "Kết nối lại " : "Kết nối "}{labels[provider]}
+        {showCalendarLink && connected && <a href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer">
+            <CalendarCheck size={18} aria-hidden="true" /> Mở Google Calendar <ExternalLink size={15} aria-hidden="true" />
+        </a>}
+        <Button type="button" variant="outline" loading={busy || connected === null} onClick={start}>
+            {showCalendarLink && connected === false && !busy && <CalendarPlus size={18} aria-hidden="true" />}
+            {connected === null ? "Đang kiểm tra lịch…" : connected && showCalendarLink ? "Kết nối lại" :
+                (connected ? "Kết nối lại " : "Kết nối ") + labels[provider]}
         </Button>
         {message && <small role="alert">{message}</small>}
     </>;
 }
 
-export function IntegrationCallback() {
-    const { provider = "" } = useParams();
+export function IntegrationCallback({ provider }: { provider: Provider }) {
+    const navigate = useNavigate();
+    const role = localStorage.getItem("role")?.toUpperCase();
+    const candidate = role === ROLE.CANDIDATE && provider === "calendar";
     const started = useRef(false);
     const [params] = useState(() => new URLSearchParams(window.location.search));
     const code = params.get("code"), state = params.get("state");
-    const valid = Object.hasOwn(labels, provider) && code && state;
+    const valid = code && state;
     const [note, setNote] = useState(valid ? "Đang hoàn tất kết nối…" : "Kết nối chưa được cấp quyền.");
     useEffect(() => {
         if (started.current) return;
         started.current = true;
         window.history.replaceState(null, "", window.location.pathname);
         if (!valid) return;
-        api.post(base(provider as Provider) + "/callback", { code, state })
-            .then(() => setNote("Đã kết nối " + labels[provider as Provider] + "."))
+        api.post(base(provider) + "/callback", { code, state })
+            .then(() => {
+                if (candidate) navigate(ROUTES.CANDIDATE.INTERVIEWS, { replace: true });
+                else setNote("Đã kết nối " + labels[provider] + ".");
+            })
             .catch(e => setNote(apiErrorMessage(e, "Không thể kết nối. Vui lòng cấp quyền lại.")));
-    }, [provider, code, state, valid]);
-    const dest = localStorage.getItem("role") === "INTERVIEW" ? getDashboardPath("INTERVIEW")! :
+    }, [provider, code, state, valid, candidate, navigate]);
+    const dest = candidate ? ROUTES.CANDIDATE.INTERVIEWS : role === ROLE.INTERVIEW ? getDashboardPath(ROLE.INTERVIEW)! :
         provider === "calendar" ? ROUTES.RECRUITER.INTERVIEWS : ROUTES.RECRUITER.JOBS;
     return <main className={w.standalone}><section className={s.heading}><h1 role="status">{note}</h1>
         <Link to={dest}>Quay lại SIRS</Link></section></main>;

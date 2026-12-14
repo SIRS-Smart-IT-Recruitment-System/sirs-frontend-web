@@ -42,8 +42,11 @@ function RedirectPublicJobs() {
 function AppRoutes() {
     return (
         <Routes>
-            <Route path="/integrations/:provider" element={<ProtectedRoute allowedRoles={[ROLE.RECRUITER, ROLE.INTERVIEW]}>
-                <IntegrationCallback />
+            <Route path="/integrations/calendar" element={<ProtectedRoute allowedRoles={[ROLE.RECRUITER, ROLE.INTERVIEW, ROLE.CANDIDATE]}>
+                <IntegrationCallback provider="calendar" />
+            </ProtectedRoute>} />
+            <Route path="/integrations/facebook" element={<ProtectedRoute allowedRoles={[ROLE.RECRUITER]}>
+                <IntegrationCallback provider="facebook" />
             </ProtectedRoute>} />
             <Route path={ROUTES.INTERVIEWER} element={<ProtectedRoute allowedRoles={[ROLE.INTERVIEW]}>
                 <Meetings interviewer />

@@ -1,8 +1,10 @@
 import { CalendarDays, ChevronDown, List } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useRows, type Meeting } from "../../../features/workflow/workflow";
+import { Connect } from "../../../features/workflow/Integrations";
 import type { CandidateInterview } from "../../../types/interviewTypes";
 import { downloadInterviewCalendarEvent } from "../../../features/candidate/interviews/downloadInterviewCalendarEvent";
+import { CALENDAR_STATUS_LABELS } from "../../../features/candidate/interviews/candidateInterviewSchedule";
 import InterviewCalendar from "../../../features/candidate/interviews/interview-calendar/InterviewCalendar";
 import InterviewCard from "../../../features/candidate/interviews/interview-card/InterviewCard";
 import InterviewDetails from "../../../features/candidate/interviews/interview-details/InterviewDetails";
@@ -12,12 +14,18 @@ import {
 } from "../../../features/candidate/interviews/interviewStatusGroups";
 import styles from "./CandidateInterviewsPage.module.css";
 
+function syncDelay(rows: Meeting[]) {
+    if (rows.some(m => m.calendar_status === "PENDING")) return 6000;
+    if (rows.some(m => m.calendar_status === "FAILED")) return 60000;
+}
+
 function CandidateInterviewsPage() {
-    const { rows, error, loading, reload } = useRows<Meeting>("interviews");
+    const { rows, error, loading, reload } = useRows<Meeting>("interviews", 0, syncDelay);
     const interviews: CandidateInterview[] = rows.filter(m => m.status !== "CANCELLED").map(m => ({
         id: m.id, jobId: m.job_id, company: m.company, position: m.title, round: m.round,
         startsAt: Date.parse(m.starts_at), duration: Math.round((Date.parse(m.ends_at) - Date.parse(m.starts_at)) / 60000),
         status: m.status === "COMPLETED" ? "completed" : "upcoming",
+        calendarStatus: m.calendar_status,
         format: /^https:\/\//i.test(m.location) ? "Trực tuyến" : "Tại văn phòng",
         meetingUrl: /^https:\/\//i.test(m.location) ? m.location : undefined,
         panel: [], notes: (m.status === "RESCHEDULED" ? "Lịch đã thay đổi. " : "") + m.location,
@@ -52,9 +60,17 @@ function CandidateInterviewsPage() {
         <div className={styles.page}>
             <header className={styles.heading}>
                 <h1>Lịch phỏng vấn</h1>
+                <div className={styles.calendar}>
+                    <Connect provider="calendar" showCalendarLink />
+                </div>
             </header>
 
-            {rows.filter(m => m.status === "CANCELLED").map(m => <p key={m.id}>Đã hủy · {m.round} · {m.title} · {new Date(m.starts_at).toLocaleString("vi-VN")}</p>)}
+            {rows.filter(m => m.status === "CANCELLED").map(m => (
+                <p key={m.id}>
+                    Đã hủy · {m.round} · {m.title} · {new Date(m.starts_at).toLocaleString("vi-VN")}
+                    {m.calendar_status && <> · Google Calendar · {CALENDAR_STATUS_LABELS[m.calendar_status]}</>}
+                </p>
+            ))}
             {error && <p role="alert">{error} <button onClick={reload}>Thử lại</button></p>}
             <section className={styles.schedule} aria-label="Lịch hẹn phỏng vấn">
                 <div className={styles.toolbar}>

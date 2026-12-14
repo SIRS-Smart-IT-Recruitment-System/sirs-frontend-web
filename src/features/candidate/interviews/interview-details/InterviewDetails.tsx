@@ -3,6 +3,7 @@ import { generatePath, Link } from "react-router-dom";
 import Button from "../../../../components/common/button/Button";
 import Modal from "../../../../components/common/modal/Modal";
 import {
+    CALENDAR_STATUS_LABELS,
     INTERVIEW_STATUS_LABELS,
     formatInterviewDate,
     formatInterviewTime,
@@ -58,6 +59,12 @@ function InterviewDetails({
                         <dt>Trạng thái</dt>
                         <dd>{INTERVIEW_STATUS_LABELS[interview.status]}</dd>
                     </div>
+                    {interview.calendarStatus && (
+                        <div>
+                            <dt>Google Calendar</dt>
+                            <dd role="status">{CALENDAR_STATUS_LABELS[interview.calendarStatus]}</dd>
+                        </div>
+                    )}
                     <div>
                         <dt>Vòng phỏng vấn</dt>
                         <dd>{interview.round}</dd>

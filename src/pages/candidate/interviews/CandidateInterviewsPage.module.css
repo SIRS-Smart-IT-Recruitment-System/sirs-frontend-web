@@ -7,6 +7,35 @@
     padding-top: clamp(8px, 2vw, 24px);
 }
 
+.heading, .calendar, .calendar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.heading, .calendar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.calendar a {
+    gap: 6px;
+    min-height: var(--control-height);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: .9rem;
+}
+
+.calendar a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.calendar small {
+    flex-basis: 100%;
+    color: var(--color-danger);
+}
+
 .heading h1 {
     font-size: clamp(2.1rem, 4vw, 3.65rem);
     line-height: 1.08;
@@ -18,7 +47,6 @@
     --interview-status-bg: var(--color-primary-subtle);
     min-width: 0;
     border: var(--border-subtle);
-    border-top: 2px solid var(--color-primary);
     border-radius: var(--radius-md);
     background: var(--color-surface);
 }
@@ -128,7 +156,6 @@
     flex-wrap: wrap;
     min-height: 44px;
     padding: 7px 12px;
-    border-inline-start: 3px solid var(--interview-status-ink);
     border-radius: var(--radius-sm);
     background: var(--interview-status-bg);
     color: var(--interview-status-ink);
@@ -152,6 +179,10 @@
 }
 
 @media (max-width: 560px) {
+    .calendar, .calendar button:only-child {
+        width: 100%;
+    }
+
     .toolbar {
         align-items: stretch;
     }

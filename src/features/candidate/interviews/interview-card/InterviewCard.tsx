@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import {
+    CALENDAR_STATUS_LABELS,
     INTERVIEW_STATUS_LABELS,
     formatInterviewDate,
     formatInterviewTime,
@@ -38,6 +39,11 @@ function InterviewCard({ interview, onSelect }: InterviewCardProps) {
                     {rescheduled && "Giờ hẹn cũ · "}
                     <strong>{formatInterviewTime(interview)}</strong> · {interview.format}
                 </p>
+                {interview.calendarStatus && interview.status === "upcoming" && (
+                    <p className={styles.when}>
+                        Google Calendar · {CALENDAR_STATUS_LABELS[interview.calendarStatus]}
+                    </p>
+                )}
             </div>
             <button
                 type="button"

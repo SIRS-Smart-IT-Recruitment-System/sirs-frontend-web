@@ -1,4 +1,11 @@
-import type { CandidateInterview, InterviewStatus } from "../../../types/interviewTypes";
+import type { CalendarStatus, CandidateInterview, InterviewStatus } from "../../../types/interviewTypes";
+
+export const CALENDAR_STATUS_LABELS: Record<CalendarStatus, string> = {
+    PENDING: "Đang đồng bộ",
+    SYNCED: "Đã đồng bộ",
+    FAILED: "Chưa đồng bộ được. SIRS sẽ thử lại.",
+    CANCELLED: "Đã xóa khỏi lịch",
+};
 
 const hour = 60 * 60 * 1000;
 const localOffset = 7 * hour;
