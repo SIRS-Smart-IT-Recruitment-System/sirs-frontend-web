@@ -1,18 +1,21 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
+import { CalendarDays, Plus, UserRound } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "../../components/common";
 import api, { apiErrorMessage } from "../../services/api";
 import { logout } from "../../services/authService";
-import { Empty, Surface } from "../company/recruitment/recruitment-ui/RecruitmentUI";
-import c from "../company/recruitment/recruitment-ui/Console.module.css";
+import { Surface } from "../company/recruitment/recruitment-ui/RecruitmentUI";
+import MeetingAgenda, { MeetingLocation } from "./MeetingAgenda";
+import { meetingLabels } from "./agendaDates";
+import a from "./MeetingAgenda.module.css";
 import s from "../company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import w from "./Workflow.module.css";
 import { Documents } from "./Documents";
 import { Connect } from "./Integrations";
 import { dateTime, localTime, useRows, type Meeting, type Submission } from "./workflow";
 
-const labels = { SCHEDULED: "Đã lên lịch", RESCHEDULED: "Đã đổi lịch", CANCELLED: "Đã hủy", COMPLETED: "Đã đánh giá", DRAFT: "Đang xác nhận" };
+const syncLabels = { PENDING: "Đang đồng bộ", SYNCED: "Đã đồng bộ", FAILED: "Đồng bộ thất bại", CANCELLED: "Đã xóa khỏi lịch" };
 export default function Meetings({ interviewer = false }: { interviewer?: boolean }) {
     const [params, setParams] = useSearchParams();
     const [minStart] = useState(() => localTime(new Date().toISOString()));
@@ -22,7 +25,6 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState("");
     const [fail, setFail] = useState("");
-    const [filter, setFilter] = useState("");
     const [changing, setChanging] = useState(false);
     const schedule = params.get("schedule");
     const selected = rows.find(m => m.id === params.get("detail") ||
@@ -38,7 +40,6 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const assigned = choice ?? selected?.interviewer_email?.trim().toLowerCase();
     const currentEmail = panelists.rows.find(email => email === assigned) ?? "";
     const editable = selected && ["SCHEDULED","RESCHEDULED"].includes(selected.status);
-    const visible = rows.filter(m => !filter || filter === m.status);
     useEffect(() => {
         if (!note) return;
         const timer = window.setTimeout(() => setRefresh(n => n + 1), 3500);
@@ -92,33 +93,17 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
         }
         finally { setBusy(false); }
     }
-    return <div className={interviewer ? w.standalone : undefined}><section className={s.page}>
-        <header className={s.heading}><h1>{interviewer ? "Lịch được phân công" : "Lịch phỏng vấn"}</h1>
-            <div className={c.tools}>
-                <Connect provider="calendar" />
-                {interviewer ? <Button onClick={async () => { await logout(); window.location.assign("/login"); }}>Đăng xuất</Button>
-                    : <Button onClick={() => setParams({ schedule: "new" })}>Xếp lịch phỏng vấn</Button>}
-            </div>
+    return <div className={interviewer ? w.standalone : undefined}><section className={s.page + " " + a.page}>
+        <header className={a.heading}>
+            <h1>{interviewer ? "Lịch được phân công" : "Lịch phỏng vấn"}</h1>
+            <div className={a.connection}><Connect provider="calendar" showCalendarLink /></div>
+            {interviewer ? <Button variant="outline" onClick={async () => { await logout(); window.location.assign("/login"); }}>Đăng xuất</Button>
+                : <Button onClick={() => setParams({ schedule: "new" })}><Plus size={18} />Xếp lịch phỏng vấn</Button>}
         </header>
-        <div className={c.row}>
-            <select aria-label="Lọc lịch phỏng vấn" value={filter} onChange={e => setFilter(e.target.value)}>
-                <option value="">Tất cả lịch</option>
-                {Object.entries(labels).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
-            <Button variant="outline" onClick={() => setRefresh(n => n + 1)}>Tải lại</Button>
-        </div>
-        {note && <p role="status">{note}</p>}
-        {error ? <p role="alert">{error}</p> : loading ? <p role="status">Đang tải lịch…</p>
-            : !visible.length ? <Empty title="Chưa có lịch phỏng vấn phù hợp" /> : visible.map(m =>
-                <article key={m.id} className={c.record}>
-                    <div className={c.body}><div className={c.row}>
-                        <h2>{m.candidate_name} · {m.title}</h2><span className={c.pill}>{labels[m.status]}</span>
-                    </div><p className={c.strip}>{m.round} · {dateTime(m.starts_at)} – {dateTime(m.ends_at)}</p></div>
-                    <footer className={c.foot}><span>{m.location}</span>
-                        <Button variant="outline" onClick={() => setParams({ detail: m.id })}>Xem chi tiết</Button>
-                    </footer>
-                </article>)}
-        {(planning || selected) && <Surface title={planning ? "Thông tin phỏng vấn" : selected!.round} onClose={close}>
+        {note && <p role="status" className={a.feedback}>{note}</p>}
+        <MeetingAgenda rows={rows} error={error} loading={loading} reload={() => setRefresh(n => n + 1)}
+            onOpen={detail => setParams({ detail })} />
+        {(planning || selected) && <Surface title={planning ? (selected ? "Đổi lịch hoặc phân công" : "Xếp lịch phỏng vấn") : selected!.round} onClose={close}>
             {planning ? apps.error ? <p role="alert">{apps.error}</p> : !selected && !available.length ?
                 <p>Hãy duyệt CV trong danh sách đơn ứng tuyển trước khi xếp lịch.</p> :
                 <form className={w.form} onSubmit={e => save("save",e)}>
@@ -144,16 +129,24 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                             <button type="button" onClick={panelists.reload}>Tải lại danh sách</button>
                         </div>}
                     </div>
-                    <label>Bắt đầu<input type="datetime-local" name="start" required min={minStart} defaultValue={selected && localTime(selected.starts_at)} /></label>
-                    <label>Kết thúc<input type="datetime-local" name="end" required defaultValue={selected && localTime(selected.ends_at)} /></label>
+                    <div className={a.times}>
+                        <label>Bắt đầu<input type="datetime-local" name="start" required min={minStart} defaultValue={selected && localTime(selected.starts_at)} /></label>
+                        <label>Kết thúc<input type="datetime-local" name="end" required defaultValue={selected && localTime(selected.ends_at)} /></label>
+                    </div>
                     <label>Địa điểm hoặc liên kết họp<input name="location" defaultValue={selected?.location} required maxLength={500} /></label>
                     <Button loading={busy} disabled={!currentEmail}>Lưu lịch</Button>
                 </form>
             : selected && <>
-                <h3>{selected.candidate_name} · {selected.title}</h3>
-                <p>{dateTime(selected.starts_at)} – {dateTime(selected.ends_at)}</p>
-                <p>{selected.location}</p><p>Người phỏng vấn · {selected.interviewer_email}</p>
-                {selected.calendar_status && <p>Google Calendar · {selected.calendar_status} {selected.calendar_error}</p>}
+                <div className={a.identity}>
+                    <div><h3>{selected.candidate_name || "Ứng viên"}</h3><p>{selected.title}</p></div>
+                    <span className={a.status} data-status={selected.status}>{meetingLabels[selected.status]}</span>
+                </div>
+                <div className={a.details}>
+                    <p><CalendarDays size={16} />{dateTime(selected.starts_at)} – {dateTime(selected.ends_at)}</p>
+                    <MeetingLocation location={selected.location} cancelled={selected.status === "CANCELLED"} />
+                    <p><UserRound size={16} />Người phỏng vấn · {selected.interviewer_email}</p>
+                    {selected.calendar_status && <p>Google Calendar · {syncLabels[selected.calendar_status]} {selected.calendar_error}</p>}
+                </div>
                 {selected.sync_error && <p role="alert">Chưa đồng bộ được với hồ sơ ứng tuyển.</p>}
                 {selected.status !== "CANCELLED" && <Documents key={selected.id} path={"interviews/" + selected.id} name={selected.candidate_name} />}
                 {selected.score != null && <section><h3>Kết quả · {selected.score}/10</h3>
