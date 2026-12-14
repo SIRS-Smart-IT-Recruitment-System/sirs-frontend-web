@@ -27,9 +27,8 @@
     flex-direction: column;
 }
 
-.layout.candidateLayout[data-job-home] {
-    --candidate-content-width: var(--job-home-width);
-    --candidate-gutter: var(--job-home-gutter);
+:global(html):has(.candidateLayout) {
+    scrollbar-gutter: stable;
 }
 
 .candidateContent {

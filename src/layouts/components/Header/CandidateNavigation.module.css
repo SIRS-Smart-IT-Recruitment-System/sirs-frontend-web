@@ -60,7 +60,7 @@
     display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
     .navigation {
         gap: 7px;
     }
@@ -88,7 +88,7 @@
 
     .links {
         position: absolute;
-        inset: 100% var(--candidate-gutter) auto;
+        inset: 100% var(--candidate-header-gutter) auto;
         display: none;
         max-height: calc(100dvh - var(--candidate-header-height) - 12px);
         height: auto;

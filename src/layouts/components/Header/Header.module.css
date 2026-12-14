@@ -145,9 +145,10 @@
 }
 
 .candidateHeader {
+    --candidate-header-gutter: var(--job-home-gutter);
     height: var(--candidate-header-height);
     gap: 16px;
-    padding-inline: max(var(--candidate-gutter), calc((100% - var(--candidate-content-width)) / 2));
+    padding-inline: max(var(--candidate-header-gutter), calc((100% - var(--job-home-width)) / 2));
 }
 
 .candidateHeader .iconButton {
@@ -187,7 +188,7 @@
     flex: none;
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1050px) {
     .candidateName {
         display: none;
     }
