@@ -6,7 +6,6 @@ import { downloadInterviewCalendarEvent } from "../../../features/candidate/inte
 import InterviewCalendar from "../../../features/candidate/interviews/interview-calendar/InterviewCalendar";
 import InterviewCard from "../../../features/candidate/interviews/interview-card/InterviewCard";
 import InterviewDetails from "../../../features/candidate/interviews/interview-details/InterviewDetails";
-import InterviewPreparation from "../../../features/candidate/interviews/interview-preparation/InterviewPreparation";
 import {
     INTERVIEW_STATUS_GROUPS,
     getInterviewStatusGroup,
@@ -131,8 +130,6 @@ function CandidateInterviewsPage() {
                     ))
                 )}
             </section>
-
-            <InterviewPreparation />
 
             {selected && (
                 <InterviewDetails
