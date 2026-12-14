@@ -341,6 +341,26 @@
     font-size: var(--font-size-label);
 }
 
+.applyError {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-danger-border);
+    border-radius: 10px;
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+    overflow-wrap: anywhere;
+}
+
+.applyError a {
+    display: block;
+    width: fit-content;
+    margin-top: 4px;
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .applyModalFooter {
     display: flex;
     justify-content: flex-end;

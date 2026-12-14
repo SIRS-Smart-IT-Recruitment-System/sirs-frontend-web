@@ -1,7 +1,7 @@
-import api, { apiErrorMessage } from "../../../../services/api";
+import { submitApplication, type ApplicationCv } from "../../../../services/applicationService";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { generatePath, useLocation, useNavigate, useParams } from "react-router-dom";
+import { generatePath, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -33,9 +33,9 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const navigate = useNavigate();
     const { state } = useLocation();
     const [showApplyNote, setShowApplyNote] = useState(false);
-    const [selectedCv, setSelectedCv] = useState<File | null>(null);
+    const [selectedCv, setSelectedCv] = useState<ApplicationCv | null>(null);
     const [sending, setSending] = useState(false);
-    const [applyInfo, setApplyInfo] = useState("");
+    const [applyError, setApplyError] = useState("");
     const [shareInfo, setShareInfo] = useState("");
     const { job, loading, error, reload } = useJobDetail(id);
     const deadline = job?.deadline ? jobDeadlineISO(job.deadline) : undefined;
@@ -81,29 +81,27 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
         if (sending) return;
         setShowApplyNote(false);
         setSelectedCv(null);
-        setApplyInfo("");
+        setApplyError("");
     };
 
     const apply = async () => {
         if (!job || !selectedCv || sending) return;
         setSending(true);
-        setApplyInfo("");
+        setApplyError("");
         try {
-            const file = new FormData();
-            file.append("file", selectedCv);
-            const { data } = await api.postForm<{ key: string }>("/api/v1/candidates/profile/cv/submission", file);
-            const result = await api.post<{ id: string }>("/api/v1/applications", {
-                jobId: job.id, cvKey: data.key, confirmCv: true,
-            });
-            navigate(ROUTES.CANDIDATE.APPLICATIONS + "?submission=" + result.data.id);
-        } catch (error) {
-            setApplyInfo(apiErrorMessage(error, "Chưa nộp được hồ sơ. Kiểm tra hồ sơ cá nhân và thử lại."));
+            const result = await submitApplication(job.id, selectedCv);
+            if ("error" in result) {
+                setSelectedCv(result.cv);
+                setApplyError(result.error);
+                return;
+            }
+            navigate(ROUTES.CANDIDATE.APPLICATIONS + "?submission=" + encodeURIComponent(result.id));
         } finally { setSending(false); }
     };
 
-    const handleCvChange = (file: File) => {
-        setSelectedCv(file);
-        setApplyInfo("");
+    const handleCvChange = (file?: File) => {
+        setSelectedCv(file?.size ? { file } : null);
+        setApplyError(file?.size === 0 ? "Tệp CV trống. Vui lòng chọn tệp PDF khác." : "");
     };
 
     return (
@@ -312,6 +310,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                         label="Chọn tệp CV"
                         extensions={[".pdf"]} disabled={sending} maxSizeBytes={5 * 1024 * 1024}
                         onSelect={handleCvChange}
+                        onInvalid={handleCvChange}
                     />
 
                     {selectedCv && (
@@ -319,19 +318,22 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                             <FileLabel />
                             <span>
                                 <strong>
-                                    {selectedCv.name}
+                                    {selectedCv.file.name}
                                 </strong>
                                 <small>
-                                    {(selectedCv.size / 1024 / 1024).toFixed(2)}
+                                    {(selectedCv.file.size / 1024 / 1024).toFixed(2)}
                                     {" MB"}
                                 </small>
                             </span>
                         </div>
                     )}
 
-                    {applyInfo && (
-                        <div className={styles.inlineNotice} role="status">
-                            {applyInfo}
+                    {applyError && (
+                        <div className={styles.applyError} role="alert">
+                            {applyError}
+                            {selectedCv?.key && (
+                                <Link to={ROUTES.CANDIDATE.APPLICATIONS}>Xem hồ sơ đã nộp</Link>
+                            )}
                         </div>
                     )}
 
@@ -340,6 +342,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                             type="button"
                             variant="outline"
                             onClick={handleCloseApplyPreview}
+                            disabled={sending}
                         >
                             Đóng
                         </Button>
@@ -347,7 +350,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                             type="button"
                             onClick={apply} loading={sending} disabled={!selectedCv}
                         >
-                            Xác nhận nộp hồ sơ
+                            {selectedCv?.key ? "Thử nộp lại" : "Xác nhận nộp hồ sơ"}
                         </Button>
                     </div>
 

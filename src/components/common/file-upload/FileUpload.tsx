@@ -9,6 +9,7 @@ interface FileUploadProps {
     label: string;
     extensions: string[];
     onSelect: (file: File) => void;
+    onInvalid?: () => void;
     disabled?: boolean;
     maxSizeBytes?: number;
 }
@@ -17,6 +18,7 @@ function FileUpload({
     label,
     extensions,
     onSelect,
+    onInvalid,
     disabled = false,
     maxSizeBytes,
 }: FileUploadProps) {
@@ -37,11 +39,13 @@ function FileUpload({
         );
 
         if (!validExtension) {
+            onInvalid?.();
             setError(`Chọn tệp có định dạng ${extensions.join(", ")}.`);
             return;
         }
 
         if (maxSizeBytes && file.size > maxSizeBytes) {
+            onInvalid?.();
             const maxMb = Math.round((maxSizeBytes / (1024 * 1024)) * 10) / 10;
             setError(`Kích thước tệp vượt quá giới hạn ${maxMb}MB.`);
             return;
