@@ -81,6 +81,7 @@ function AuthPageContent({ mode }: AuthPageProps) {
 
     const [currentPage, setCurrentPage] = useState<Page>(mode);
     const [uploadedCv, setUploadedCv] = useState<File | null>(null);
+    const [recovery, setRecovery] = useState<{email: string; code: string}>();
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const toastMessage = location.state?.toastMessage as string | undefined;
 
@@ -354,11 +355,11 @@ function AuthPageContent({ mode }: AuthPageProps) {
             <ForgotPasswordModal
                 isOpen={activeModal === "forgot"}
                 onClose={() => setActiveModal(null)}
-                onContinue={() => setActiveModal("reset")}
+                onContinue={(email, code) => { setRecovery({email, code}); setActiveModal("reset"); }}
             />
 
             {/* Đặt lại mật khẩu */}
-            <ResetPasswordModal
+            <ResetPasswordModal recovery={recovery}
                 isOpen={activeModal === "reset"}
                 onClose={() => setActiveModal(null)}
                 onBack={() => setActiveModal("forgot")}

@@ -13,6 +13,7 @@ export const ROUTES = {
         DASHBOARD: "/candidate/dashboard",
         PROFILE: "/candidate/profile",
         GIT_VERIFICATION: "/candidate/git-verification",
+        APPLICATIONS: "/candidate/applications",
         JOBS: "/candidate/jobs",
         JOB_DETAIL: "/candidate/jobs/:id",
         INTERVIEWS: "/candidate/interviews",
@@ -31,10 +32,12 @@ export const ROUTES = {
     ADMIN: {
         DASHBOARD: "/admin/dashboard",
         COMPANIES: "/admin/companies",
+        SKILLS: "/admin/skills",
         USERS: "/admin/users",
         JOBS: "/admin/jobs",
     },
 
+    INTERVIEWER: "/interviewer",
     NOT_FOUND: "*",
 };
 
@@ -42,6 +45,8 @@ export const PUBLIC_JOB_RESULTS = { pathname: ROUTES.HOME, hash: "#ket-qua" };
 
 export function getDashboardPath(role: string | null | undefined) {
     switch (role?.toUpperCase()) {
+        case ROLE.INTERVIEW:
+            return ROUTES.INTERVIEWER;
         case ROLE.ADMIN:
             return ROUTES.ADMIN.DASHBOARD;
         case ROLE.CANDIDATE:

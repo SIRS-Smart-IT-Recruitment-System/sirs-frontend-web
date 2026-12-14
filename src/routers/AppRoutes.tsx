@@ -28,6 +28,11 @@ import { ROLE } from "../constants/role";
 import RecruiterAccessGate from "./recruiter-access/RecruiterAccessGate";
 import { PUBLIC_JOB_RESULTS, ROUTES } from "./routePaths";
 
+import Applications from "../features/workflow/Applications";
+import Meetings from "../features/workflow/Meetings";
+import { IntegrationCallback } from "../features/workflow/Integrations";
+import Skills from "../features/workflow/Skills";
+
 function RedirectPublicJobs() {
     const { search, hash } = useLocation();
 
@@ -37,6 +42,12 @@ function RedirectPublicJobs() {
 function AppRoutes() {
     return (
         <Routes>
+            <Route path="/integrations/:provider" element={<ProtectedRoute allowedRoles={[ROLE.RECRUITER, ROLE.INTERVIEW]}>
+                <IntegrationCallback />
+            </ProtectedRoute>} />
+            <Route path={ROUTES.INTERVIEWER} element={<ProtectedRoute allowedRoles={[ROLE.INTERVIEW]}>
+                <Meetings interviewer />
+            </ProtectedRoute>} />
             <Route element={<PublicLayout />}>
                 <Route path={ROUTES.HOME} element={<HomePage />} />
                 <Route path={ROUTES.LEGACY_PUBLIC_JOBS} element={<RedirectPublicJobs />} />
@@ -72,6 +83,7 @@ function AppRoutes() {
                     </ProtectedRoute>
                 }
             >
+                <Route path={ROUTES.CANDIDATE.APPLICATIONS} element={<Applications candidate />} />
                 <Route
                     path={ROUTES.CANDIDATE.DASHBOARD}
                     element={<CandidateDashboardPage />}
@@ -143,6 +155,7 @@ function AppRoutes() {
                     </ProtectedRoute>
                 }
             >
+                <Route path={ROUTES.ADMIN.SKILLS} element={<Skills />} />
                 <Route
                     path={ROUTES.ADMIN.DASHBOARD}
                     element={<AdminDashboard />}

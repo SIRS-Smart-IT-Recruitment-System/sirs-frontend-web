@@ -23,6 +23,7 @@ import {
 } from "../../../services/authService";
 
 import styles from "./Header.module.css";
+import ResetPasswordModal from "../../../features/auth/reset-password-modal/ResetPasswordModal";
 import CandidateNavigation from "./CandidateNavigation";
 
 interface HeaderProps {
@@ -59,6 +60,7 @@ function Header({
     const accountArea = useRef<HTMLDivElement>(null);
     const accountButton = useRef<HTMLButtonElement>(null);
     const accountPanel = useId();
+    const [passwordOpen, setPasswordOpen] = useState(false);
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     useEffect(() => {
@@ -218,6 +220,7 @@ function Header({
                                 </NavLink>
                             )}
 
+                            <button type="button" className="dropdown-item" onClick={() => { setShowAccount(false); setPasswordOpen(true); }}>Đổi mật khẩu</button>
                             <button
                                 type="button"
                                 className="dropdown-item"
@@ -238,6 +241,7 @@ function Header({
             >
                 <p>Chưa có thông báo để hiển thị.</p>
             </Modal>
+            <ResetPasswordModal isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} onBack={() => setPasswordOpen(false)} />
             <Modal
                 isOpen={showLogoutModal}
                 onClose={handleCancelLogout}

@@ -17,8 +17,16 @@ import c from "../../recruitment/recruitment-ui/Console.module.css";
 import { Empty, SearchField, Status } from "../../recruitment/recruitment-ui/RecruitmentUI";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
 
+import { useRows, type Meeting, type Submission } from "../../../workflow/workflow";
+import Applications from "../../../workflow/Applications";
+
 export default function CompanyDashboard() {
     const { data, pipeline, directoryState } = useRecruitment();
+    const live = useRows<Submission>(pipeline.enabled ? "" : "applications");
+    const calendar = useRows<Meeting>(pipeline.enabled ? "" : "interviews");
+    const [now] = useState(() => Date.now());
+    const liveMeetings = calendar.rows.filter(m => m.status !== "CANCELLED" && Date.parse(m.ends_at) > now
+        && Date.parse(m.starts_at) < now + 7 * 86400000).reverse();
     const applications = pipeline.enabled ? pipeline.submissions : [];
     const [days, setDays] = useState(30);
     const cohort = applications.filter(
@@ -80,7 +88,7 @@ export default function CompanyDashboard() {
             </div>
             <section className={c.metrics} aria-label="Số liệu tuyển dụng">
                 <Link to={routes.CANDIDATES}>
-                    <strong>{pipeline.enabled ? cohort.length : "—"}</strong>
+                    <strong>{pipeline.enabled ? cohort.length : live.error || live.loading ? "—" : live.rows.filter(a => a.submitted_at.slice(0,10) >= dayKey(1-days)).length}</strong>
                     <span>Đơn mới trong {days} ngày</span>
                 </Link>
                 <Link to={routes.JOBS}>
@@ -88,10 +96,11 @@ export default function CompanyDashboard() {
                     <span>Tin tuyển dụng của doanh nghiệp</span>
                 </Link>
                 <Link to={routes.INTERVIEWS}>
-                    <strong>{directoryState === "ready" ? meetings.length : "—"}</strong>
+                    <strong>{pipeline.enabled ? meetings.length : calendar.error || calendar.loading ? "—" : liveMeetings.length}</strong>
                     <span>Lịch trong 7 ngày tới</span>
                 </Link>
             </section>
+            {!pipeline.enabled && <Applications />}
             {pipeline.enabled && (
                 <section className={c.ledger} aria-label="Hồ sơ đang xử lý">
                     <div className={c.body}>
@@ -126,7 +135,12 @@ export default function CompanyDashboard() {
                     </div>
                     <Link to={routes.INTERVIEWS}>Xem lịch →</Link>
                 </header>
-                {meetings.slice(0, 4).map((m) => {
+                {!pipeline.enabled && (calendar.error ? <p role="alert">{calendar.error}</p> :
+                    calendar.loading ? <p>Đang tải lịch…</p> : !liveMeetings.length ? <p>Chưa có lịch trong 7 ngày tới.</p> :
+                    liveMeetings.slice(0,4).map(m => <Link key={m.id} className={s.listRow} to={routes.INTERVIEWS + "?detail=" + m.id}>
+                        <strong>{m.candidate_name} · {m.round}</strong><span>{new Date(m.starts_at).toLocaleString("vi-VN")}</span>
+                    </Link>))}
+                {pipeline.enabled && meetings.slice(0, 4).map((m) => {
                     const a = applications.find(a => a.id === m.applicationId) ?? data.applications.find(a => a.id === m.applicationId);
                     return (
                         <Link
@@ -150,7 +164,7 @@ export default function CompanyDashboard() {
                         </Link>
                     );
                 })}
-                {!meetings.length && <div className={s.inlineEmpty}><CalendarDays size={24} /><p>{directoryState === "loading" ? "Đang tải lịch trong phiên…" : directoryState === "error" ? "Chưa tải đủ lịch trong phiên." : "Chưa có lịch hẹn trong 7 ngày tới."}</p>
+                {pipeline.enabled && !meetings.length && <div className={s.inlineEmpty}><CalendarDays size={24} /><p>{directoryState === "loading" ? "Đang tải lịch trong phiên…" : directoryState === "error" ? "Chưa tải đủ lịch trong phiên." : "Chưa có lịch hẹn trong 7 ngày tới."}</p>
                     {[...applications, ...data.applications].some(a => a.stage !== "Đã từ chối") && <Link className={s.textButton} to={routes.INTERVIEWS + "?schedule=new"}>Lên lịch phỏng vấn →</Link>}</div>}
             </section>
             {pipeline.enabled && <details className={s.card}>

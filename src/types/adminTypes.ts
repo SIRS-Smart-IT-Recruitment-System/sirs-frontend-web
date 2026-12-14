@@ -28,7 +28,7 @@ export interface AdminCompanyItem {
 }
 
 export type UserAccountStatus = "ACTIVE" | "LOCKED";
-export type AdminManagedRole = "CANDIDATE" | "RECRUITER";
+export type AdminManagedRole = "CANDIDATE" | "RECRUITER" | "RECRUITER_APPLICANT" | "INTERVIEW";
 
 export interface AdminUserItem {
     userId: string;

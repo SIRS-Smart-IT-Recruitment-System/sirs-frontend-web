@@ -1,13 +1,16 @@
 import { Link, useLocation } from "react-router-dom";
 import {
-    Award,
     BriefcaseBusiness,
     Code2,
     GraduationCap,
     TrendingUp,
 } from "lucide-react";
 
-import { profilePreview } from "../../../../constants/candidateProfilePreview";
+import { useState } from "react";
+import { Button } from "../../../../components/common";
+import api from "../../../../services/api";
+import { useRows } from "../../../workflow/workflow";
+import w from "../../../workflow/Workflow.module.css";
 import CandidatePanel, { CandidatePanelHeading } from "../candidate-panel/CandidatePanel";
 import CandidatePortfolio from "../candidate-portfolio/CandidatePortfolio";
 import styles from "./CandidateProfileContent.module.css";
@@ -60,30 +63,37 @@ const tabs = [
     },
 ] as const;
 
-const sampleSkills = [
-    {
-        label: "Phát triển ứng dụng",
-        level: "Nổi bật",
-        score: 88,
-    },
-    {
-        label: "Thiết kế hệ thống",
-        level: "Tốt",
-        score: 76,
-    },
-    {
-        label: "Làm việc nhóm",
-        level: "Tốt",
-        score: 82,
-    },
-    {
-        label: "Giao tiếp",
-        level: "Khá",
-        score: 68,
-    },
-];
-
-const sampleQualifications = [...profilePreview.certificates, "Kỹ thuật phần mềm"];
+function PersonalSkills() {
+    const saved = useRows<string>("candidates/profile/skills");
+    const catalog = useRows<{ name: string }>("admin/skills");
+    const [draft, setDraft] = useState<string>();
+    const [message, setMessage] = useState("");
+    const [busy, setBusy] = useState(false);
+    const value = draft ?? saved.rows.join(", ");
+    async function save() {
+        setBusy(true);
+        const skills = [...new Set(value.split(",").map(item => item.trim()).filter(Boolean))];
+        try {
+            await api.put("/api/v1/candidates/profile/skills", skills);
+            setDraft(skills.join(", "));
+            setMessage("Đã lưu kỹ năng.");
+        } catch { setMessage("Chưa lưu được. Mỗi hồ sơ có tối đa 50 kỹ năng."); }
+        finally { setBusy(false); }
+    }
+    return <section className={w.form}>
+        <CandidatePanelHeading title="Kỹ năng cá nhân" />
+        {saved.error ? <p role="alert">{saved.error}</p> : <>
+            <label>Phân cách các kỹ năng bằng dấu phẩy
+                <textarea value={value} disabled={saved.loading || busy} onChange={e => { setDraft(e.target.value); setMessage(""); }} />
+            </label>
+            <div>{catalog.rows.filter(skill => !value.split(",").some(v => v.trim() === skill.name)).map(skill =>
+                <Button key={skill.name} variant="outline" disabled={busy || saved.loading}
+                    onClick={() => setDraft([value,skill.name].filter(Boolean).join(", "))}>{skill.name}</Button>)}</div>
+            <Button loading={busy} disabled={saved.loading || draft === undefined} onClick={save}>Lưu kỹ năng</Button>
+        </>}
+        {message && <p role="status">{message}</p>}
+    </section>;
+}
 
 interface CandidateProfileContentProps {
     candidateId: string;
@@ -166,35 +176,7 @@ function CandidateProfileContent({ candidateId }: CandidateProfileContentProps) 
                             candidateId={candidateId}
                             skillsOnly={active.id === "skills"}
                         />
-                        {active.id === "skills" && (
-                            <div className={styles.qualifications}>
-                                <CandidatePanelHeading title="Kỹ năng, chứng chỉ & học vấn" />
-                                <ul className={styles.skillList}>
-                                    {sampleSkills.map(({ label, level, score }) => (
-                                        <li key={label}>
-                                            <span>{label}</span>
-                                            <strong>{level}</strong>
-                                            <progress
-                                                aria-label={label}
-                                                value={score}
-                                                max={100}
-                                            />
-                                        </li>
-                                    ))}
-                                </ul>
-                                <ul className={styles.certificates}>
-                                    {sampleQualifications.map((title) => (
-                                        <li key={title}>
-                                            <Award
-                                                size={20}
-                                                aria-hidden="true"
-                                            />
-                                            {title}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                        {active.id === "skills" && <PersonalSkills />}
                     </>
                 )}
             </CandidatePanel>

@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronDown, List } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import { CANDIDATE_INTERVIEWS_PREVIEW } from "../../../features/candidate/interviews/candidateInterviewSchedule";
+import { useRows, type Meeting } from "../../../features/workflow/workflow";
+import type { CandidateInterview } from "../../../types/interviewTypes";
 import { downloadInterviewCalendarEvent } from "../../../features/candidate/interviews/downloadInterviewCalendarEvent";
 import InterviewCalendar from "../../../features/candidate/interviews/interview-calendar/InterviewCalendar";
 import InterviewCard from "../../../features/candidate/interviews/interview-card/InterviewCard";
@@ -12,19 +13,27 @@ import {
 } from "../../../features/candidate/interviews/interviewStatusGroups";
 import styles from "./CandidateInterviewsPage.module.css";
 
-const interviews = CANDIDATE_INTERVIEWS_PREVIEW;
-const groups = Object.values(INTERVIEW_STATUS_GROUPS).map((group) => ({
-    ...group,
-    interviews: interviews
-        .filter(({ status }) => getInterviewStatusGroup(status).id === group.id)
-        .sort((first, second) =>
-            group.id === "upcoming"
-                ? first.startsAt - second.startsAt
-                : second.startsAt - first.startsAt
-        ),
-}));
-
 function CandidateInterviewsPage() {
+    const { rows, error, loading, reload } = useRows<Meeting>("interviews");
+    const interviews: CandidateInterview[] = rows.filter(m => m.status !== "CANCELLED").map(m => ({
+        id: m.id, jobId: m.job_id, company: m.company, position: m.title, round: m.round,
+        startsAt: Date.parse(m.starts_at), duration: Math.round((Date.parse(m.ends_at) - Date.parse(m.starts_at)) / 60000),
+        status: m.status === "COMPLETED" ? "completed" : "upcoming",
+        format: /^https:\/\//i.test(m.location) ? "Trực tuyến" : "Tại văn phòng",
+        meetingUrl: /^https:\/\//i.test(m.location) ? m.location : undefined,
+        panel: [], notes: (m.status === "RESCHEDULED" ? "Lịch đã thay đổi. " : "") + m.location,
+    }));
+    const groups = Object.values(INTERVIEW_STATUS_GROUPS).map((group) => ({
+        ...group,
+        interviews: interviews
+            .filter(({ status }) => getInterviewStatusGroup(status).id === group.id)
+            .sort((first, second) =>
+                group.id === "upcoming"
+                    ? first.startsAt - second.startsAt
+                    : second.startsAt - first.startsAt
+            ),
+    }));
+
     const [params, setParams] = useSearchParams();
     const activeGroup = groups.find(({ id }) => id === params.get("status"));
     const calendarView = params.get("view") === "calendar";
@@ -46,6 +55,8 @@ function CandidateInterviewsPage() {
                 <h1>Lịch phỏng vấn</h1>
             </header>
 
+            {rows.filter(m => m.status === "CANCELLED").map(m => <p key={m.id}>Đã hủy · {m.round} · {m.title} · {new Date(m.starts_at).toLocaleString("vi-VN")}</p>)}
+            {error && <p role="alert">{error} <button onClick={reload}>Thử lại</button></p>}
             <section className={styles.schedule} aria-label="Lịch hẹn phỏng vấn">
                 <div className={styles.toolbar}>
                     <div
@@ -85,7 +96,7 @@ function CandidateInterviewsPage() {
                     </label>
                 </div>
 
-                {visibleGroups.length === 0 ? (
+                {loading ? <p role="status">Đang tải lịch…</p> : error ? null : visibleGroups.length === 0 ? (
                     <p className={styles.empty} role="status">
                         {activeGroup
                             ? "Chưa có buổi phỏng vấn ở trạng thái này."

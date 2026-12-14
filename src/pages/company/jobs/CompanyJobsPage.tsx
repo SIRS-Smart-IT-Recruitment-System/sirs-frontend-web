@@ -31,6 +31,9 @@ import s from "../../../features/company/recruitment/recruitment-ui/RecruitmentU
 import { searchable } from "../../../features/company/recruitment/recruitment-data/recruitmentUtils";
 import styles from "./CompanyJobsPage.module.css";
 
+import { SocialPanel } from "../../../features/workflow/Integrations";
+import { useRows, type Submission } from "../../../features/workflow/workflow";
+
 type JobTab = "Tất cả tin" | JobPreview["status"];
 
 const tabs: JobTab[] = [
@@ -43,6 +46,7 @@ const tabs: JobTab[] = [
 
 function CompanyJobsPage() {
     const navigate = useNavigate();
+    const applications = useRows<Submission>("applications");
 
     const { jobs, loading, error, reload } = useJobListings(jobService.listCompanyJobs);
     const [activeTab, setActiveTab] = useState<JobTab>("Tất cả tin");
@@ -173,8 +177,9 @@ function CompanyJobsPage() {
                 <section className={c.metrics} aria-label="Tổng quan tin tuyển dụng">
                     <div><strong>{jobs.length}</strong><span>Tổng tin tuyển dụng</span></div>
                     <div><strong>{counts["Đang mở"]}</strong><span>Đang mở tuyển</span></div>
-                    <div><strong>—</strong><span>Lượt ứng tuyển</span></div>
+                    <div><strong>{applications.error || applications.loading ? "—" : applications.rows.length}</strong><span>Lượt ứng tuyển</span></div>
                 </section>
+                <SocialPanel jobs={jobs} />
                 <section className={c.filters}>
                     <div className={styles.panelTitleRow}>
                         <div><h2>Tin tuyển dụng</h2><small>Danh sách tin của doanh nghiệp.</small></div>

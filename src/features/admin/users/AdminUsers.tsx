@@ -14,6 +14,8 @@ import shared from "../adminShared.module.css";
 import styles from "./AdminUsers.module.css";
 
 const ROLE_OPTIONS: { label: string; value: AdminManagedRole | "ALL" }[] = [
+    { label: "Người phỏng vấn", value: "INTERVIEW" },
+    { label: "Chờ duyệt doanh nghiệp", value: "RECRUITER_APPLICANT" },
     { label: "Tất cả vai trò",             value: "ALL"       },
     { label: "Ứng viên (Candidate)",       value: "CANDIDATE" },
     { label: "Nhà tuyển dụng (Recruiter)", value: "RECRUITER" },
@@ -26,6 +28,8 @@ const STATUS_OPTIONS: { label: string; value: UserAccountStatus | "ALL" }[] = [
 ];
 
 function getRoleBadge(role: AdminManagedRole) {
+    if (role === "INTERVIEW") return { label: "Người phỏng vấn", variant: "info" as const };
+    if (role === "RECRUITER_APPLICANT") return { label: "Đăng ký tuyển dụng", variant: "primary" as const };
     return role === "RECRUITER"
         ? { label: "Nhà tuyển dụng", variant: "info" as const }
         : { label: "Ứng viên",       variant: "primary" as const };
@@ -148,12 +152,13 @@ export function AdminUserTable({
 
 /* ─────────────────────────── AdminUserDetailModal ─────────────────────────── */
 interface AdminUserDetailModalProps {
+    onChangeRole: (user: AdminUserItem) => void;
     user: AdminUserItem | null;
     onClose: () => void;
     onOpenAction: (user: AdminUserItem, action: "LOCK" | "UNLOCK") => void;
 }
 
-export function AdminUserDetailModal({ user, onClose, onOpenAction }: AdminUserDetailModalProps) {
+export function AdminUserDetailModal({ onChangeRole, user, onClose, onOpenAction }: AdminUserDetailModalProps) {
     return (
         <Modal
             isOpen={Boolean(user)}
@@ -163,6 +168,8 @@ export function AdminUserDetailModal({ user, onClose, onOpenAction }: AdminUserD
                 user ? (
                     <div className={shared.modalFooterActions}>
                         <Button variant="outline" onClick={onClose}>Đóng</Button>
+                        {user.status === "ACTIVE" && ["CANDIDATE","INTERVIEW"].includes(user.role) &&
+                            <Button onClick={() => onChangeRole(user)}>{user.role === "INTERVIEW" ? "Chuyển thành ứng viên" : "Chuyển thành người phỏng vấn"}</Button>}
                         {user.status === "ACTIVE" ? (
                             <Button variant="danger" onClick={() => onOpenAction(user, "LOCK")}>
                                 Khóa tài khoản
@@ -290,6 +297,7 @@ export function AdminUserActionModal({
 
 /* ─────────────────────────── AdminUsersView (Pure UI) ─────────────────────────── */
 export interface AdminUsersViewProps {
+    onChangeRole: (user: AdminUserItem) => void;
     users: AdminUserItem[];
     roleFilter: AdminManagedRole | "ALL";
     statusFilter: UserAccountStatus | "ALL";
@@ -317,6 +325,7 @@ export interface AdminUsersViewProps {
 }
 
 export default function AdminUsersView({
+    onChangeRole,
     users,
     roleFilter,
     statusFilter,
@@ -413,6 +422,7 @@ export default function AdminUsersView({
             </div>
 
             <AdminUserDetailModal
+                onChangeRole={onChangeRole}
                 user={detailUser}
                 onClose={() => onSelectUser(null)}
                 onOpenAction={onOpenAction}

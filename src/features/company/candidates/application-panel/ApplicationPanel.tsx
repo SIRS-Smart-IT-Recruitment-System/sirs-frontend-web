@@ -11,7 +11,7 @@ import GitReportModal from "../git-report-modal/GitReportModal";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
 
 export default function ApplicationPanel({ item, onClose }: { item: Application; onClose: () => void }) {
-    const { data } = useRecruitment();
+    const { data, pipeline } = useRecruitment();
     const [showGitModal, setShowGitModal] = useState(false);
     const stage = applicationStage(item, data);
     const meeting = data.interviews.find((m) => m.applicationId === item.id && m.status !== "Đã hủy");
@@ -21,7 +21,7 @@ export default function ApplicationPanel({ item, onClose }: { item: Application;
             drawer
             title="Chi tiết đối soát nhân tài IT"
             onClose={onClose}
-            footer={
+            footer={pipeline.enabled &&
                 <div style={{ display: "flex", gap: "10px", width: "100%", justifyContent: "flex-end", flexWrap: "wrap" }}>
                     <Link
                         className={s.primaryLink}

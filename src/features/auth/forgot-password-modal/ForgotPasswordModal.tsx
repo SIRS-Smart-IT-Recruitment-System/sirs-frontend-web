@@ -1,3 +1,5 @@
+import { useState } from "react";
+import api from "../../../services/api";
 import Modal from "../../../components/common/modal/Modal.tsx";
 import Button from "../../../components/common/button/Button.tsx";
 import Input from "../../../components/common/input/Input.tsx";
@@ -6,19 +8,23 @@ import styles from "./ForgotPasswordModal.module.css";
 interface ForgotPasswordModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onContinue: () => void;
+    onContinue: (email: string, code: string) => void;
 }
 
 const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModalProps) => {
     const [email, setEmail] = useState("");
     const [notice, setNotice] = useState("");
 
-    function checkEmail() {
-        setNotice(
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-                ? "Email hợp lệ. Gửi mã khôi phục đang chờ kết nối dịch vụ."
-                : "Nhập địa chỉ email hợp lệ để tiếp tục."
-        );
+    const [code, setCode] = useState("");
+    const [busy, setBusy] = useState(false);
+    async function send() {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setNotice("Nhập email hợp lệ."); return; }
+        setBusy(true);
+        try {
+            await api.post("/api/v1/auth/password/recover", { email: email.trim() });
+            setNotice("Nếu tài khoản hỗ trợ khôi phục, mã sẽ được gửi đến email này.");
+        } catch { setNotice("Chưa gửi được mã. Vui lòng thử lại sau."); }
+        finally { setBusy(false); }
     }
 
     return (
@@ -39,15 +45,15 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
                     <Button
                         type="button"
                         variant="primary"
-                        onClick={onContinue}
+                        disabled={!email || !/^[0-9]{6,10}$/.test(code)} onClick={() => onContinue(email.trim(), code)}
                     >
-                        Xem bước đặt lại
+                        Tiếp tục
                     </Button>
                 </>
             }
         >
             <p className={styles.subtitle}>
-                Bạn đang xem trước biểu mẫu khôi phục. Hệ thống chưa gửi mã.
+                Nhập email đăng ký để nhận mã khôi phục mật khẩu.
             </p>
 
             <div className={styles.formGroup}>
@@ -64,9 +70,9 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
                         type="button"
                         variant="secondary"
                         className={styles.sendCodeButton}
-                        onClick={checkEmail}
+                        loading={busy} onClick={send}
                     >
-                        Kiểm tra email
+                        Gửi mã
                     </Button>
                 </div>
             </div>
@@ -77,7 +83,7 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
                     type="text"
                     label="Mã xác nhận"
                     placeholder="Nhập mã xác nhận"
-                    maxLength={6}
+                    maxLength={10} value={code} onChange={e => setCode(e.target.value.trim())}
                 />
             </div>
         </Modal>
@@ -85,4 +91,3 @@ const ForgotPasswordModal = ({ isOpen, onClose, onContinue }: ForgotPasswordModa
 };
 
 export default ForgotPasswordModal;
-import { useState } from "react";

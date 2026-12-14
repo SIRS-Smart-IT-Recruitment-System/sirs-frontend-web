@@ -7,6 +7,7 @@ import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitmen
 import { displayDate, searchable } from "../../recruitment/recruitment-data/recruitmentUtils";
 import { type Application } from "../../../../types/recruitmentTypes";
 import { Empty, SearchField } from "../../recruitment/recruitment-ui/RecruitmentUI";
+import Applications from "../../../workflow/Applications";
 import SubmittedApplications from "../submitted-applications/SubmittedApplications";
 import ApplicationPanel from "../application-panel/ApplicationPanel";
 import s from "../../recruitment/recruitment-ui/RecruitmentUI.module.css";
@@ -23,7 +24,7 @@ const gitScore = (a: Application) => a.gitReport.state === "available" ? a.gitRe
 
 export default function CandidateMatches() {
     const [params, setParams] = useSearchParams();
-    const { directoryState, retryDirectory } = useRecruitment();
+    const { directoryState, retryDirectory, pipeline } = useRecruitment();
     const matched = params.get("tab") === "matched" || params.has("detail") || params.has("job") || params.has("q");
     return <>
         <header className={s.heading}><h1>Quản lý ứng viên</h1></header>
@@ -31,7 +32,7 @@ export default function CandidateMatches() {
             <button aria-pressed={!matched} onClick={() => setParams({tab:"submitted"})}>Đã ứng tuyển</button>
             <button aria-pressed={matched} onClick={() => setParams({tab:"matched"})}>Ứng viên phù hợp</button>
         </nav>
-        {!matched && <SubmittedApplications />}
+        {!matched && (pipeline.enabled ? <SubmittedApplications /> : <Applications />)}
         {matched && directoryState === "ready" && <MatchedCandidates />}
         {matched && directoryState === "loading" && <p role="status">Đang tải danh sách đối sánh Git…</p>}
         {matched && directoryState === "error" && <section className={s.state} role="alert">
@@ -42,7 +43,7 @@ export default function CandidateMatches() {
 }
 
 function MatchedCandidates() {
-    const { data: { applications, openJobs, jobSource, interviews } } = useRecruitment();
+    const { pipeline, data: { applications, openJobs, jobSource, interviews } } = useRecruitment();
     const [params, setParams] = useSearchParams();
     const query = params.get("q") ?? "";
     const [focusId, setFocusId] = useState("");
@@ -86,6 +87,7 @@ function MatchedCandidates() {
     const focused = visible.find(a => a.id === focusId) ?? visible[0];
     const meetingByApplicant = new Map(interviews.filter(m => m.status !== "Đã hủy").map(m => [m.applicationId, m]));
     function scheduleLink(a: Application) {
+        if (!pipeline.enabled) return null;
         const meeting = meetingByApplicant.get(a.id);
         if (!meeting && a.stage === "Đã từ chối") return null;
         return <Link className={s.primaryLink} to={ROUTES.RECRUITER.INTERVIEWS + "?" + new URLSearchParams(meeting ? {detail: meeting.id} : {schedule: a.id})}>

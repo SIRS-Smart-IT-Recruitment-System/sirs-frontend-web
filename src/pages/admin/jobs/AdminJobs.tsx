@@ -64,7 +64,7 @@ export default function AdminJobs() {
 
         try {
             setIsSubmitting(true);
-            await adminService.moderateJob(job.jobId, nextStatus, finalReason, isMockData);
+            await adminService.moderateJob(job.jobId, nextStatus, finalReason);
             setToast({
                 message: (nextStatus === "HIDDEN" ? `Đã ẩn tin "${job.title}".` : `Đã gỡ bỏ tin vi phạm "${job.title}".`) +
                     (isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""),
@@ -84,7 +84,7 @@ export default function AdminJobs() {
         if (isSubmitting) return;
         try {
             setIsSubmitting(true);
-            await adminService.moderateJob(job.jobId, "ACTIVE", undefined, isMockData);
+            await adminService.moderateJob(job.jobId, "ACTIVE", undefined);
             setToast({ message: `Đã khôi phục hiển thị tin "${job.title}".${isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""}`, type: "success" });
             setDetailJob(null);
             await loadJobs();

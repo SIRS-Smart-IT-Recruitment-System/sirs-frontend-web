@@ -10,8 +10,8 @@ import type { AdminDashboardStats, DashboardGranularity } from "../../../types/a
 export default function AdminDashboard() {
     const navigate = useNavigate();
 
-    const [startDate,   setStartDate]   = useState("2026-05-01");
-    const [endDate,     setEndDate]     = useState("2026-11-27");
+    const [startDate,   setStartDate]   = useState(() => new Date(Date.now() - 180 * 86400000).toISOString().slice(0,10));
+    const [endDate,     setEndDate]     = useState(() => new Date().toISOString().slice(0,10));
     const [granularity, setGranularity] = useState<DashboardGranularity>("MONTH");
     const [stats,       setStats]       = useState<AdminDashboardStats | null>(null);
     const [isLoading,   setIsLoading]   = useState(true);

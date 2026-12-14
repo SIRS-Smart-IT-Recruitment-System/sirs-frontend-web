@@ -1,3 +1,4 @@
+import api, { apiErrorMessage } from "../../../../services/api";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { generatePath, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -33,6 +34,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const { state } = useLocation();
     const [showApplyNote, setShowApplyNote] = useState(false);
     const [selectedCv, setSelectedCv] = useState<File | null>(null);
+    const [sending, setSending] = useState(false);
     const [applyInfo, setApplyInfo] = useState("");
     const [shareInfo, setShareInfo] = useState("");
     const { job, loading, error, reload } = useJobDetail(id);
@@ -76,20 +78,27 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     }
 
     const handleCloseApplyPreview = () => {
+        if (sending) return;
         setShowApplyNote(false);
         setSelectedCv(null);
         setApplyInfo("");
     };
 
-    const handlePreviewApplication = () => {
-        if (!selectedCv) {
-            setApplyInfo("Chọn tệp CV để xem trước bước nộp hồ sơ.");
-            return;
-        }
-
-        setApplyInfo(
-            `Đã chọn “${selectedCv.name}” cho bản xem trước. Hồ sơ chưa được gửi vì chưa có API ứng tuyển.`
-        );
+    const apply = async () => {
+        if (!job || !selectedCv || sending) return;
+        setSending(true);
+        setApplyInfo("");
+        try {
+            const file = new FormData();
+            file.append("file", selectedCv);
+            const { data } = await api.postForm<{ key: string }>("/api/v1/candidates/profile/cv/submission", file);
+            const result = await api.post<{ id: string }>("/api/v1/applications", {
+                jobId: job.id, cvKey: data.key, confirmCv: true,
+            });
+            navigate(ROUTES.CANDIDATE.APPLICATIONS + "?submission=" + result.data.id);
+        } catch (error) {
+            setApplyInfo(apiErrorMessage(error, "Chưa nộp được hồ sơ. Kiểm tra hồ sơ cá nhân và thử lại."));
+        } finally { setSending(false); }
     };
 
     const handleCvChange = (file: File) => {
@@ -243,14 +252,14 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
 
                                 <Button
                                     type="button"
-                                    className={styles.applyButton}
+                                    className={styles.applyButton} disabled={job.status !== "Đang mở"}
                                     onClick={openApplication}
                                 >
                                     {publicView && !isCandidate ? "Đăng nhập để ứng tuyển" : "Ứng tuyển ngay"}
                                     <ArrowUpRight size={17} />
                                 </Button>
                                 <p className={styles.applyHint}>
-                                    Đây là bản xem trước, hồ sơ chưa được gửi.
+                                    Mỗi vị trí chỉ nhận một hồ sơ từ bạn.
                                 </p>
                             </section>
 
@@ -296,13 +305,12 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
             >
                 <div className={styles.previewApplyForm}>
                     <p>
-                        Chọn tệp CV để xem trước bước nộp hồ sơ. Tệp chỉ được
-                        chọn trong trình duyệt, không tải lên máy chủ.
+                        Chọn CV PDF tối đa 5 MB cho vị trí {job?.title}.
                     </p>
 
                     <FileUpload
                         label="Chọn tệp CV"
-                        extensions={[".pdf", ".doc", ".docx"]}
+                        extensions={[".pdf"]} disabled={sending} maxSizeBytes={5 * 1024 * 1024}
                         onSelect={handleCvChange}
                     />
 
@@ -315,7 +323,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                 </strong>
                                 <small>
                                     {(selectedCv.size / 1024 / 1024).toFixed(2)}
-                                    {" MB · Chưa tải lên"}
+                                    {" MB"}
                                 </small>
                             </span>
                         </div>
@@ -337,16 +345,15 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                         </Button>
                         <Button
                             type="button"
-                            onClick={handlePreviewApplication}
+                            onClick={apply} loading={sending} disabled={!selectedCv}
                         >
-                            Xem trước nộp hồ sơ
+                            Xác nhận nộp hồ sơ
                         </Button>
                     </div>
 
                     <p className={styles.applyApiNote}>
                         <ShieldCheck size={15} />
-                        Chưa có API nộp hồ sơ trong tài liệu hiện tại. Nút này
-                        không gửi CV.
+                        Khi xác nhận, bạn chia sẻ CV và báo cáo Git với bên tuyển dụng cho vị trí này.
                     </p>
                 </div>
             </Modal>

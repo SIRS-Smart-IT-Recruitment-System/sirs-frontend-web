@@ -81,7 +81,7 @@ export default function RecruitmentDataProvider() {
     const context: WorkspaceContext = { retryDirectory, data, save, pipeline, review, setPreviewEnabled, directoryState: sample ? "ready" : error ? "error" : "loading" };
     return (
         <div className={styles.page}>
-            {error && pathname === ROUTES.RECRUITER.INTERVIEWS && (
+            {error && pipeline.enabled && pathname === ROUTES.RECRUITER.INTERVIEWS && (
                 <section className={styles.state} role="alert">
                     <CircleAlert size={32} />
                     <h2>Không thể tải danh sách đối sánh Git</h2>

@@ -58,7 +58,7 @@ export default function AdminUsers() {
         }
         try {
             setIsSubmitting(true);
-            await adminService.updateUserLockStatus(user.userId, action, action === "LOCK" ? lockReason.trim() : undefined, isMockData);
+            await adminService.updateUserLockStatus(user.userId, action, action === "LOCK" ? lockReason.trim() : undefined);
             setToast({
                 message: (action === "LOCK" ? `Đã khóa tài khoản ${user.email}.` : `Đã mở khóa tài khoản ${user.email}.`) +
                     (isMockData ? " Thay đổi chỉ lưu trong phiên thử nghiệm." : ""),
@@ -94,6 +94,17 @@ export default function AdminUsers() {
             onStatusFilterChange={(status) => { setStatusFilter(status); setPage(1); }}
             onKeywordChange={(value) => { setKeyword(value); setPage(1); }}
             onPageChange={setPage}
+            onChangeRole={async user => {
+                if (isSubmitting || !window.confirm("Đổi vai trò cho " + user.email + "?")) return;
+                setIsSubmitting(true);
+                try {
+                    await adminService.changeRole(user);
+                    setDetailUser(null);
+                    await loadUsers();
+                    setToast({ message: "Đã đổi vai trò. Người dùng cần đăng nhập lại.", type: "success" });
+                } catch { setToast({ message: "Không thể đổi vai trò.", type: "error" }); }
+                finally { setIsSubmitting(false); }
+            }}
             onSelectUser={setDetailUser}
             onOpenAction={openActionModal}
             onCloseAction={() => setActionTarget(null)}

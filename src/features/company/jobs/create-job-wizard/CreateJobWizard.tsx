@@ -11,7 +11,9 @@ import { generatePath, Link } from "react-router-dom";
 import JobCard from "../../../candidate/jobs/job-card/JobCard";
 import FacebookJobShare from "../facebook-job-share/FacebookJobShare";
 import { ROUTES } from "../../../../routers/routePaths";
-import { apiErrorMessage } from "../../../../services/api";
+import { useRows } from "../../../workflow/workflow";
+import { SocialSelection, type Connection } from "../../../workflow/Integrations";
+import api, { apiErrorMessage } from "../../../../services/api";
 import { getCompanyProfile } from "../../../../services/companyProfileService";
 import { formatJobSalary, jobService } from "../../../../services/jobService";
 import type { JobPreview } from "../../../../types/jobTypes";
@@ -333,6 +335,9 @@ function CreateJobWizard() {
     const [error, setError] = useState("");
     const [invalidFields, setInvalidFields] = useState<string[]>([]);
     const [saving, setSaving] = useState(false);
+    const catalog = useRows<{name: string}>("admin/skills");
+    const [connections, setConnections] = useState<Connection[]>([]);
+    const [distribution, setDistribution] = useState("");
     const submitting = useRef(false);
     const stepHeading = useRef<HTMLHeadingElement>(null);
     const errorAlert = useRef<HTMLParagraphElement>(null);
@@ -473,6 +478,12 @@ function CreateJobWizard() {
                 ...posting,
                 scheduledAt: posting.publishMode === "SCHEDULED" ? schedule.toISOString() : "",
             });
+            if (posting.publishMode !== "INTERNAL" && connections.length) {
+                try {
+                    await api.post("/api/v1/social/jobs/" + job.id, { connections });
+                    setDistribution("Đã xếp hàng phân phối. Theo dõi kết quả trong Quản lý tin tuyển dụng.");
+                } catch { setDistribution("Tin đã lưu trên SIRS. Chưa xác nhận được việc phân phối lên mạng xã hội."); }
+            }
             setSavedJob(job);
             try {
                 if (draftKey) localStorage.removeItem(draftKey);
@@ -505,10 +516,12 @@ function CreateJobWizard() {
                     <p>{savedJob.title}</p>
                     {posting.publishMode === "SCHEDULED" && <p>Tin sẽ công khai lúc {scheduleFormat.format(schedule)} (giờ Việt Nam).</p>}
                     <dl className="wizard-job-code"><dt>Mã tin đăng</dt><dd>{savedJob.id}</dd></dl>
+                    {distribution && <p role="status">{distribution}</p>}
                     {publicJob && <div className="wizard-success-share"><FacebookJobShare job={publicJob} /></div>}
                     <div className="wizard-success-actions">
                         <Link className="wizard-button wizard-button--secondary" to={ROUTES.RECRUITER.JOBS}>Về danh sách tin</Link>
-                        {publicJob && (
+                        {distribution && <p role="status">{distribution}</p>}
+                    {publicJob && (
                             <Link className="wizard-button wizard-button--primary" to={generatePath(ROUTES.PUBLIC_JOB_DETAIL, { id: publicJob.id })}>Xem tin công khai<ArrowRight size={18} /></Link>
                         )}
                     </div>
@@ -638,7 +651,7 @@ function CreateJobWizard() {
                                 {step === 1 && (
                                     <>
                                         <SkillField id="wizard-must-have" label="Kỹ năng bắt buộc (Must-have)" skills={posting.mustHave} otherSkills={posting.niceToHave} required
-                                            invalid={invalid("wizard-must-have")} suggestions={specialties.find((item) => item.label === posting.specialty)?.skills ?? ["Git", "SQL", "Docker"]}
+                                            invalid={invalid("wizard-must-have")} suggestions={[...new Set([...(specialties.find(item => item.label === posting.specialty)?.skills ?? []), ...catalog.rows.map(skill => skill.name)])]}
                                             onChange={(values) => update("mustHave", values)} />
                                         <SkillField id="wizard-nice-to-have" label="Kỹ năng ưu tiên (Nice-to-have)" skills={posting.niceToHave} otherSkills={posting.mustHave}
                                             suggestions={["Docker", "GitHub Actions", "AWS", "Linux", "Agile", "GraphQL"]} onChange={(values) => update("niceToHave", values)} />
@@ -737,6 +750,7 @@ function CreateJobWizard() {
                                             </div>
                                         )}
 
+                                        {posting.publishMode !== "INTERNAL" && <SocialSelection selected={connections} onChange={setConnections} />}
                                         <section className="wizard-review-section" aria-labelledby="wizard-checklist-title">
                                             <div className="wizard-field-heading">
                                                 <h3 id="wizard-checklist-title"><ListChecks size={19} />Checklist trước khi đăng</h3>

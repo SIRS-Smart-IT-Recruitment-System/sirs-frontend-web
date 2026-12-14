@@ -14,6 +14,8 @@ api.interceptors.response.use((response) => {
 });
 
 const publicAuthPaths = new Set([
+    "/api/v1/auth/password/recover",
+    "/api/v1/auth/password/reset",
     "/api/v1/auth/login",
     "/api/v1/auth/register",
     "/api/v1/auth/check-email",

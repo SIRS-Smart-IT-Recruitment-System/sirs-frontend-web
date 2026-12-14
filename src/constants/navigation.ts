@@ -1,5 +1,5 @@
 import {
-    BriefcaseBusiness,
+    BriefcaseBusiness, ClipboardList, Tags,
     Building2,
     CalendarDays,
     LayoutDashboard,
@@ -31,6 +31,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             path: ROUTES.CANDIDATE.JOBS,
             icon: BriefcaseBusiness,
         },
+        { label: "Hồ sơ đã nộp", path: ROUTES.CANDIDATE.APPLICATIONS, icon: ClipboardList },
         {
             label: "Lịch phỏng vấn",
             path: ROUTES.CANDIDATE.INTERVIEWS,
@@ -55,7 +56,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             icon: CalendarDays,
         },
         {
-            label: "Ứng viên phù hợp",
+            label: "Quản lý ứng viên",
             path: ROUTES.RECRUITER.CANDIDATES,
             icon: Users,
         },
@@ -77,6 +78,7 @@ export const navigation: Record<SidebarRole, NavigationItem[]> = {
             path: ROUTES.ADMIN.USERS,
             icon: UserCog,
         },
+        { label: "Danh mục kỹ năng", path: ROUTES.ADMIN.SKILLS, icon: Tags },
         {
             label: "Kiểm duyệt Tin",
             path: ROUTES.ADMIN.JOBS,
