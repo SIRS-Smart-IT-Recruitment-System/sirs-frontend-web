@@ -1,0 +1,8 @@
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: meta-externalfetcher
+Allow: /jobs/
+Allow: /sirs-app-icon-1024x1024.png
+
+User-agent: *
+Allow: /
