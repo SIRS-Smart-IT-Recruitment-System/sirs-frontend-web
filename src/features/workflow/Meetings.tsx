@@ -33,6 +33,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const panelists = useRows<string>(planning && !apps.error && (selected || available.length)
         ? "interviews/interviewers" : "");
     const canAssign = !panelists.loading && !panelists.error && panelists.rows.length > 0;
+    const myEmail = localStorage.getItem("accountEmail")?.trim().toLowerCase();
     const [choice, setChoice] = useState<string>();
     const assigned = choice ?? selected?.interviewer_email?.trim().toLowerCase();
     const currentEmail = panelists.rows.find(email => email === assigned) ?? "";
@@ -132,12 +133,14 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                             <select name="interviewerEmail" required value={currentEmail}
                                 disabled={!canAssign || busy} onChange={e => { setChoice(e.target.value); setFail(""); }}>
                                 <option value="" disabled>{panelists.loading ? "Đang tải danh sách…" : "Chọn người phỏng vấn"}</option>
-                                {panelists.rows.map(email => <option key={email} value={email}>{email}</option>)}
+                                {panelists.rows.map(email => <option key={email} value={email}>
+                                    {email === myEmail ? `Tôi · ${email}` : email}
+                                </option>)}
                             </select>
                         </label>
                         {!panelists.loading && !canAssign && <div className={w.note} role="status">
                             {panelists.error ? "Chưa tải được danh sách người phỏng vấn." :
-                                "Chưa có người phỏng vấn khả dụng. Hãy nhờ quản trị viên cấp quyền Người phỏng vấn cho tài khoản có email."}
+                                "Chưa có người phỏng vấn khả dụng. Tài khoản của bạn cần có email để nhận lịch phỏng vấn."}
                             <button type="button" onClick={panelists.reload}>Tải lại danh sách</button>
                         </div>}
                     </div>
@@ -155,14 +158,17 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 {selected.status !== "CANCELLED" && <Documents key={selected.id} path={"interviews/" + selected.id} name={selected.candidate_name} />}
                 {selected.score != null && <section><h3>Kết quả · {selected.score}/10</h3>
                     <p>{selected.comments}</p><small>{selected.submitted_at && dateTime(selected.submitted_at)}</small></section>}
-                {editable && (interviewer ? <form className={w.form} onSubmit={e => save("grade",e)}>
-                    <label>Điểm trên thang 10<input name="score" type="number" step="0.1" min="0" max="10" required /></label>
-                    <label>Nhận xét<textarea name="comments" required maxLength={4000} /></label>
-                    <small>Đánh giá sẽ được khóa sau khi gửi.</small><Button loading={busy}>Gửi đánh giá</Button>
-                </form> : <div className={s.actions}>
+                {editable && !interviewer && <div className={s.actions}>
                     <Button onClick={() => setChanging(true)}>Đổi lịch hoặc phân công</Button>
                     <Button variant="outline" loading={busy} onClick={() => save("cancel")}>Hủy lịch</Button>
-                </div>)}
+                </div>}
+                {editable && (interviewer || selected.self_assigned) && <form className={w.form} onSubmit={e => save("grade",e)}>
+                    <h3>Đánh giá phỏng vấn</h3>
+                    <label>Điểm trên thang 10<input name="score" type="number" step="0.1" min="0" max="10" required /></label>
+                    <label>Nhận xét<textarea name="comments" required maxLength={4000} /></label>
+                    <small>Bạn có thể gửi đánh giá khi buổi phỏng vấn bắt đầu. Sau khi gửi, bạn không thể sửa điểm và nhận xét.</small>
+                    <Button loading={busy}>Gửi đánh giá</Button>
+                </form>}
             </>}
             {fail && <p role="alert" className={w.error}>{fail}</p>}
         </Surface>}

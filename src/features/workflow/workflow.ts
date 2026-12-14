@@ -14,7 +14,7 @@ export interface Submission {
 export interface Meeting {
     id: string; application_id: string; job_id: string; title: string; company: string;
     candidate_name: string; interviewer_email: string; starts_at: string; ends_at: string;
-    location: string; round: string; score?: number; comments?: string; submitted_at?: string;
+    location: string; round: string; self_assigned?: boolean; score?: number; comments?: string; submitted_at?: string;
     status: "SCHEDULED" | "RESCHEDULED" | "CANCELLED" | "COMPLETED" | "DRAFT";
     calendar_status?: string; calendar_error?: string; pending_transition?: boolean; sync_error?: string;
 }
