@@ -1,5 +1,13 @@
 {
+  "functions": {
+    "api/job-share.js": { "includeFiles": "dist/index.html" }
+  },
   "rewrites": [
+    {
+      "source": "/jobs/:id",
+      "has": [{ "type": "query", "key": "share", "value": "facebook" }],
+      "destination": "/api/job-share?id=:id"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

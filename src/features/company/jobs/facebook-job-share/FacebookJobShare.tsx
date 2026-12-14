@@ -10,7 +10,7 @@ import styles from "./FacebookJobShare.module.css";
 function FacebookJobShare({ job }: { job: JobPreview }) {
     const [copyStatus, setCopyStatus] = useState<"copied" | "manual">();
     const publicPath = generatePath(ROUTES.PUBLIC_JOB_DETAIL, { id: encodeURIComponent(job.id) });
-    const publicUrl = new URL(publicPath, window.location.origin).href;
+    const publicUrl = new URL(publicPath + "?share=facebook", window.location.origin).href;
     const shareQuery = new URLSearchParams({ u: publicUrl });
     const facebookUrl = `https://www.facebook.com/sharer/sharer.php?${shareQuery}`;
 
@@ -47,8 +47,12 @@ function FacebookJobShare({ job }: { job: JobPreview }) {
                 </Button>
             </div>
             <p className={styles.feedback} role="status">
-                {copyStatus === "copied" && "Đã sao chép. Bạn có thể dán nội dung vào bài viết trên Trang Facebook."}
-                {copyStatus === "manual" && "Bạn có thể chọn và sao chép nội dung bên dưới."}
+                {!copyStatus && "Nếu Facebook báo lỗi, chọn “Sao chép nội dung” để đăng thủ công."}
+                {copyStatus && <>
+                    {copyStatus === "copied" ? "Đã sao chép cả nội dung và liên kết. " : "Sao chép nội dung bên dưới. "}
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Mở Facebook</a>
+                    {" và dán vào bài viết mới."}
+                </>}
             </p>
             {copyStatus === "manual" && (
                 <textarea className={styles.message} aria-label="Nội dung bài đăng Facebook" value={message} readOnly rows={6}
