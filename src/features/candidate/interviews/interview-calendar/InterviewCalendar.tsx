@@ -75,14 +75,6 @@ function InterviewCalendar({ interviews, onSelect }: InterviewCalendarProps) {
                     </button>
                     <button
                         type="button"
-                        onClick={() =>
-                            setMonth(new Date(today.slice(0, 7) + "-01T00:00:00Z"))
-                        }
-                    >
-                        Hôm nay
-                    </button>
-                    <button
-                        type="button"
                         onClick={() => moveMonth(1)}
                         aria-label="Tháng sau"
                     >
