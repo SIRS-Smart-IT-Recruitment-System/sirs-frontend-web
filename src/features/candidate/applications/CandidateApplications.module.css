@@ -12,7 +12,11 @@
     gap: 12px;
 }
 .heading { margin-bottom: 24px; }
-.heading h1 { font-size: 2.375rem; letter-spacing: -.025em; }
+.heading h1 {
+    font-size: clamp(2.1rem, 4vw, 3.65rem);
+    line-height: 1.08;
+    font-weight: var(--font-weight-regular);
+}
 .workspace {
     display: grid;
     grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
@@ -243,11 +247,9 @@
 @media (max-width: 900px) {
     .page { margin-top: 4px; }
     .details { padding: 0; }
-    .heading h1 { font-size: 1.875rem; }
     .heading { margin-bottom: 16px; }
 }
 @media (max-width: 580px) {
-    .heading h1 { font-size: 1.625rem; }
     .heading :global(.btn) { padding-inline: 12px; }
     .toolbar { grid-template-columns: minmax(0, 1fr) 44px; }
     .search { grid-column: 1 / -1; }
