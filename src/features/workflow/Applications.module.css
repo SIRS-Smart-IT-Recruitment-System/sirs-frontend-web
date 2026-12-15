@@ -62,7 +62,7 @@
     font: bold 1rem/1.4 var(--font-primary);
     letter-spacing: normal;
 }
-.listTitle span, .navigation > span, .cv strong span, .updated, .dates, .repos div span {
+.listTitle span, .navigation > span, .cv strong span, .updated, .dates, .repos > div span {
     font-size: 13px;
     color: var(--color-text-muted);
 }
@@ -188,19 +188,25 @@
     font-size: 14px;
 }
 .cv > svg { color: var(--color-primary); }
-.cv > strong, .bestScore { flex: 1; }
+.cv > strong, .savedScore { flex: 1; }
 .cv > strong span { font-weight: normal; margin-left: 6px; }
 .detail .documents { margin-bottom: 20px; }
-.bestScore h3 {
+.savedScore h3 {
     display: flex;
     align-items: center;
     gap: 6px;
     font: bold 14px/1.4 var(--font-primary);
 }
-.bestScore > span { color: var(--color-text-muted); }
-.bestScore strong { font-size: 24px; color: var(--color-text-primary); }
-.bestScore .reportNote { padding: 4px 0 0; }
-.bestScore .secondary { padding-inline: 0; }
+.savedScore small, .report > small {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: .8125rem;
+    margin-top: 4px;
+}
+.savedScore > span { color: var(--color-text-muted); }
+.savedScore strong { font-size: 24px; color: var(--color-text-primary); }
+.savedScore .reportNote { padding: 4px 0 0; }
+.savedScore .secondary { padding-inline: 0; }
 .cv .preview { flex-shrink: 0; }
 .preview, .secondary {
     display: inline-flex;
@@ -228,9 +234,9 @@
 .metrics meter::-webkit-meter-bar { height: 7px; border: 0; background: var(--color-background-accent); }
 .metrics meter::-webkit-meter-optimum-value { background: var(--color-success); border-radius: 6px; }
 .metrics meter::-moz-meter-bar { background: var(--color-success); border-radius: 6px; }
-.repos { margin-top: 12px; font-size: 14px; }
+.repos { margin-top: 12px; font-size: 14px; overflow-wrap: anywhere; }
 .repos summary { color: var(--color-primary); padding-block: 8px; cursor: pointer; font-weight: bold; }
-.repos div, .reportNote { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-block: 8px; }
+.repos > div, .reportNote { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-block: 8px; }
 .reportNote { color: var(--color-text-secondary); font-size: 14px; }
 .actionArea {
     display: flex;
@@ -264,7 +270,7 @@
     .metrics dd span { font-size: 12px; }
 }
 @container documents (max-width: 305px) {
-    .bestScore h3 svg { display: none; }
+    .savedScore h3 svg { display: none; }
     .cv .preview { padding-inline: 8px; }
 }
 @container (max-width: 900px) {

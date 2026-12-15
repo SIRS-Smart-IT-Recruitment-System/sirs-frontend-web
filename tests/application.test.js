@@ -52,3 +52,31 @@ test("preserves a duplicate warning and never reports success without an id", as
     post.mock.mockImplementation(async () => ({ data: {} }));
     assert.match((await submitApplication("job", cv)).error, /chưa xác nhận được đơn/);
 });
+
+test("only the chosen report ID travels with the CV, including retries", async t => {
+    const post = t.mock.method(api, "post", async () => { throw failed(422, "Báo cáo Git không còn khả dụng."); });
+    const result = await submitApplication("job", { file, key: "existing" }, "old");
+    assert.match(result.error, /không còn khả dụng/);
+    post.mock.mockImplementation(async () => ({ data: { id: "ok" } }));
+    await submitApplication("job", result.cv, "selected");
+    await submitApplication("job", result.cv, "");
+    const base = {jobId: "job", cvKey: "existing", confirmCv: true};
+    assert.deepEqual(post.mock.calls.map(call => call.arguments[1]), [
+        {...base, gitReportId: "old"}, {...base, gitReportId: "selected"}, base,
+    ]);
+});
+
+test("matches only recorded languages, keeps score order and flags reports older than 90 days", async () => {
+    const { reportChoices } = await vite.ssrLoadModule("/src/components/shared/jobs/job-detail/reportChoices.ts");
+    const reports = [
+        {id:"a", overallScore:90, analyzedAt:"2026-08-01", evaluatedRepositories:[]},
+        {id:"b", overallScore:80, analyzedAt:"2026-12-10", evaluatedRepositories:[
+            {primaryLanguage:"Java", languagesJson:'{"Java":100,"Kotlin":20}'},
+            {primaryLanguage:"Java", languagesJson:'invalid'},
+        ]},
+    ];
+    const options = reportChoices(reports, ["java", "Spring Boot", "Kotlin"], Date.parse("2026-12-15"));
+    assert.deepEqual(options.map(row => row.report.id), ["a","b"]);
+    assert.deepEqual(options[1].matches, ["Java","Kotlin"]);
+    assert.deepEqual(options.map(row => row.stale), [true,false]);
+});

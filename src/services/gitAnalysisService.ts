@@ -121,6 +121,14 @@ export const gitAnalysisService = {
         return response.data;
     },
 
+    getMyCompletedReports: async (offset: number, signal: AbortSignal) => {
+        const { data } = await api.get<{ reports: GitVerificationReport[]; hasMore: boolean }>(
+            "/api/v1/git/reports/me", { params: { offset }, signal, timeout: 12000 }
+        );
+        if (!Array.isArray(data?.reports)) throw new Error("Không tải được danh sách báo cáo Git.");
+        return data;
+    },
+
     getLatestReport: async (candidateId: string) => {
         const response = await api.get<GitVerificationReport>(`/api/v1/git/report/${candidateId}`);
         return response.data;

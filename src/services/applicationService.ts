@@ -9,7 +9,7 @@ type SubmissionResult =
     | { id: string }
     | { error: string; cv: ApplicationCv };
 
-export async function submitApplication(jobId: string, cv: ApplicationCv): Promise<SubmissionResult> {
+export async function submitApplication(jobId: string, cv: ApplicationCv, gitReportId?: string): Promise<SubmissionResult> {
     let key = cv.key;
     const uploadError = "Chưa tải được CV lên. Vui lòng thử lại.";
     const submissionError = "Đã tải CV lên nhưng chưa xác nhận được đơn ứng tuyển. Kiểm tra danh sách trước khi thử lại.";
@@ -23,7 +23,7 @@ export async function submitApplication(jobId: string, cv: ApplicationCv): Promi
         }
 
         const { data } = await api.post<{ id: string }>("/api/v1/applications", {
-            jobId, cvKey: key, confirmCv: true,
+            jobId, cvKey: key, confirmCv: true, ...(gitReportId ? { gitReportId } : {}),
         });
         if (typeof data?.id === "string" && data.id.trim()) return { id: data.id };
         return { error: submissionError, cv: { file: cv.file, key } };

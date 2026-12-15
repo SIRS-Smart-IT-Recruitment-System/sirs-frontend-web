@@ -307,7 +307,7 @@ export default function GitVerificationPage() {
         if (isSyncing || isAnalyzing) return;
         if (
             !window.confirm(
-                "Bạn có chắc muốn huỷ kết nối GitHub? Toàn bộ dữ liệu phân tích Git sẽ bị xoá và không thể khôi phục."
+                "Huỷ kết nối GitHub sẽ xoá lịch sử phân tích của bạn. Các bản báo cáo đã lưu trong hồ sơ ứng tuyển vẫn được giữ lại. Bạn có muốn tiếp tục?"
             )
         ) {
             return;

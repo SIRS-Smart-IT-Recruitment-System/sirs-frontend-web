@@ -107,6 +107,10 @@ function Details({ item, onWithdraw }: { item: Submission; onWithdraw: () => voi
                 <Status status={item.status} />
                 <span>Cập nhật <time dateTime={item.updated_at}>{dateTime(item.updated_at)}</time></span>
             </div>
+            {item.git_score != null && <p className={s.meta}>
+                <strong>{item.git_recovered ? "Điểm Git khôi phục" : "Điểm Git đã gửi"} · {item.git_score.toLocaleString("vi-VN")}/100</strong>
+                {item.git_analyzed_at && <span>Chấm ngày {dateFormat.format(new Date(item.git_analyzed_at))}</span>}
+            </p>}
             <div className={s.timeline}>
                 <h3>Tiến trình ứng tuyển</h3>
                 <Progress item={item} />

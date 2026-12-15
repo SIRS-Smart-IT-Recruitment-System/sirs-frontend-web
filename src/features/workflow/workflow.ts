@@ -10,6 +10,7 @@ export const stages = {
 export type Stage = keyof typeof stages;
 export interface Submission {
     id: string; job_id: string; title: string; company: string; candidate_id: string;
+    git_score?: number | null; git_analyzed_at?: string | null; git_recovered?: boolean | null;
     name: string; status: Stage; submitted_at: string; updated_at: string;
 }
 export interface Meeting {
