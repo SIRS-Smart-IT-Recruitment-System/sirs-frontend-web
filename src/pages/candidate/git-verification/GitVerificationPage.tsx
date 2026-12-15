@@ -532,6 +532,8 @@ export default function GitVerificationPage() {
             {currentStep === "report" && report && (
                 <VerificationReport
                     report={report}
+                    candidateName={profile?.name}
+                    githubUsername={account?.githubUsername}
                     isSyncing={isSyncing}
                     onBack={() => setCurrentStep("select")}
                     onDisconnect={handleDisconnect}

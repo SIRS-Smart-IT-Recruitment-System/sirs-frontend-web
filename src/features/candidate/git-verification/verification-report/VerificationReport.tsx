@@ -1,6 +1,7 @@
 import { ArrowLeft, Printer, Unlink } from "lucide-react";
 import Button from "../../../../components/common/button/Button";
 import type { GitVerificationReport } from "../../../../services/gitAnalysisService";
+import PrintableGitReport from "./PrintableGitReport";
 import ReportInsights from "./report-insights/ReportInsights";
 import type { ReportSummary } from "./report-insights/ReportInsights";
 import ReportMetrics from "./report-metrics/ReportMetrics";
@@ -10,6 +11,8 @@ import styles from "./VerificationReport.module.css";
 
 interface VerificationReportProps {
     report: GitVerificationReport;
+    candidateName?: string;
+    githubUsername?: string;
     isSyncing: boolean;
     onBack: () => void;
     onDisconnect: () => void;
@@ -29,6 +32,8 @@ function focusReport(element: HTMLElement | null) {
 
 function VerificationReport({
     report,
+    candidateName,
+    githubUsername,
     isSyncing,
     onBack,
     onDisconnect,
@@ -41,19 +46,18 @@ function VerificationReport({
     return (
         <section
             className={styles.reportDashboard}
+            data-git-report
             aria-label="Kết quả chấm điểm Git"
             tabIndex={-1}
             ref={focusReport}
         >
-            <div
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: 12,
-                }}
-            >
+            <PrintableGitReport
+                report={report}
+                summary={summary}
+                candidateName={candidateName}
+                githubUsername={githubUsername}
+            />
+            <div className={styles.toolbar}>
                 <div
                     style={{
                         display: "flex",
@@ -79,20 +83,14 @@ function VerificationReport({
                     </Button>
                 </div>
 
-                <div
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                    }}
-                >
+                <div className={styles.printActions}>
                     <span style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
                         Cập nhật lúc:{" "}
                         {new Date(report.analyzedAt).toLocaleString("vi-VN")}
                     </span>
                     <Button variant="outline" onClick={() => window.print()}>
                         <Printer size={15} style={{ marginRight: 6 }} />
-                        In Báo cáo
+                        In / Lưu PDF
                     </Button>
                 </div>
             </div>

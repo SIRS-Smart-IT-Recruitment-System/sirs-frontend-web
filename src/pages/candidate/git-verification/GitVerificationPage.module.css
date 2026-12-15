@@ -10,6 +10,19 @@
     font-family: var(--font-primary);
     color: var(--color-text-primary);
 }
+
+@media print {
+    .page:has(> [data-git-report]) {
+        display: block;
+        container-type: normal;
+        padding: 0;
+    }
+
+    .page:has(> [data-git-report]) > :not([data-git-report]) {
+        display: none;
+    }
+}
+
 .loadingScreen {
     display: grid;
     min-height: 65vh;
