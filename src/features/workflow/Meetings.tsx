@@ -16,7 +16,9 @@ import w from "./Workflow.module.css";
 import { Documents } from "./Documents";
 import ApplicationDecision from "./ApplicationDecision";
 import { Connect } from "./Integrations";
-import { dateTime, localTime, stages, useRows, type Meeting, type Submission } from "./workflow";
+import InterviewTimes from "./InterviewTimes";
+import { interviewDateTime, interviewRange } from "./interviewTime";
+import { dateTime, stages, useRows, type Meeting, type Submission } from "./workflow";
 
 function pendingDelay(rows: Meeting[]) {
     return rows.some(m => m.pending_transition && !m.sync_error) ? 3000 : undefined;
@@ -53,7 +55,6 @@ function InterviewOutcome({ meeting, rounds, refresh }: { meeting: Meeting; roun
 const syncLabels = { PENDING: "Đang đồng bộ", SYNCED: "Đã đồng bộ", FAILED: "Đồng bộ thất bại", CANCELLED: "Đã xóa khỏi lịch" };
 export default function Meetings({ interviewer = false }: { interviewer?: boolean }) {
     const [params, setParams] = useSearchParams();
-    const [minStart] = useState(() => localTime(new Date().toISOString()));
     const [refresh, setRefresh] = useState(0);
     const { rows, loading, error } = useRows<Meeting>("interviews", refresh, pendingDelay);
     const [busy, setBusy] = useState(false);
@@ -120,7 +121,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 const plans = rounds.map((_, index) => {
                     const read = (key: string) => String(fields?.getAll(key)[index] ?? "").trim();
                     return { applicationId, round: read("round"), interviewerEmail: read("interviewerEmail"),
-                        start: new Date(read("start")).toISOString(), end: new Date(read("end")).toISOString(),
+                        start: read("start"), end: read("end"),
                         location: read("location") };
                 });
                 const problem = validatePlans(plans, existing);
@@ -173,7 +174,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                         </select></label>}
                     {!!existing.length && <div className={w.note}>
                         <strong>Các vòng đã có</strong>
-                        {existing.map(m => <p key={m.id}>{m.round} · {dateTime(m.starts_at)} · {meetingLabels[m.status]}</p>)}
+                        {existing.map(m => <p key={m.id}>{m.round} · {interviewDateTime(m.starts_at)} · {meetingLabels[m.status]}</p>)}
                     </div>}
                     {error && <p role="alert">{error}</p>}
                     {process.loading && <p role="status">Đang tải quy trình phỏng vấn…</p>}
@@ -208,10 +209,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                                 <button type="button" onClick={panelists.reload}>Tải lại danh sách</button>
                             </div>}
                         </div>
-                        <div className={a.times}>
-                            <label>Bắt đầu<input type="datetime-local" name="start" required min={minStart} defaultValue={selected && localTime(selected.starts_at)} /></label>
-                            <label>Kết thúc<input type="datetime-local" name="end" required defaultValue={selected && localTime(selected.ends_at)} /></label>
-                        </div>
+                        <InterviewTimes start={selected?.starts_at} end={selected?.ends_at} />
                         <label>Địa điểm hoặc liên kết họp<input name="location" defaultValue={selected?.location} required maxLength={500} /></label>
                         {index > 0 && <button className={w.removeRound} type="button"
                             onClick={() => setRounds(rounds.filter(id => id !== key))}>Bỏ vòng này</button>}
@@ -234,7 +232,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                     <span className={a.status} data-status={selected.status}>{meetingLabels[selected.status]}</span>
                 </div>
                 <div className={a.details}>
-                    <p><CalendarDays size={16} />{dateTime(selected.starts_at)} – {dateTime(selected.ends_at)}</p>
+                    <p><CalendarDays size={16} />{interviewRange(Date.parse(selected.starts_at), Date.parse(selected.ends_at))} · UTC+7</p>
                     <MeetingLocation location={selected.location} cancelled={selected.status === "CANCELLED"} />
                     <p><UserRound size={16} />Người phỏng vấn · {selected.interviewer_email}</p>
                     {selected.calendar_status && <p>Google Calendar · {syncLabels[selected.calendar_status]} {selected.calendar_error}</p>}
@@ -253,7 +251,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                     <h3>Đánh giá phỏng vấn</h3>
                     <label>Điểm trên thang 10<input name="score" type="number" step="0.1" min="0" max="10" required /></label>
                     <label>Nhận xét<textarea name="comments" required maxLength={4000} /></label>
-                    <small>Bạn có thể gửi đánh giá khi buổi phỏng vấn bắt đầu. Sau khi gửi, bạn không thể sửa điểm và nhận xét.</small>
+                    <small>Bạn có thể gửi đánh giá từ {interviewDateTime(selected.starts_at)} (giờ Việt Nam). Sau khi gửi, bạn không thể sửa điểm và nhận xét.</small>
                     <Button loading={busy}>Gửi đánh giá</Button>
                 </form>}
             </>}

@@ -1,3 +1,4 @@
+import { interviewDateTime } from "../../../features/workflow/interviewTime";
 import { CalendarDays, ChevronDown, List } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useRows, type Meeting } from "../../../features/workflow/workflow";
@@ -67,7 +68,7 @@ function CandidateInterviewsPage() {
 
             {rows.filter(m => m.status === "CANCELLED").map(m => (
                 <p key={m.id}>
-                    Đã hủy · {m.round} · {m.title} · {new Date(m.starts_at).toLocaleString("vi-VN")}
+                    Đã hủy · {m.round} · {m.title} · {interviewDateTime(m.starts_at)}
                     {m.calendar_status && <> · Google Calendar · {CALENDAR_STATUS_LABELS[m.calendar_status]}</>}
                 </p>
             ))}

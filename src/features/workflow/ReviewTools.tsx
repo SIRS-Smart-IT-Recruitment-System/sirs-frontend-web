@@ -1,3 +1,4 @@
+import { interviewDateTime } from "./interviewTime";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/common";
@@ -49,7 +50,7 @@ export function Rounds({ meetings }: { meetings: Meeting[] }) {
     return <section className={s.rounds}>
         <strong>Các vòng phỏng vấn</strong>
         {meetings.map(m => <Link key={m.id} to={ROUTES.RECRUITER.INTERVIEWS + "?detail=" + m.id}>
-            <span>{m.round} · {dateTime(m.starts_at)}</span>
+            <span>{m.round} · {interviewDateTime(m.starts_at)}</span>
             <b>{m.score != null ? m.score + "/10" : meetingLabels[m.status]}</b>
         </Link>)}
     </section>;

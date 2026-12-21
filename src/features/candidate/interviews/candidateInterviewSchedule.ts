@@ -1,4 +1,7 @@
+import { interviewClock as timeFormat, interviewZone, interviewDate, vietnamDateKey } from "../../workflow/interviewTime";
 import type { CalendarStatus, CandidateInterview, InterviewStatus } from "../../../types/interviewTypes";
+
+export { vietnamDateKey };
 
 export const CALENDAR_STATUS_LABELS: Record<CalendarStatus, string> = {
     PENDING: "Đang đồng bộ",
@@ -9,15 +12,8 @@ export const CALENDAR_STATUS_LABELS: Record<CalendarStatus, string> = {
 
 const hour = 60 * 60 * 1000;
 const localOffset = 7 * hour;
-const timeZone = "Asia/Ho_Chi_Minh";
-const timeFormat = new Intl.DateTimeFormat("vi-VN", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-});
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
-    timeZone,
+    timeZone: interviewZone,
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -30,20 +26,14 @@ export const INTERVIEW_STATUS_LABELS: Record<InterviewStatus, string> = {
     rescheduled: "Đang chờ lịch mới",
 };
 
-export function vietnamDateKey(timestamp: number) {
-    return new Date(timestamp + localOffset).toISOString().slice(0, 10);
-}
-
 export function formatInterviewDate(timestamp: number) {
     return dateFormat.format(timestamp);
 }
 
 export function formatInterviewTime({ startsAt, duration }: CandidateInterview) {
-    return (
-        timeFormat.format(startsAt) +
-        " – " +
-        timeFormat.format(startsAt + duration * 60_000)
-    );
+    const end = startsAt + duration * 60_000;
+    return timeFormat.format(startsAt) + " – " + timeFormat.format(end)
+        + (vietnamDateKey(startsAt) !== vietnamDateKey(end) ? " (" + interviewDate.format(end) + ")" : "");
 }
 
 function previewInterviews(): CandidateInterview[] {

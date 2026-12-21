@@ -535,11 +535,6 @@
 .form textarea {
     resize: vertical;
 }
-.timeFields {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 10px;
-}
 .checks {
     display: flex;
     flex-wrap: wrap;
@@ -657,8 +652,7 @@
         padding-inline: 10px;
     }
 
-    .pipeline,
-    .timeFields {
+    .pipeline {
         grid-template-columns: 1fr;
     }
 

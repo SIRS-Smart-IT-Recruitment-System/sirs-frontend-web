@@ -1,3 +1,4 @@
+import { interviewDateTime } from "../../../workflow/interviewTime";
 import { jobStats, submittedBetween } from "../../../workflow/insights";
 import w from "../../../workflow/Workflow.module.css";
 import { useState } from "react";
@@ -171,7 +172,7 @@ export default function CompanyDashboard() {
                 {!pipeline.enabled && (calendar.error ? <p role="alert">{calendar.error}</p> :
                     calendar.loading ? <p>Đang tải lịch…</p> : !liveMeetings.length ? <p>Chưa có lịch trong 7 ngày tới.</p> :
                     liveMeetings.slice(0,4).map(m => <Link key={m.id} className={s.listRow} to={routes.INTERVIEWS + "?detail=" + m.id}>
-                        <strong>{m.candidate_name} · {m.round}</strong><span>{new Date(m.starts_at).toLocaleString("vi-VN")}</span>
+                        <strong>{m.candidate_name} · {m.round}</strong><span>{interviewDateTime(m.starts_at)}</span>
                     </Link>))}
                 {pipeline.enabled && meetings.slice(0, 4).map((m) => {
                     const a = applications.find(a => a.id === m.applicationId) ?? data.applications.find(a => a.id === m.applicationId);

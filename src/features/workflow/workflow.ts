@@ -58,8 +58,4 @@ export function useRows<T>(path: string, refresh = 0, pollDelay?: (rows: T[]) =>
     return { rows: current?.rows ?? [], error: current?.error ?? "", loading: !!path && !current,
         reload: () => setAttempt(n => n + 1) };
 }
-export function localTime(raw: string) {
-    const date = new Date(raw);
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
 export const dateTime = (raw: string) => new Date(raw).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });

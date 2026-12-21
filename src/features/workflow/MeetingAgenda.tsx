@@ -2,20 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, MapPin, RefreshCw, Video, X } from "lucide-react";
 import { Empty, SearchField } from "../company/recruitment/recruitment-ui/RecruitmentUI";
 import { dayKey, groupMeetings, meetingLabels, monthDays } from "./agendaDates";
+import { interviewClock as clock, interviewDate, interviewZone, vietnamDateKey } from "./interviewTime";
 import type { Meeting } from "./workflow";
 import styles from "./MeetingAgenda.module.css";
 
 const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const date = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
+const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: interviewZone });
 
 function useToday() {
-    const [today, setToday] = useState(() => dayKey(new Date()));
+    const [today, setToday] = useState(() => vietnamDateKey(Date.now()));
     useEffect(() => {
-        const now = new Date();
-        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        const timer = window.setTimeout(() => setToday(dayKey(new Date())), tomorrow.getTime() - now.getTime());
+        const tomorrow = Date.parse(today + "T00:00:00+07:00") + 86400000;
+        const timer = window.setTimeout(() => setToday(vietnamDateKey(Date.now())), tomorrow - Date.now());
         return () => window.clearTimeout(timer);
     }, [today]);
     return today;
@@ -71,7 +70,7 @@ function MeetingRow({ meeting: m, onOpen }: { meeting: Meeting; onOpen: (id: str
     return <article className={styles.row}>
         <div className={styles.time}>
             <time dateTime={m.starts_at}>{clock.format(start)}</time>
-            <time dateTime={m.ends_at}>{clock.format(end)}{dayKey(start) !== dayKey(end) && " " + date.format(end)}</time>
+            <time dateTime={m.ends_at}>{clock.format(end)}{vietnamDateKey(start.getTime()) !== vietnamDateKey(end.getTime()) && " " + interviewDate.format(end)}</time>
         </div>
         <span className={styles.avatar} aria-hidden="true">{initials}</span>
         <div className={styles.person}>
@@ -98,7 +97,7 @@ interface AgendaProps {
 
 export default function MeetingAgenda({ rows, loading, error, reload, onOpen }: AgendaProps) {
     const today = useToday();
-    const [month, setMonth] = useState(() => new Date());
+    const [month, setMonth] = useState(() => new Date(today + "T12:00:00"));
     const [selected, setSelected] = useState("");
     const [query, setQuery] = useState("");
     const [status, setStatus] = useState("");
@@ -112,7 +111,7 @@ export default function MeetingAgenda({ rows, loading, error, reload, onOpen }: 
         setQuery("");
         setStatus("");
         setSelected("");
-        setMonth(new Date());
+        setMonth(new Date(today + "T12:00:00"));
     }
     return <div className={styles.layout}>
         <section className={styles.agenda} aria-label="Danh sách phỏng vấn">
@@ -145,8 +144,8 @@ export default function MeetingAgenda({ rows, loading, error, reload, onOpen }: 
                     return <section key={key} className={styles.day}>
                         <header>
                             <CalendarDays size={17} aria-hidden="true" />
-                            <h2>{key === today ? "Hôm nay" : weekday.format(day)}, {date.format(day)}</h2>
-                            <span>{group.length} buổi</span>
+                            <h2>{key === today ? "Hôm nay" : weekday.format(day)}, {interviewDate.format(day)}</h2>
+                            <span>{group.length} buổi · UTC+7</span>
                         </header>
                         {group.map(m => <MeetingRow key={m.id} meeting={m} onOpen={onOpen} />)}
                     </section>;

@@ -150,7 +150,6 @@ a.location { position: relative; z-index: 1; color: var(--color-primary); font-w
 .month footer { border-top: var(--border-subtle); justify-content: space-between; color: var(--color-text-muted); font-size: 13px; }
 .month footer button { color: var(--color-primary); font-weight: bold; min-height: 44px; }
 
-.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
 .identity { flex-wrap: wrap; justify-content: space-between; }
 .identity h3 { font-size: 1.2rem; }
 .details { display: grid; gap: 8px; color: var(--color-text-secondary); font-size: 14px; }

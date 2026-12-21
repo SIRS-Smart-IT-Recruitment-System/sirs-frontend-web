@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../../../components/common";
-import { dayKey } from "../../recruitment/recruitment-data/recruitmentUtils";
+import InterviewTimes from "../../../workflow/InterviewTimes";
+import { interviewClock, vietnamDateKey } from "../../../workflow/interviewTime";
 import type { Interview } from "../../../../types/recruitmentTypes";
 import { useRecruitment } from "../../recruitment/recruitment-data/useRecruitment";
 import { Surface } from "../../recruitment/recruitment-ui/RecruitmentUI";
@@ -21,7 +22,7 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
         initial ?? {
             applicationId: applicationId ?? "",
             round: "",
-            date: dayKey(),
+            date: "",
             start: "",
             end: "",
             format: "Trực tuyến",
@@ -37,7 +38,10 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
     }
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (draft.end <= draft.start) {
+        const fields = new FormData(e.currentTarget);
+        const start = Date.parse(String(fields.get("start")));
+        const end = Date.parse(String(fields.get("end")));
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
             setError("Giờ kết thúc phải sau giờ bắt đầu.");
             return;
         }
@@ -45,12 +49,15 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
             setError("Nhập vòng phỏng vấn và chọn ít nhất một người phỏng vấn.");
             return;
         }
-        if (new Date(draft.date + "T" + draft.start + ":00+07:00").getTime() <= Date.now()) {
+        if (start <= Date.now()) {
             setError("Chọn thời điểm bắt đầu trong tương lai (GMT+7).");
             return;
         }
         const item: Interview = {
             ...draft,
+            date: vietnamDateKey(start),
+            start: interviewClock.format(start),
+            end: interviewClock.format(end),
             jobAtScheduling: initial?.jobAtScheduling ?? applicants.find(a => a.id === draft.applicationId)?.job,
             round: draft.round.trim(),
             location: draft.location.trim(),
@@ -123,36 +130,9 @@ export default function InterviewForm({ initial, applicationId, onClose, onSaved
                 </fieldset>
                 <fieldset>
                     <legend>Thời gian và hình thức</legend>
-                    <div className={s.timeFields}>
-                        <label>
-                            Ngày (GMT+7)
-                            <input
-                                type="date"
-                                required
-                                min={dayKey()}
-                                value={draft.date}
-                                onChange={(e) => field("date", e.target.value)}
-                            />
-                        </label>
-                        <label>
-                            Giờ bắt đầu
-                            <input
-                                type="time"
-                                required
-                                value={draft.start}
-                                onChange={(e) => field("start", e.target.value)}
-                            />
-                        </label>
-                        <label>
-                            Giờ kết thúc
-                            <input
-                                type="time"
-                                required
-                                value={draft.end}
-                                onChange={(e) => field("end", e.target.value)}
-                            />
-                        </label>
-                    </div>
+                    <InterviewTimes singleDay
+                        start={initial && initial.date + "T" + initial.start + "+07:00"}
+                        end={initial && initial.date + "T" + initial.end + "+07:00"} />
                     <label>
                         Hình thức
                         <select

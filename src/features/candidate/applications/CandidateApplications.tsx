@@ -1,3 +1,4 @@
+import { interviewDateTime as dateTime, interviewDate as dateFormat } from "../../workflow/interviewTime";
 import { nextRoundIndex, roundTimeline, type ProcessStep } from "../../workflow/rounds";
 import { useState, useSyncExternalStore } from "react";
 import { generatePath, Link, useSearchParams } from "react-router-dom";
@@ -15,14 +16,6 @@ import w from "../../workflow/Workflow.module.css";
 import { stages, useRows, type Meeting, type Stage, type Submission } from "../../workflow/workflow";
 import illustration from "./inbox.svg";
 import s from "./CandidateApplications.module.css";
-
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
-
-function dateTime(value: string) {
-    const date = new Date(value);
-    return `${timeFormat.format(date)} · ${dateFormat.format(date)}`;
-}
 
 const statusInfo: Record<Stage, { icon: LucideIcon; tone: string; hint: string }> = {
     SUBMITTED: { icon: Clock3, tone: "waiting", hint: "Đang chờ nhà tuyển dụng xem hồ sơ." },

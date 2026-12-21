@@ -1,3 +1,4 @@
+import { vietnamDateKey } from "./interviewTime";
 import { searchable } from "../company/recruitment/recruitment-data/recruitmentUtils";
 import type { Meeting } from "./workflow";
 
@@ -6,7 +7,7 @@ export const meetingLabels = {
     COMPLETED: "Đã đánh giá", CANCELLED: "Đã hủy",
 };
 
-// Use the same local timezone as the scheduling form, including at midnight.
+// Calendar cells represent plain dates. Only convert actual meeting instants to Vietnam time.
 export function dayKey(date: Date) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"),
         String(date.getDate()).padStart(2, "0")].join("-");
@@ -28,7 +29,7 @@ export function groupMeetings(rows: Meeting[], query: string, status: string, to
     // Keep each day's agenda in chronological order.
     filtered.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
     for (const meeting of filtered) {
-        const key = dayKey(new Date(meeting.starts_at));
+        const key = vietnamDateKey(Date.parse(meeting.starts_at));
         if (!days.has(key)) days.set(key, []);
         days.get(key)!.push(meeting);
     }
