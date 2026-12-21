@@ -1,10 +1,7 @@
 import { ArrowLeft, Printer, Unlink } from "lucide-react";
 import Button from "../../../../components/common/button/Button";
-import type { GitVerificationReport } from "../../../../services/gitAnalysisService";
+import type { GitVerificationReport, ReportSummary } from "../../../../services/gitAnalysisService";
 import PrintableGitReport from "./PrintableGitReport";
-import ReportInsights from "./report-insights/ReportInsights";
-import type { ReportSummary } from "./report-insights/ReportInsights";
-import ReportMetrics from "./report-metrics/ReportMetrics";
 import ReportRepositories from "./report-repositories/ReportRepositories";
 import ReportScorecard from "./report-scorecard/ReportScorecard";
 import styles from "./VerificationReport.module.css";
@@ -106,14 +103,10 @@ function VerificationReport({
                     repository được chấm.
                 </p>
             ) : (
-                <>
-                    <ReportMetrics report={report} />
-                    <ReportInsights summary={summary} repos={report.evaluatedRepositories ?? []} />
-                    <ReportRepositories
-                        report={report}
-                        evaluatedRepoCount={evaluatedRepoCount}
-                    />
-                </>
+                <ReportRepositories
+                    report={report}
+                    evaluatedRepoCount={evaluatedRepoCount}
+                />
             )}
         </section>
     );

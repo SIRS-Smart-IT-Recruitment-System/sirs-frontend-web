@@ -1,6 +1,5 @@
 import logo from "../../../../assets/logo.png";
-import type { GitVerificationReport } from "../../../../services/gitAnalysisService";
-import type { ReportSummary } from "./report-insights/ReportInsights";
+import type { GitVerificationReport, ReportSummary } from "../../../../services/gitAnalysisService";
 import styles from "./VerificationReport.module.css";
 
 interface PrintableGitReportProps {

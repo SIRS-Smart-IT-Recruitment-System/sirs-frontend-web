@@ -34,6 +34,14 @@ export interface GithubRepository {
     syncedAt: string;
 }
 
+export interface ReportSummary {
+    scoringVersion?: number;
+    evaluatedReposCount?: number;
+    strengths?: string[];
+    weaknesses?: string[];
+    recommendation?: string;
+}
+
 export interface GitVerificationReport {
     id: string;
     candidateId: string;

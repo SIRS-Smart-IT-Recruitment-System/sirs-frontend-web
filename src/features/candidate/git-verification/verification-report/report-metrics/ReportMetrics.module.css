@@ -22,5 +22,3 @@
 :is(.metrics, .compact) dt { font-weight: 700; }
 :is(.metrics, .compact) dd { margin: 0; }
 :is(.metrics, .compact) dd b { color: var(--color-primary); }
-.metrics ul { padding-inline-start: 20px; margin: 8px 0 0; overflow-wrap: anywhere; }
-.metrics li + li { margin-top: 8px; }

@@ -61,7 +61,7 @@ test("legacy or unreadable summaries keep the total without current scoring crit
     }
 });
 
-test("current Git reports show scores without formulas and recommend only observed improvements", () => {
+test("candidate Git reports keep the score and repositories without criteria or suggestion panels", () => {
     const html = renderToStaticMarkup(createElement(VerificationReport, {
         report: {
             overallScore: 50, contributionScore: 25, bestPracticeScore: 10, consistencyScore: 10,
@@ -69,8 +69,9 @@ test("current Git reports show scores without formulas and recommend only observ
             evaluatedRepositories: [{ id: "1", fullName: "example/project", hasTests: false, hasReadme: true }],
         },
     }));
-    assert.match(html, /25 \/ 35/);
-    assert.doesNotMatch(html, /Cách tính điểm Git|35 × số commit|Căn cứ đánh giá|Mỗi sao 2 điểm/);
-    assert.match(html, /thêm kiểm thử cho luồng chính/);
-    assert.doesNotMatch(html, /viết README|thiết lập GitHub Actions/);
+    const screen = html.replace(/<article\b[^>]*>[\s\S]*?<\/article>/, "");
+    assert.match(screen, />50<\/[^>]+>/);
+    assert.match(screen, /Chi tiết 1 repository được chấm điểm/);
+    assert.doesNotMatch(screen, /Cách tính điểm Git|Điểm theo tiêu chí|Gợi ý cho lần cập nhật tiếp theo/);
+    assert.doesNotMatch(screen, /35 × số commit|Căn cứ đánh giá|Mỗi sao 2 điểm|thêm kiểm thử cho luồng chính/);
 });
