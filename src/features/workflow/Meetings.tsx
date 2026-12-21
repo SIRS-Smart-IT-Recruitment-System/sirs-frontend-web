@@ -7,6 +7,7 @@ import api, { apiErrorMessage } from "../../services/api";
 import { logout } from "../../services/authService";
 import { Surface } from "../company/recruitment/recruitment-ui/RecruitmentUI";
 import MeetingAgenda, { MeetingLocation } from "./MeetingAgenda";
+import { validatePlans } from "./insights";
 import { meetingLabels } from "./agendaDates";
 import a from "./MeetingAgenda.module.css";
 import s from "../company/recruitment/recruitment-ui/RecruitmentUI.module.css";
@@ -15,22 +16,28 @@ import { Documents } from "./Documents";
 import { Connect } from "./Integrations";
 import { dateTime, localTime, useRows, type Meeting, type Submission } from "./workflow";
 
+function pendingDelay(rows: Meeting[]) {
+    return rows.some(m => m.pending_transition && !m.sync_error) ? 3000 : undefined;
+}
+
 const syncLabels = { PENDING: "Đang đồng bộ", SYNCED: "Đã đồng bộ", FAILED: "Đồng bộ thất bại", CANCELLED: "Đã xóa khỏi lịch" };
 export default function Meetings({ interviewer = false }: { interviewer?: boolean }) {
     const [params, setParams] = useSearchParams();
     const [minStart] = useState(() => localTime(new Date().toISOString()));
     const [refresh, setRefresh] = useState(0);
-    const { rows, loading, error } = useRows<Meeting>("interviews", refresh);
+    const { rows, loading, error } = useRows<Meeting>("interviews", refresh, pendingDelay);
     const apps = useRows<Submission>(interviewer ? "" : "applications", refresh);
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState("");
     const [fail, setFail] = useState("");
     const [changing, setChanging] = useState(false);
     const schedule = params.get("schedule");
-    const selected = rows.find(m => m.id === params.get("detail") ||
-        (schedule === m.application_id && m.status !== "CANCELLED"));
-    const available = apps.rows.filter(a => ["SHORTLISTED","INTERVIEW_SCHEDULED"].includes(a.status) &&
-        !rows.some(m => m.application_id === a.id && m.status !== "CANCELLED"));
+    const selected = rows.find(m => m.id === params.get("detail"));
+    const available = apps.rows.filter(a => ["SHORTLISTED","INTERVIEW_SCHEDULED","INTERVIEWED"].includes(a.status));
+    const [application, setApplication] = useState<string>();
+    const applicationId = selected?.application_id ?? application ?? available.find(a => a.id === schedule)?.id ?? "";
+    const existing = rows.filter(m => m.application_id === applicationId && m.status !== "CANCELLED" && m !== selected).reverse();
+    const [rounds, setRounds] = useState([0]);
     const planning = !interviewer && ((!selected && schedule && !loading && !apps.loading) || changing);
     const panelists = useRows<string>(planning && !apps.error && (selected || available.length)
         ? "interviews/interviewers" : "");
@@ -41,13 +48,15 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const currentEmail = panelists.rows.find(email => email === assigned) ?? "";
     const editable = selected && ["SCHEDULED","RESCHEDULED"].includes(selected.status);
     useEffect(() => {
-        if (!note) return;
+        if (!note || schedule || selected) return;
         const timer = window.setTimeout(() => setRefresh(n => n + 1), 3500);
         return () => window.clearTimeout(timer);
-    }, [note]);
+    }, [note, schedule, selected]);
     function close() {
         setParams({});
         setChanging(false);
+        setRounds([0]);
+        setApplication(undefined);
         setChoice(undefined);
         setFail("");
         panelists.reload();
@@ -55,7 +64,8 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     async function save(action: "save" | "cancel" | "grade", event?: FormEvent<HTMLFormElement>) {
         event?.preventDefault();
         if (busy || (action === "cancel" && !window.confirm("Hủy buổi phỏng vấn và thông báo cho người tham gia?"))) return;
-        const values = event ? Object.fromEntries(new FormData(event.currentTarget)) : {};
+        const fields = event && new FormData(event.currentTarget);
+        const values = fields ? Object.fromEntries(fields) : {};
         setBusy(true);
         setFail("");
         setNote("");
@@ -65,16 +75,21 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
             if (action === "cancel") await api.delete(detail);
             else if (action === "grade") await api.post(detail + "/evaluation", { score: Number(values.score), comments: values.comments });
             else {
-                if (!canAssign || !panelists.rows.includes(String(values.interviewerEmail))) {
+                if (!canAssign || !fields?.getAll("interviewerEmail").every(email => panelists.rows.includes(String(email)))) {
                     setFail("Hãy chọn người phỏng vấn trong danh sách.");
                     return;
                 }
-                const body = { ...values, applicationId: selected?.application_id || values.applicationId,
-                    start: new Date(String(values.start)).toISOString(), end: new Date(String(values.end)).toISOString() };
-                if (Date.parse(body.start) <= Date.now()) { setFail("Hãy chọn giờ bắt đầu sau thời điểm hiện tại."); return; }
-                if (body.end <= body.start) { setFail("Giờ kết thúc phải sau giờ bắt đầu."); return; }
-                if (selected) await api.put(detail, body);
-                else await api.post(root, body);
+                const plans = rounds.map((_, index) => {
+                    const read = (key: string) => String(fields?.getAll(key)[index] ?? "").trim();
+                    return { applicationId, round: read("round"), interviewerEmail: read("interviewerEmail"),
+                        start: new Date(read("start")).toISOString(), end: new Date(read("end")).toISOString(),
+                        location: read("location") };
+                });
+                const problem = validatePlans(plans, existing);
+                if (problem) { setFail(problem); return; }
+                if (selected) await api.put(detail, plans[0]);
+                else if (plans.length === 1) await api.post(root, plans[0]);
+                else await api.post(root + "/rounds", { rounds: plans });
             }
             close();
             setNote(action === "cancel" ? "Đã hủy lịch." : action === "grade" ? "Đã gửi đánh giá." : selected ? "Đã cập nhật lịch." : "Đã lưu yêu cầu xếp lịch. Hệ thống đang xác nhận hồ sơ.");
@@ -108,33 +123,49 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 <p>Hãy duyệt CV trong danh sách đơn ứng tuyển trước khi xếp lịch.</p> :
                 <form className={w.form} onSubmit={e => save("save",e)}>
                     {selected ? <strong>{selected.candidate_name} · {selected.title}</strong> :
-                        <label>Hồ sơ đã duyệt<select name="applicationId" required defaultValue={available.find(a => a.id === schedule)?.id || ""}>
+                        <label>Hồ sơ đã duyệt<select name="applicationId" required value={applicationId} onChange={e => setApplication(e.target.value)}>
                             <option value="">Chọn hồ sơ</option>
                             {available.map(a => <option key={a.id} value={a.id}>{a.name} · {a.title}</option>)}
                         </select></label>}
-                    <label>Vòng phỏng vấn<input name="round" defaultValue={selected?.round || "Phỏng vấn kỹ thuật"} maxLength={150} required /></label>
-                    <div className={w.panelists}>
-                        <label>Người phỏng vấn
-                            <select name="interviewerEmail" required value={currentEmail}
-                                disabled={!canAssign || busy} onChange={e => { setChoice(e.target.value); setFail(""); }}>
-                                <option value="" disabled>{panelists.loading ? "Đang tải danh sách…" : "Chọn người phỏng vấn"}</option>
-                                {panelists.rows.map(email => <option key={email} value={email}>
-                                    {email === myEmail ? `Tôi · ${email}` : email}
-                                </option>)}
-                            </select>
-                        </label>
-                        {!panelists.loading && !canAssign && <div className={w.note} role="status">
-                            {panelists.error ? "Chưa tải được danh sách người phỏng vấn." :
-                                "Chưa có người phỏng vấn khả dụng. Tài khoản của bạn cần có email để nhận lịch phỏng vấn."}
-                            <button type="button" onClick={panelists.reload}>Tải lại danh sách</button>
-                        </div>}
-                    </div>
-                    <div className={a.times}>
-                        <label>Bắt đầu<input type="datetime-local" name="start" required min={minStart} defaultValue={selected && localTime(selected.starts_at)} /></label>
-                        <label>Kết thúc<input type="datetime-local" name="end" required defaultValue={selected && localTime(selected.ends_at)} /></label>
-                    </div>
-                    <label>Địa điểm hoặc liên kết họp<input name="location" defaultValue={selected?.location} required maxLength={500} /></label>
-                    <Button loading={busy} disabled={!currentEmail}>Lưu lịch</Button>
+                    {!!existing.length && <div className={w.note}>
+                        <strong>Các vòng đã có</strong>
+                        {existing.map(m => <p key={m.id}>{m.round} · {dateTime(m.starts_at)} · {meetingLabels[m.status]}</p>)}
+                    </div>}
+                    {rounds.map((key, index) => <fieldset key={key} className={w.round} disabled={busy}>
+                        <legend>{selected ? "Thông tin buổi hẹn" : "Vòng " + (existing.length + index + 1)}</legend>
+                        <label>Tên vòng phỏng vấn<input key={applicationId} name="round" defaultValue={selected?.round ||
+                            (existing.length + index === 0 ? "Phỏng vấn kỹ thuật" : "Vòng " + (existing.length + index + 1))} maxLength={150} required /></label>
+                        <div className={w.panelists}>
+                            <label>Người phỏng vấn
+                                <select name="interviewerEmail" required value={index ? undefined : currentEmail} defaultValue={index ? currentEmail : undefined}
+                                    disabled={!canAssign || busy} onChange={e => { if (!index) setChoice(e.target.value); setFail(""); }}>
+                                    <option value="" disabled>{panelists.loading ? "Đang tải danh sách…" : "Chọn người phỏng vấn"}</option>
+                                    {panelists.rows.map(email => <option key={email} value={email}>
+                                        {email === myEmail ? `Tôi · ${email}` : email}
+                                    </option>)}
+                                </select>
+                            </label>
+                            {!panelists.loading && !canAssign && <div className={w.note} role="status">
+                                {panelists.error ? "Chưa tải được danh sách người phỏng vấn." :
+                                    "Chưa có người phỏng vấn khả dụng. Tài khoản của bạn cần có email để nhận lịch phỏng vấn."}
+                                <button type="button" onClick={panelists.reload}>Tải lại danh sách</button>
+                            </div>}
+                        </div>
+                        <div className={a.times}>
+                            <label>Bắt đầu<input type="datetime-local" name="start" required min={minStart} defaultValue={selected && localTime(selected.starts_at)} /></label>
+                            <label>Kết thúc<input type="datetime-local" name="end" required defaultValue={selected && localTime(selected.ends_at)} /></label>
+                        </div>
+                        <label>Địa điểm hoặc liên kết họp<input name="location" defaultValue={selected?.location} required maxLength={500} /></label>
+                        {index > 0 && <button className={w.removeRound} type="button"
+                            onClick={() => setRounds(rounds.filter(id => id !== key))}>Bỏ vòng này</button>}
+                    </fieldset>)}
+                    {!selected && rounds.length < 10 && <Button type="button" variant="outline" disabled={busy || !currentEmail || !applicationId}
+                        onClick={() => setRounds([...rounds, rounds[rounds.length - 1] + 1])}>
+                        <Plus size={16} />Thêm vòng phỏng vấn
+                    </Button>}
+                    <Button type="submit" loading={busy} disabled={!currentEmail || !applicationId}>
+                        {rounds.length === 1 ? "Lưu lịch" : "Lưu " + rounds.length + " vòng"}
+                    </Button>
                 </form>
             : selected && <>
                 <div className={a.identity}>

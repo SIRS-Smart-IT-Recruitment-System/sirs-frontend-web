@@ -40,6 +40,7 @@ export interface RecruitmentData {
     interviews: Interview[];
     openJobs: string[];
     jobSource?: string;
+    companyJobs?: { id: string; title: string }[];
     companyJobTotal?: number;
     interviewers: string[];
 }

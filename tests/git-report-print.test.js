@@ -60,3 +60,16 @@ test("legacy or unreadable summaries keep the total without current scoring crit
         assert.doesNotMatch(html, /<table/);
     }
 });
+
+test("current Git reports explain the scoring and recommend only observed improvements", () => {
+    const html = renderToStaticMarkup(createElement(VerificationReport, {
+        report: {
+            overallScore: 50, contributionScore: 25, bestPracticeScore: 10, consistencyScore: 10,
+            complexityScore: 5, analyzedAt: "2026-11-29T14:20:08", summaryJson: '{"scoringVersion":2}',
+            evaluatedRepositories: [{ id: "1", fullName: "example/project", hasTests: false, hasReadme: true }],
+        },
+    }));
+    assert.match(html, /35 × số commit/);
+    assert.match(html, /thêm kiểm thử cho luồng chính/);
+    assert.doesNotMatch(html, /viết README|thiết lập GitHub Actions/);
+});

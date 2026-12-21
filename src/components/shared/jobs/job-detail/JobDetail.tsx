@@ -1,3 +1,6 @@
+import { useRows } from "../../../../features/workflow/workflow";
+import SkillMatch from "../../../../features/workflow/SkillMatch";
+import { matchSkills } from "../../../../features/workflow/insights";
 import ApplicationDialog from "./ApplicationDialog";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -43,6 +46,9 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
     const backPath = publicView ? PUBLIC_JOB_RESULTS : candidateBackPath;
     const isCandidate = Boolean(localStorage.getItem("accessToken"))
         && localStorage.getItem("role")?.toUpperCase() === ROLE.CANDIDATE;
+
+    const profile = useRows<string>(isCandidate && job?.technologies?.length ? "candidates/profile/skills" : "");
+    const skills = matchSkills(job?.technologies, profile.rows);
 
     function openApplication() {
         if (!publicView) {
@@ -216,6 +222,10 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
                                     </div>
                                 </div>
 
+                                <SkillMatch skills={skills} />
+                                {isCandidate && !!job?.technologies?.length && !profile.loading && !skills &&
+                                    <p className={styles.applyHint}>{profile.error ? "Chưa tải được kỹ năng của bạn." :
+                                        "Thêm kỹ năng trong hồ sơ cá nhân để đối chiếu với vị trí này."}</p>}
                                 <Button
                                     type="button"
                                     className={styles.applyButton} disabled={job.status !== "Đang mở"}
@@ -265,7 +275,7 @@ function JobDetail({ publicView = false }: { publicView?: boolean }) {
             </JobsPreviewLayout>
 
             {showApplyNote && job && (
-                <ApplicationDialog key={job.id} job={job} onClose={() => setShowApplyNote(false)} />
+                <ApplicationDialog skills={skills} key={job.id} job={job} onClose={() => setShowApplyNote(false)} />
             )}
         </>
     );

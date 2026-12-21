@@ -77,6 +77,7 @@ export async function loadRecruiterSample(signal: AbortSignal): Promise<{ key: s
         openJobs: jobs.map(job => job.title),
         jobSource: catalog.source,
         companyJobTotal: catalog.companyTotal,
+        companyJobs: catalog.companyJobs,
         interviewers: cached?.interviewers ?? ["Ban Kỹ Thuật", "Bộ Phận Tuyển Dụng"],
         applications: profiles.map(profile => matchProfile(profile, jobs)),
         interviews: (cached?.interviews ?? []).map(meeting => ({

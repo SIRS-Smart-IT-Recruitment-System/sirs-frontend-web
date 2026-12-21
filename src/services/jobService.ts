@@ -232,10 +232,10 @@ export const jobService = {
         }
     },
 
-    async getMatchingJobCatalog(signal?: AbortSignal): Promise<{ jobs: CompanyJobItem[]; source: string; companyTotal?: number }> {
+    async getMatchingJobCatalog(signal?: AbortSignal): Promise<{ jobs: CompanyJobItem[]; source: string; companyTotal?: number; companyJobs?: { id: string; title: string }[] }> {
         try {
             const { jobs, total } = await listJobs(companyPath, signal);
-            return { jobs: matchableJobs(jobs), source: "Tin doanh nghiệp", companyTotal: total };
+            return { jobs: matchableJobs(jobs), source: "Tin doanh nghiệp", companyTotal: total, companyJobs: jobs.map(({ id, title }) => ({ id, title })) };
         } catch {
             signal?.throwIfAborted();
             try {

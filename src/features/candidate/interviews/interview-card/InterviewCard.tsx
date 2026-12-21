@@ -32,7 +32,7 @@ function InterviewCard({ interview, onSelect }: InterviewCardProps) {
             <div className={styles.content}>
                 <h3>{interview.position}</h3>
                 <p>
-                    {interview.company}
+                    {interview.company} · {interview.round}
                     {interview.status === "offer" && ` · ${INTERVIEW_STATUS_LABELS.offer}`}
                 </p>
                 <p className={styles.when}>
@@ -48,7 +48,7 @@ function InterviewCard({ interview, onSelect }: InterviewCardProps) {
             <button
                 type="button"
                 className={styles.action}
-                aria-label={`Xem chi tiết: ${interview.position} tại ${interview.company}`}
+                aria-label={`Xem chi tiết: ${interview.position} tại ${interview.company} · ${interview.round}`}
                 onClick={onSelect}
             >
                 Xem chi tiết <ArrowRight size={16} aria-hidden="true" />

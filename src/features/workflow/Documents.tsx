@@ -1,3 +1,4 @@
+import ReportMetrics from "../candidate/git-verification/verification-report/report-metrics/ReportMetrics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink, Eye, FileText, GitBranch, X } from "lucide-react";
 import { isAxiosError } from "axios";
@@ -12,7 +13,7 @@ const metrics = [
     ["complexityScore", "Độ phức tạp", 15],
 ] as const;
 type Report = Partial<Record<typeof metrics[number][0] | "overallScore", number>> & {
-    status?: string;
+    status?: string; summaryJson?: string;
     analyzedAt?: string;
     recovered?: boolean;
     evaluatedRepositories?: { fullName: string; primaryLanguage?: string; candidateCommitCount?: number }[];
@@ -77,9 +78,12 @@ function GitReport({ path, preview }: { path: string; preview?: React.ReactNode 
 }
 
 function ReportDetails({ report }: { report: Report }) {
+    let current = false;
+    try { current = JSON.parse(report.summaryJson || "{}")?.scoringVersion === 2; }
+    catch { /* Old reports did not store a version. */ }
     const repos = report.evaluatedRepositories ?? [];
     return <>
-        <dl className={s.metrics}>
+        {current ? <ReportMetrics report={report} compact /> : <dl className={s.metrics}>
             {metrics.map(([key, label, max]) => <div key={key}>
                 <dt>{label}</dt>
                 <dd>
@@ -87,7 +91,7 @@ function ReportDetails({ report }: { report: Report }) {
                     <span><b>{score(report[key])}</b> / {max}</span>
                 </dd>
             </div>)}
-        </dl>
+        </dl>}
         {!!repos.length && <details className={s.repos}>
             <summary>Kho mã đã đánh giá ({repos.length})</summary>
             {repos.map(repo => <div key={repo.fullName}>

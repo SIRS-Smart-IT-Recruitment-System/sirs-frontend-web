@@ -1,13 +1,16 @@
+import { Compare, PrivateNote, Rounds } from "./ReviewTools";
+import SkillMatch from "./SkillMatch";
+import w from "./Workflow.module.css";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock3, RefreshCw, Search, X } from "lucide-react";
+import { CalendarPlus, Check, ChevronLeft, ChevronRight, Clock3, RefreshCw, Search, X } from "lucide-react";
 import { Button } from "../../components/common";
 import api, { apiErrorMessage } from "../../services/api";
 import { ROUTES } from "../../routers/routePaths";
 import { Empty } from "../company/recruitment/recruitment-ui/RecruitmentUI";
 import { searchable } from "../company/recruitment/recruitment-data/recruitmentUtils";
 import { Documents } from "./Documents";
-import { stages, useRows, type Stage, type Submission } from "./workflow";
+import { stages, useRows, type Stage, type Meeting, type Submission } from "./workflow";
 import s from "./Applications.module.css";
 
 const displayDate = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -31,6 +34,8 @@ function StageLabel({ status }: { status: Stage }) {
 function Decision({ application, onUpdated }: { application: Submission; onUpdated: () => void }) {
     const [pending, setPending] = useState<Stage>();
     const [message, setMessage] = useState("");
+    const [reject, setReject] = useState(false);
+    const [reason, setReason] = useState("");
     const { id, status } = application;
 
     async function move(next: Stage) {
@@ -38,7 +43,7 @@ function Decision({ application, onUpdated }: { application: Submission; onUpdat
         setPending(next);
         setMessage("");
         try {
-            await api.patch("/api/v1/applications/" + id, { status: next });
+            await api.patch("/api/v1/applications/" + id, { status: next, reason: next === "REJECTED" ? reason.trim() : undefined });
             onUpdated();
         } catch (e) {
             setMessage(apiErrorMessage(e, "Chưa cập nhật được trạng thái. Hãy thử lại."));
@@ -47,25 +52,38 @@ function Decision({ application, onUpdated }: { application: Submission; onUpdat
         }
     }
 
+    if (application.rejection_reason) return <section className={w.feedback}>
+        <strong>Phản hồi đã gửi ứng viên</strong><p>{application.rejection_reason}</p>
+    </section>;
     if (["ACCEPTED", "REJECTED", "WITHDRAWN"].includes(status)) return null;
+    if (reject) return <footer className={s.actionArea}>
+        <div className={w.form}>
+            <label>Lý do từ chối
+                <textarea autoFocus required maxLength={1500} disabled={!!pending} value={reason}
+                    onChange={e => setReason(e.target.value)} placeholder="Nêu yêu cầu còn thiếu và gợi ý cải thiện…" />
+            </label>
+            <p className={w.note}>Ứng viên sẽ thấy nội dung này trong hồ sơ và nhận qua email.</p>
+        </div>
+        {message && <p role="alert">{message}</p>}
+        <Button variant="outline" disabled={!!pending} onClick={() => { setReject(false); setMessage(""); }}>Quay lại</Button>
+        <Button loading={!!pending} disabled={!reason.trim()} onClick={() => move("REJECTED")}>Từ chối và gửi phản hồi</Button>
+    </footer>;
     return <footer className={s.actionArea}>
         {message && <p role="alert">{message}</p>}
         {status === "SUBMITTED" && <Button loading={!!pending} onClick={() => move("REVIEWING")}>Bắt đầu xem xét</Button>}
         {status === "REVIEWING" && <Button loading={!!pending} onClick={() => move("SHORTLISTED")}><Check size={18} /> Duyệt CV</Button>}
-        {status === "INTERVIEWED" && <>
-            <Button loading={pending === "ACCEPTED"} disabled={!!pending} onClick={() => move("ACCEPTED")}>Chấp nhận</Button>
-            <Button loading={pending === "REJECTED"} disabled={!!pending} variant="outline" onClick={() => move("REJECTED")}>Từ chối</Button>
-        </>}
-        {["SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(status) &&
+        {status === "INTERVIEWED" && <Button loading={!!pending} onClick={() => move("ACCEPTED")}>Chấp nhận</Button>}
+        {["REVIEWING","INTERVIEWED"].includes(status) &&
+            <Button disabled={!!pending} variant="outline" onClick={() => setReject(true)}>Từ chối</Button>}
+        {!pending && ["SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(status) &&
             <Link className={status === "INTERVIEWED" ? s.secondary : "btn btn-primary"}
                 to={ROUTES.RECRUITER.INTERVIEWS + "?schedule=" + id}>
-                {status === "SHORTLISTED" ? <><CalendarPlus size={18} /> Xếp lịch phỏng vấn</>
-                    : <><CalendarDays size={18} /> Xem phỏng vấn</>}
+                <CalendarPlus size={18} />{status === "SHORTLISTED" ? "Xếp lịch phỏng vấn" : "Thêm vòng phỏng vấn"}
             </Link>}
     </footer>;
 }
 
-export default function Applications() {
+export default function Applications({ onChange }: { onChange?: () => void }) {
     const { rows, error, loading, reload } = useRows<Submission>("applications");
     const [params, setParams] = useSearchParams();
     const [query, setQuery] = useState("");
@@ -78,7 +96,14 @@ export default function Applications() {
     const items = rows.filter(a => (!filter || filter === a.status)
         && searchable([a.name, a.title, a.company].join(" ")).includes(needle));
     const index = items.findIndex(a => a.id === id);
+    const [notes, setNotes] = useState<Record<string, string>>({});
+    const [chosen, setChosen] = useState<string[]>([]);
+    const [comparing, setComparing] = useState(false);
+    const comparison = items.filter(a => chosen.includes(a.id) && a.status !== "WITHDRAWN");
     const selected = items[index];
+    const meetings = useRows<Meeting>(selected || comparing ? "interviews" : "");
+    const rounds = meetings.rows.filter(m => m.application_id === id).reverse();
+    const meetingMessage = meetings.loading ? "Đang tải lịch…" : meetings.error;
 
     function select(next?: string) {
         const updated = new URLSearchParams(params);
@@ -106,7 +131,7 @@ export default function Applications() {
                 <div className={s.listTitle}>
                     <h2>Đơn ứng tuyển</h2>
                     {!loading && !error && <span aria-live="polite">{items.length === rows.length ? items.length : items.length + " / " + rows.length}</span>}
-                    <button type="button" className={s.icon} disabled={loading} aria-label="Tải lại danh sách" title="Tải lại" onClick={reload}>
+                    <button type="button" className={s.icon} disabled={loading} aria-label="Tải lại danh sách" title="Tải lại" onClick={() => { setNotes({}); setChosen([]); reload(); onChange?.(); }}>
                         <RefreshCw size={17} />
                     </button>
                 </div>
@@ -114,18 +139,32 @@ export default function Applications() {
                     <label className={s.search}>
                         <Search size={17} aria-hidden="true" />
                         <input ref={search} type="search" aria-label="Tìm ứng viên, vị trí" placeholder="Tìm ứng viên, vị trí"
-                            value={query} onChange={e => { setQuery(e.target.value); if (id) select(); }} />
+                            value={query} onChange={e => { setQuery(e.target.value); setChosen([]); if (id) select(); }} />
                     </label>
-                    <select aria-label="Trạng thái ứng tuyển" value={filter} onChange={e => { setFilter(e.target.value); if (id) select(); }}>
+                    <select aria-label="Trạng thái ứng tuyển" value={filter} onChange={e => { setFilter(e.target.value); setChosen([]); if (id) select(); }}>
                         <option value="">Tất cả trạng thái</option>
                         {Object.entries(stages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                     </select>
                 </div>
+                {items.length > 1 && <div className={s.tools}>
+                    <span className={w.note}>Chọn 2–3 hồ sơ để so sánh</span>
+                    {comparison.length > 0 && <button className={s.secondary} onClick={() => setChosen([])}>Bỏ chọn</button>}
+                    <Button variant="outline" disabled={comparison.length < 2} onClick={() => setComparing(true)}>
+                        So sánh ({comparison.length})
+                    </Button>
+                </div>}
             </div>
+            {comparing && <Compare items={comparison} meetings={meetings.rows} message={meetingMessage}
+                close={() => setComparing(false)} open={next => { setComparing(false); select(next); }} />}
             {loading ? <p role="status" className={s.note}>Đang tải hồ sơ…</p>
                 : error ? <p role="alert" className={s.note}>{error}</p>
                 : items.length ? <ul className={s.rows} aria-label="Hồ sơ ứng tuyển">
                     {items.map(a => <li key={a.id}>
+                        {items.length > 1 && <label className={s.pick}>
+                            <input type="checkbox" aria-label={"So sánh " + a.name + " · " + a.title}
+                                checked={comparison.includes(a)} disabled={a.status === "WITHDRAWN" || (comparison.length >= 3 && !comparison.includes(a))}
+                                onChange={e => setChosen(e.target.checked ? [...chosen, a.id] : chosen.filter(key => key !== a.id))} />
+                        </label>}
                         <button className={s.row} type="button" ref={a === selected ? lastRow : undefined}
                             aria-current={a === selected ? "true" : undefined} onClick={() => select(a.id)}>
                             <Initials name={a.name} />
@@ -158,8 +197,15 @@ export default function Applications() {
             </div>
             <Fragment key={selected.id}>
                 {selected.status !== "WITHDRAWN" && <Documents name={selected.name} path={"applications/" + selected.id} compact />}
+                {selected.status !== "WITHDRAWN" && <>
+                    <SkillMatch skills={selected.skills} />
+                    {meetingMessage ? <p className={w.note}>{meetingMessage}</p> : <Rounds meetings={rounds} />}
+                    <PrivateNote item={{ ...selected, internal_note: notes[selected.id] ?? selected.internal_note }}
+                        onSaved={text => setNotes(previous => ({...previous, [selected.id]: text}))} />
+                </>}
                 <Decision application={selected} onUpdated={() => {
                     if (filter) select();
+                    onChange?.();
                     reload();
                 }} />
             </Fragment>

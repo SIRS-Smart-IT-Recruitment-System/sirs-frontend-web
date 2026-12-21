@@ -108,7 +108,7 @@ function VerificationReport({
             ) : (
                 <>
                     <ReportMetrics report={report} />
-                    <ReportInsights summary={summary} />
+                    <ReportInsights summary={summary} repos={report.evaluatedRepositories ?? []} />
                     <ReportRepositories
                         report={report}
                         evaluatedRepoCount={evaluatedRepoCount}

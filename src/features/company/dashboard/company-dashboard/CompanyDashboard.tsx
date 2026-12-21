@@ -1,3 +1,5 @@
+import { jobStats, submittedBetween } from "../../../workflow/insights";
+import w from "../../../workflow/Workflow.module.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -29,6 +31,8 @@ export default function CompanyDashboard() {
         && Date.parse(m.starts_at) < now + 7 * 86400000).reverse();
     const applications = pipeline.enabled ? pipeline.submissions : [];
     const [days, setDays] = useState(30);
+    const recent = submittedBetween(live.rows, dayKey(1 - days), dayKey());
+    const performance = jobStats(recent, data.companyJobs ?? [], calendar.rows);
     const cohort = applications.filter(
         (a) => a.submitted >= dayKey(1 - days) && a.submitted <= dayKey()
     );
@@ -88,7 +92,7 @@ export default function CompanyDashboard() {
             </div>
             <section className={c.metrics} aria-label="Số liệu tuyển dụng">
                 <Link to={routes.CANDIDATES}>
-                    <strong>{pipeline.enabled ? cohort.length : live.error || live.loading ? "—" : live.rows.filter(a => a.submitted_at.slice(0,10) >= dayKey(1-days)).length}</strong>
+                    <strong>{pipeline.enabled ? cohort.length : live.error || live.loading ? "—" : recent.length}</strong>
                     <span>Đơn mới trong {days} ngày</span>
                 </Link>
                 <Link to={routes.JOBS}>
@@ -100,7 +104,36 @@ export default function CompanyDashboard() {
                     <span>Lịch trong 7 ngày tới</span>
                 </Link>
             </section>
-            {!pipeline.enabled && <Applications />}
+            {!pipeline.enabled && <>
+                <section className={s.card}>
+                    <header className={s.cardHead}>
+                        <div>
+                            <h2>Hiệu quả theo tin tuyển dụng</h2>
+                            <p className={w.note}>Hồ sơ nộp trong {days} ngày qua · Tỷ lệ nhận = số được nhận / tổng hồ sơ.
+                                Mỗi hồ sơ chỉ tính một lần dù đã qua nhiều vòng.</p>
+                        </div>
+                    </header>
+                    {live.error || live.loading || !performance.length ?
+                        <p className={s.periodNote}>{live.error || (live.loading ? "Đang tải thống kê…" : "Chưa có dữ liệu trong kỳ.")}</p> :
+                        <div className={w.stats} role="region" aria-label="Hiệu quả theo tin" tabIndex={0}>
+                            <table>
+                                <thead><tr><th>Tin tuyển dụng</th><th>Hồ sơ</th><th>Đã phỏng vấn</th>
+                                    <th>Đã từ chối</th><th>Đã rút</th><th>Được nhận</th><th>Tỷ lệ nhận</th></tr></thead>
+                                <tbody>{performance.map(item => <tr key={item.id}>
+                                    <th scope="row">{item.title}
+                                        {performance.some(other => other.title === item.title && other.id !== item.id) &&
+                                            <small> · {item.id.slice(0,8)}</small>}
+                                    </th>
+                                    <td data-label="Hồ sơ">{item.count}</td><td data-label="Đã phỏng vấn">{item.interviewed}</td><td data-label="Đã từ chối">{item.rejected}</td>
+                                    <td data-label="Đã rút">{item.withdrawn}</td><td data-label="Được nhận">{item.accepted}</td>
+                                    <td data-label="Tỷ lệ nhận"><strong>{item.count ? (item.accepted / item.count).toLocaleString("vi-VN",
+                                        { style: "percent", maximumFractionDigits: 1 }) : "—"}</strong></td>
+                                </tr>)}</tbody>
+                            </table>
+                        </div>}
+                </section>
+                <Applications onChange={live.reload} />
+            </>}
             {pipeline.enabled && (
                 <section className={c.ledger} aria-label="Hồ sơ đang xử lý">
                     <div className={c.body}>

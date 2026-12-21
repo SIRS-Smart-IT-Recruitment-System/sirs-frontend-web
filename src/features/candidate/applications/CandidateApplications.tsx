@@ -9,6 +9,8 @@ import { Button } from "../../../components/common";
 import { ROUTES } from "../../../routers/routePaths";
 import api, { apiErrorMessage } from "../../../services/api";
 import { Empty, Surface } from "../../company/recruitment/recruitment-ui/RecruitmentUI";
+import SkillMatch from "../../workflow/SkillMatch";
+import w from "../../workflow/Workflow.module.css";
 import { stages, useRows, type Stage, type Submission } from "../../workflow/workflow";
 import illustration from "./inbox.svg";
 import s from "./CandidateApplications.module.css";
@@ -51,10 +53,12 @@ function CompanyMark({ company }: { company: string }) {
 }
 
 function Progress({ item }: { item: Submission }) {
-    const { step, hint } = statusInfo[item.status];
+    const { step: normalStep, hint } = statusInfo[item.status];
+    const early = item.status === "REJECTED" && item.interviewed === false;
+    const step = early ? 2 : normalStep;
     const steps = item.status === "WITHDRAWN"
         ? ["Đã nộp hồ sơ", "Đã rút hồ sơ"]
-        : ["Đã nộp hồ sơ", "Xét duyệt CV", "Phỏng vấn", "Kết quả"];
+        : early ? ["Đã nộp hồ sơ", "Xét duyệt CV", "Kết quả"] : ["Đã nộp hồ sơ", "Xét duyệt CV", "Phỏng vấn", "Kết quả"];
     const ended = ["ACCEPTED", "REJECTED", "WITHDRAWN"].includes(item.status);
     return (
         <ol className={s.progress} aria-label="Tiến trình ứng tuyển">
@@ -111,6 +115,10 @@ function Details({ item, onWithdraw }: { item: Submission; onWithdraw: () => voi
                 <strong>{item.git_recovered ? "Điểm Git khôi phục" : "Điểm Git đã gửi"} · {item.git_score.toLocaleString("vi-VN")}/100</strong>
                 {item.git_analyzed_at && <span>Chấm ngày {dateFormat.format(new Date(item.git_analyzed_at))}</span>}
             </p>}
+            {item.rejection_reason && <section className={w.feedback}>
+                <strong>Phản hồi từ nhà tuyển dụng</strong><p>{item.rejection_reason}</p>
+            </section>}
+            <SkillMatch skills={item.skills} />
             <div className={s.timeline}>
                 <h3>Tiến trình ứng tuyển</h3>
                 <Progress item={item} />

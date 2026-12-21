@@ -8,6 +8,9 @@ import type { JobPreview } from "../../../../types/jobTypes";
 import Button from "../../../common/button/Button";
 import FileUpload from "../../../common/file-upload/FileUpload";
 import Modal from "../../../common/modal/Modal";
+import type { Skills } from "../../../../features/workflow/insights";
+import SkillMatch from "../../../../features/workflow/SkillMatch";
+import w from "../../../../features/workflow/Workflow.module.css";
 import { reportChoices } from "./reportChoices";
 import s from "./JobDetail.module.css";
 
@@ -26,9 +29,10 @@ function Preview({ report }: { report: GitVerificationReport }) {
     </details>;
 }
 
-export default function ApplicationDialog({ job, onClose }: { job: JobPreview; onClose: () => void }) {
+export default function ApplicationDialog({ job, skills, onClose }: { job: JobPreview; skills?: Skills; onClose: () => void }) {
     const navigate = useNavigate();
     const [cv, setCv] = useState<ApplicationCv | null>(null);
+    const [share, setShare] = useState(false);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
     const [attempt, setAttempt] = useState(0);
@@ -79,7 +83,7 @@ export default function ApplicationDialog({ job, onClose }: { job: JobPreview; o
         setSending(true);
         setError("");
         try {
-            const result = await submitApplication(job.id, cv, selectedId);
+            const result = await submitApplication(job.id, cv, selectedId, share ? skills?.matched : undefined);
             if ("error" in result) {
                 setCv(result.cv);
                 setError(result.error);
@@ -99,6 +103,13 @@ export default function ApplicationDialog({ job, onClose }: { job: JobPreview; o
             {cv && <div className={s.selectedFile}>
                 <span className={s.fileBadge}>CV</span>
                 <span><strong>{cv.file.name}</strong><small>{Math.ceil(cv.file.size / 1024)} KB</small></span>
+            </div>}
+            {skills && <div>
+                <SkillMatch skills={skills} />
+                <label className={w.choice}>
+                    <input type="checkbox" checked={share} disabled={sending} onChange={e => setShare(e.target.checked)} />
+                    Gửi kết quả đối chiếu này cùng CV
+                </label>
             </div>}
             <fieldset className={s.reportPicker} disabled={sending}>
                 <legend><GitBranch size={18} aria-hidden /> Báo cáo Git</legend>

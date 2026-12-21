@@ -11,6 +11,7 @@ const vite = await createServer({
 after(() => vite.close());
 const { default: api } = await vite.ssrLoadModule("/src/services/api.ts");
 const { submitApplication } = await vite.ssrLoadModule("/src/services/applicationService.ts");
+const { matchSkills, skillSummary, submittedBetween, jobStats, validatePlans } = await vite.ssrLoadModule("/src/features/workflow/insights.ts");
 const file = new File(["%PDF-1.5 fixture"], "cv.pdf", { type: "application/pdf" });
 const failed = (status, message) => new AxiosError("request failed", undefined, undefined, undefined,
     { status, data: { message } });
@@ -79,4 +80,45 @@ test("matches only recorded languages, keeps score order and flags reports older
     assert.deepEqual(options.map(row => row.report.id), ["a","b"]);
     assert.deepEqual(options[1].matches, ["Java","Kotlin"]);
     assert.deepEqual(options.map(row => row.stale), [true,false]);
+});
+
+test("skill coverage uses distinct exact names and distinguishes missing profiles from no matches", () => {
+    const result = matchSkills([" Java ", "JAVA", "JavaScript", " C++ "], ["Java", "C#", "x"]);
+    assert.deepEqual(result.matched, ["JAVA"]);
+    assert.equal(skillSummary(result), "33% · 1/3 kỹ năng");
+    assert.equal(matchSkills([], ["Go"]), undefined);
+    assert.equal(matchSkills(["Go"], [" "]), undefined);
+    assert.equal(skillSummary(matchSkills(["Java"], ["JavaScript"])), "0% · 0/1 kỹ năng");
+});
+
+test("only jobs with explicit skill sharing include the matches in the application", async t => {
+    const post = t.mock.method(api, "post", async () => ({ data: { id: "ok" } }));
+    await submitApplication("job", {file, key:"cv"}, "", ["Java"]);
+    assert.deepEqual(post.mock.calls[0].arguments[1].sharedSkills, ["Java"]);
+});
+
+test("Vietnam day boundaries, distinct postings with the same title, and one outcome per application", () => {
+    const rows = ["2026-12-14T16:59:59Z","2026-12-14T17:00:00Z","2026-12-15T16:59:59Z","2026-12-15T17:00:00Z"]
+        .map((submitted_at,index) => ({ submitted_at, job_id:"1", title:"QA", status:index === 1 ? "ACCEPTED" : "REJECTED", interviewed:index === 1 }));
+    const recent = submittedBetween(rows, "2026-12-15", "2026-12-15");
+    const result = jobStats(recent,[{id:"2",title:"QA"}]);
+    assert.equal(result.length,2);
+    assert.deepEqual(result[0],{id:"1",title:"QA",count:2,accepted:1,interviewed:1,rejected:1,withdrawn:0});
+    assert.equal(result[1].count,0);
+});
+
+test("planned rounds check past times, titles, existing slots, and internal conflicts", () => {
+    const a = {round:"HR", location:"room", start:"2027-02-01T09:00Z", end:"2027-02-01T10:00Z"};
+    const b = {...a, round:"Tech", start:a.end, end:"2027-02-01T11:00Z"};
+    assert.equal(validatePlans([a,b],[],0),"");
+    assert.match(validatePlans([a,{...b,round:" hr "}],[],0),/Tên vòng/);
+    assert.match(validatePlans([a,{...b,start:a.start}],[],0),/trùng giờ/);
+    assert.match(validatePlans([a],[{round:"test",starts_at:a.start,ends_at:a.end}],0),/trùng giờ/);
+    assert.match(validatePlans([a],[],Date.parse(a.end)),/tương lai/);
+});
+
+test("a candidate with two completed rounds and another scheduled counts once", () => {
+    const row = { id: "a", job_id: "1", title: "QA", status: "INTERVIEW_SCHEDULED" };
+    const meetings = ["COMPLETED","COMPLETED","SCHEDULED"].map(status => ({ application_id: "a", status }));
+    assert.equal(jobStats([row],[],meetings)[0].interviewed,1);
 });

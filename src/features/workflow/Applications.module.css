@@ -313,3 +313,36 @@
         from { opacity: .75; transform: translateX(6px); }
     }
 }
+
+.rows li { display: flex; align-items: stretch; border-top: 1px solid var(--rule); }
+.rows .row { border-top: 0; min-width: 0; }
+.pick { display: grid; place-items: center; padding-inline: 15px 10px; cursor: pointer; }
+.pick input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.pick + .row { padding-left: 6px; }
+.pick:has(+ [aria-current]) { background: var(--color-primary-soft); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.tools span { margin-right: auto; }
+.tools button { min-height: 38px; padding: 7px 12px; }
+.private, .rounds { padding: 16px 0; border-top: 1px solid var(--rule); font-size: .875rem; }
+.rounds a { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; color: var(--color-primary); padding-top: 10px; }
+.rounds a:hover, .comparison button:hover { text-decoration: underline; }
+.actionArea > div { flex-basis: 100%; }
+dialog:has(.comparison) { width: min(940px, 95vw); }
+.comparison { max-width: 100%; min-width: 0; overflow: auto; scrollbar-color: var(--color-border) transparent; }
+.comparison table { width: 100%; font-size: .875rem; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.comparison :is(td,th) { min-width: 160px; max-width: 240px; padding: 12px; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--color-border-light); }
+.comparison th:first-child { position: sticky; left: 0; min-width: 100px; background: var(--color-surface); }
+.comparison thead th { background: var(--color-surface-inset); }
+.comparison button { border: 0; background: transparent; padding: 0; font-weight: bold; color: var(--color-primary); text-align: left; }
+.comparison td div { margin-top: 4px; color: var(--color-text-secondary); }
+@media (max-width: 690px) {
+    .comparison table, .comparison thead, .comparison tbody { display: block; }
+    .comparison tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .comparison tr:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .comparison :is(td,th), .comparison th:first-child { min-width: 0; max-width: none; padding: 8px 5px; font-size: .8125rem; }
+    .comparison th:first-child { grid-column: 1 / -1; position: static; padding-bottom: 0; border: 0; }
+    .comparison thead th:first-child { display: none; }
+    .comparison button { font-size: inherit; overflow-wrap: anywhere; }
+    .comparison thead { position: sticky; top: 0; }
+    .comparison { max-height: 60dvh; }
+}
