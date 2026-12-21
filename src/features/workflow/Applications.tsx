@@ -1,13 +1,11 @@
-import { remainingRounds, type ProcessStep } from "./rounds";
+import ApplicationDecision from "./ApplicationDecision";
 import { Compare, PrivateNote, Rounds } from "./ReviewTools";
 import SkillMatch from "./SkillMatch";
 import w from "./Workflow.module.css";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, ChevronLeft, ChevronRight, Clock3, RefreshCw, Search, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Clock3, RefreshCw, Search, X } from "lucide-react";
 import { Button } from "../../components/common";
-import api, { apiErrorMessage } from "../../services/api";
-import { ROUTES } from "../../routers/routePaths";
 import { Empty } from "../company/recruitment/recruitment-ui/RecruitmentUI";
 import { searchable } from "../company/recruitment/recruitment-data/recruitmentUtils";
 import { Documents } from "./Documents";
@@ -30,66 +28,6 @@ function Initials({ name }: { name: string }) {
 
 function StageLabel({ status }: { status: Stage }) {
     return <span className={s.stage} data-stage={status}>{stages[status]}</span>;
-}
-
-function Decision({ application, meetings, onUpdated }: { application: Submission; meetings: Meeting[]; onUpdated: () => void }) {
-    const [pending, setPending] = useState<Stage>();
-    const [message, setMessage] = useState("");
-    const [reject, setReject] = useState(false);
-    const [reason, setReason] = useState("");
-    const { id, status } = application;
-    const eligible = ["SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(status);
-    const process = useRows<ProcessStep>(eligible ? "applications/" + id + "/rounds" : "");
-    const remaining = remainingRounds(process.rows, meetings);
-    const canDecide = status === "INTERVIEWED" || (status === "SHORTLISTED" && process.rows.length > 0 && !process.rows.some(step => step.kind === "INTERVIEW"));
-
-    async function move(next: Stage) {
-        if (pending) return;
-        setPending(next);
-        setMessage("");
-        try {
-            await api.patch("/api/v1/applications/" + id, { status: next, reason: next === "REJECTED" ? reason.trim() : undefined });
-            onUpdated();
-        } catch (e) {
-            setMessage(apiErrorMessage(e, "Chưa cập nhật được trạng thái. Hãy thử lại."));
-        } finally {
-            setPending(undefined);
-        }
-    }
-
-    if (application.rejection_reason) return <section className={w.feedback}>
-        <strong>Phản hồi đã gửi ứng viên</strong><p>{application.rejection_reason}</p>
-    </section>;
-    if (["ACCEPTED", "REJECTED", "WITHDRAWN"].includes(status)) return null;
-    if (reject) return <footer className={s.actionArea}>
-        <div className={w.form}>
-            <label>Lý do từ chối
-                <textarea autoFocus required maxLength={1500} disabled={!!pending} value={reason}
-                    onChange={e => setReason(e.target.value)} placeholder="Nêu yêu cầu còn thiếu và gợi ý cải thiện…" />
-            </label>
-            <p className={w.note}>Ứng viên sẽ thấy nội dung này trong hồ sơ và nhận qua email.</p>
-        </div>
-        {message && <p role="alert">{message}</p>}
-        <Button variant="outline" disabled={!!pending} onClick={() => { setReject(false); setMessage(""); }}>Quay lại</Button>
-        <Button loading={!!pending} disabled={!reason.trim()} onClick={() => move("REJECTED")}>Từ chối và gửi phản hồi</Button>
-    </footer>;
-    return <footer className={s.actionArea}>
-        {message && <p role="alert">{message}</p>}
-        {status === "SUBMITTED" && <Button loading={!!pending} onClick={() => move("REVIEWING")}>Bắt đầu xem xét</Button>}
-        {status === "REVIEWING" && <Button loading={!!pending} onClick={() => move("SHORTLISTED")}><Check size={18} /> Duyệt CV</Button>}
-        {process.error && <p role="alert">Chưa tải được quy trình. <button type="button" onClick={process.reload}>Thử lại</button></p>}
-        {remaining && remaining.length > 0 && <div className={w.note}>
-            Chưa xếp lịch · {remaining.join(", ")}
-        </div>}
-        {canDecide && <Button loading={!!pending} onClick={() => move("ACCEPTED")}>Chấp nhận</Button>}
-        {(status === "REVIEWING" || canDecide) &&
-            <Button disabled={!!pending} variant="outline" onClick={() => setReject(true)}>Từ chối</Button>}
-        {!pending && eligible && !process.loading && !process.error && remaining?.length !== 0 &&
-            <Link className={status === "INTERVIEWED" ? s.secondary : "btn btn-primary"}
-                to={ROUTES.RECRUITER.INTERVIEWS + "?schedule=" + id}>
-                <CalendarPlus size={18} />{status === "SHORTLISTED" ? "Xếp lịch phỏng vấn" : "Thêm vòng phỏng vấn"}
-            </Link>}
-    </footer>;
 }
 
 export default function Applications({ onChange }: { onChange?: () => void }) {
@@ -212,7 +150,7 @@ export default function Applications({ onChange }: { onChange?: () => void }) {
                     <PrivateNote item={{ ...selected, internal_note: notes[selected.id] ?? selected.internal_note }}
                         onSaved={text => setNotes(previous => ({...previous, [selected.id]: text}))} />
                 </>}
-                <Decision application={selected} meetings={rounds} onUpdated={() => {
+                <ApplicationDecision application={selected} meetings={rounds} onUpdated={() => {
                     if (filter) select();
                     onChange?.();
                     reload();

@@ -1,7 +1,14 @@
-import type { Meeting } from "./workflow";
+import type { Meeting, Stage } from "./workflow";
 
 export type ProcessStep = { name: string; kind: "CV" | "INTERVIEW" | "OFFER" };
 const key = (name: string) => name.trim().toLowerCase();
+
+export function canDecide(status: Stage, steps: ProcessStep[], meetings: Meeting[]) {
+    if (meetings.some(m => m.pending_transition || m.sync_error ||
+        (m.status !== "COMPLETED" && m.status !== "CANCELLED"))) return false;
+    return status === "INTERVIEWED" ||
+        (status === "SHORTLISTED" && steps.length > 0 && !steps.some(step => step.kind === "INTERVIEW"));
+}
 
 // A missing process permits legacy manual entry. A milestones-only process has no appointments.
 export function remainingRounds(steps: ProcessStep[], meetings: Meeting[]) {

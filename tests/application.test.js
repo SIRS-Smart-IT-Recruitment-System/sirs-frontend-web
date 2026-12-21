@@ -12,7 +12,27 @@ after(() => vite.close());
 const { default: api } = await vite.ssrLoadModule("/src/services/api.ts");
 const { submitApplication } = await vite.ssrLoadModule("/src/services/applicationService.ts");
 const { matchSkills, skillSummary, submittedBetween, jobStats, validatePlans } = await vite.ssrLoadModule("/src/features/workflow/insights.ts");
-const { nextRoundIndex, remainingRounds, roundTimeline } = await vite.ssrLoadModule("/src/features/workflow/rounds.ts");
+const { canDecide, nextRoundIndex, remainingRounds, roundTimeline } = await vite.ssrLoadModule("/src/features/workflow/rounds.ts");
+
+test("final decisions require a synchronized interview result and no active meetings", () => {
+    const completed = { status: "COMPLETED" };
+    assert.equal(canDecide("INTERVIEWED", [], [completed, { status: "CANCELLED" }]), true);
+    for (const status of ["SCHEDULED", "DRAFT", "RESCHEDULED"]) {
+        assert.equal(canDecide("INTERVIEWED", [], [completed, { status }]), false);
+    }
+    assert.equal(canDecide("INTERVIEWED", [], [{ ...completed, pending_transition: true }]), false);
+    assert.equal(canDecide("INTERVIEWED", [], [{ ...completed, sync_error: "Conflict" }]), false);
+    for (const status of ["INTERVIEW_SCHEDULED", "ACCEPTED", "REJECTED", "WITHDRAWN", "REVIEWING"]) {
+        assert.equal(canDecide(status, [], [completed]), false);
+    }
+});
+
+test("shortlisted applications only allow a direct decision for a process without interviews", () => {
+    const steps = [{ kind: "CV" }, { kind: "OFFER" }];
+    assert.equal(canDecide("SHORTLISTED", steps, []), true);
+    assert.equal(canDecide("SHORTLISTED", [...steps, { kind: "INTERVIEW" }], []), false);
+    assert.equal(canDecide("SHORTLISTED", [], []), false);
+});
 const file = new File(["%PDF-1.5 fixture"], "cv.pdf", { type: "application/pdf" });
 const failed = (status, message) => new AxiosError("request failed", undefined, undefined, undefined,
     { status, data: { message } });

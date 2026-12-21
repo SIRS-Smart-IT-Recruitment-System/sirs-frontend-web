@@ -14,11 +14,40 @@ import a from "./MeetingAgenda.module.css";
 import s from "../company/recruitment/recruitment-ui/RecruitmentUI.module.css";
 import w from "./Workflow.module.css";
 import { Documents } from "./Documents";
+import ApplicationDecision from "./ApplicationDecision";
 import { Connect } from "./Integrations";
-import { dateTime, localTime, useRows, type Meeting, type Submission } from "./workflow";
+import { dateTime, localTime, stages, useRows, type Meeting, type Submission } from "./workflow";
 
 function pendingDelay(rows: Meeting[]) {
     return rows.some(m => m.pending_transition && !m.sync_error) ? 3000 : undefined;
+}
+
+function InterviewOutcome({ meeting, rounds, refresh }: { meeting: Meeting; rounds: Meeting[]; refresh: () => void }) {
+    // Fetch the application only after Interview has confirmed the transition with Application.
+    const pending = rounds.some(m => m.pending_transition || m.sync_error);
+    const apps = useRows<Submission>(pending ? "" : "applications");
+    const application = apps.rows.find(item => item.id === meeting.application_id);
+    if (rounds.some(m => m.sync_error)) return <div role="alert">
+        Chưa đồng bộ được kết quả phỏng vấn. <Button variant="outline" onClick={refresh}>Tải lại</Button>
+    </div>;
+    if (pending || apps.loading) return <p role="status">Đang cập nhật kết quả vào hồ sơ…</p>;
+    if (!application || apps.error) return <div role="alert">
+        Chưa tải được hồ sơ ứng tuyển. <Button variant="outline" onClick={apps.reload}>Thử lại</Button>
+    </div>;
+    const upcoming = rounds.filter(m => m.status !== "COMPLETED" && m.status !== "CANCELLED");
+    if (application.status === "INTERVIEW_SCHEDULED" || upcoming.length > 0) return <div className={w.note}>
+        {upcoming.length ? <p>Chưa thể quyết định tuyển dụng. Các vòng chưa hoàn tất gồm {upcoming.map(m => m.round).join(", ")}.</p>
+            : <p>Hồ sơ chưa cập nhật kết quả phỏng vấn. Vui lòng tải lại lịch.</p>}
+        <Button variant="outline" onClick={refresh}>Tải lại lịch</Button>
+    </div>;
+    if (application.status !== "INTERVIEWED") return <section className={w.feedback} role="status">
+        <strong>{application.status === "ACCEPTED" ? "Đã xác nhận trúng tuyển" : stages[application.status]}</strong>
+        {application.rejection_reason && <p>{application.rejection_reason}</p>}
+    </section>;
+    return <section>
+        <h3>Quyết định tuyển dụng</h3>
+        <ApplicationDecision application={application} meetings={rounds} onUpdated={apps.reload} />
+    </section>;
 }
 
 const syncLabels = { PENDING: "Đang đồng bộ", SYNCED: "Đã đồng bộ", FAILED: "Đồng bộ thất bại", CANCELLED: "Đã xóa khỏi lịch" };
@@ -27,17 +56,18 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const [minStart] = useState(() => localTime(new Date().toISOString()));
     const [refresh, setRefresh] = useState(0);
     const { rows, loading, error } = useRows<Meeting>("interviews", refresh, pendingDelay);
-    const apps = useRows<Submission>(interviewer ? "" : "applications", refresh);
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState("");
     const [fail, setFail] = useState("");
     const [changing, setChanging] = useState(false);
     const schedule = params.get("schedule");
     const selected = rows.find(m => m.id === params.get("detail"));
+    const apps = useRows<Submission>(!interviewer && schedule ? "applications" : "", refresh);
     const available = apps.rows.filter(a => ["SHORTLISTED","INTERVIEW_SCHEDULED","INTERVIEWED"].includes(a.status));
     const [application, setApplication] = useState<string>();
     const applicationId = selected?.application_id ?? application ?? available.find(a => a.id === schedule)?.id ?? "";
-    const existing = rows.filter(m => m.application_id === applicationId && m.status !== "CANCELLED" && m !== selected).reverse();
+    const meetings = rows.filter(m => m.application_id === applicationId).reverse();
+    const existing = meetings.filter(m => m.status !== "CANCELLED" && m !== selected);
     const [rounds, setRounds] = useState([0]);
     const planning = !interviewer && ((!selected && schedule && !loading && !apps.loading) || changing);
     const process = useRows<ProcessStep>(planning && !selected && applicationId ? "applications/" + applicationId + "/rounds" : "");
@@ -99,7 +129,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 else if (plans.length === 1) await api.post(root, plans[0]);
                 else await api.post(root + "/rounds", { rounds: plans });
             }
-            close();
+            if (action !== "grade" || interviewer) close();
             setNote(action === "cancel" ? "Đã hủy lịch." : action === "grade" ? "Đã gửi đánh giá." : selected ? "Đã cập nhật lịch." : "Đã lưu yêu cầu xếp lịch. Hệ thống đang xác nhận hồ sơ.");
             setRefresh(n => n + 1);
         } catch (e) {
@@ -209,10 +239,12 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                     <p><UserRound size={16} />Người phỏng vấn · {selected.interviewer_email}</p>
                     {selected.calendar_status && <p>Google Calendar · {syncLabels[selected.calendar_status]} {selected.calendar_error}</p>}
                 </div>
-                {selected.sync_error && <p role="alert">Chưa đồng bộ được với hồ sơ ứng tuyển.</p>}
+                {selected.sync_error && (interviewer || selected.status !== "COMPLETED") && <p role="alert">Chưa đồng bộ được với hồ sơ ứng tuyển.</p>}
                 {selected.status !== "CANCELLED" && <Documents key={selected.id} path={"interviews/" + selected.id} name={selected.candidate_name} />}
                 {selected.score != null && <section><h3>Kết quả · {selected.score}/10</h3>
                     <p>{selected.comments}</p><small>{selected.submitted_at && dateTime(selected.submitted_at)}</small></section>}
+                {!interviewer && selected.status === "COMPLETED" && <InterviewOutcome key={"outcome-" + selected.id}
+                    meeting={selected} rounds={meetings} refresh={() => setRefresh(n => n + 1)} />}
                 {editable && !interviewer && <div className={s.actions}>
                     <Button onClick={() => setChanging(true)}>Đổi lịch hoặc phân công</Button>
                     <Button variant="outline" loading={busy} onClick={() => save("cancel")}>Hủy lịch</Button>

@@ -243,7 +243,7 @@
     flex-wrap: wrap;
     gap: 10px;
     padding: 16px 0 20px;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--rule, var(--color-border-light));
 }
 .actionArea > * { flex: 1 1 auto; border-radius: 8px; }
 .actionArea [role=alert] { color: var(--color-danger); flex-basis: 100%; }
