@@ -11,7 +11,6 @@
     padding: clamp(16px, 3vw, 28px);
 }
 :is(.metrics, .compact) h3 { font-size: 1.2rem; margin: 0 0 8px; }
-:is(.metrics, .compact) p { margin: 0; font-size: inherit; color: var(--color-text-secondary); max-width: 74ch; }
 :is(.metrics, .compact) dl { margin: 16px 0; }
 :is(.metrics, .compact) dl div {
     display: grid;
@@ -21,8 +20,7 @@
     border-top: 1px solid var(--color-border-light);
 }
 :is(.metrics, .compact) dt { font-weight: 700; }
-:is(.metrics, .compact) dd { display: contents; }
+:is(.metrics, .compact) dd { margin: 0; }
 :is(.metrics, .compact) dd b { color: var(--color-primary); }
-:is(.metrics, .compact) dd span { grid-column: 1 / -1; color: var(--color-text-secondary); max-width: 74ch; }
 .metrics ul { padding-inline-start: 20px; margin: 8px 0 0; overflow-wrap: anywhere; }
 .metrics li + li { margin-top: 8px; }

@@ -163,7 +163,7 @@
 .meta { margin-block: 20px; }
 .timeline { border-block: var(--border-subtle); padding-block: 22px; }
 .timeline h3 { font-size: 20px; }
-.progress { margin-top: 20px; }
+.progress { margin-top: 20px; overflow-wrap: anywhere; }
 .progress li {
     color: var(--color-text-muted);
     position: relative;

@@ -152,8 +152,7 @@
         font-weight: bold;
     }
 
-    .criteria th:first-child { width: 28%; }
-    .criteria th:last-child { width: 16%; }
+    .criteria th:last-child { width: 25%; }
     .repos th:first-child { width: 36%; }
     .repos th:nth-child(2) { width: 20%; }
     .repos th:last-child { width: 9%; }

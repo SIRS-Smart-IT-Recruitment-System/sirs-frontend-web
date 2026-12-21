@@ -1,3 +1,4 @@
+import { remainingRounds, type ProcessStep } from "./rounds";
 import { Compare, PrivateNote, Rounds } from "./ReviewTools";
 import SkillMatch from "./SkillMatch";
 import w from "./Workflow.module.css";
@@ -31,12 +32,16 @@ function StageLabel({ status }: { status: Stage }) {
     return <span className={s.stage} data-stage={status}>{stages[status]}</span>;
 }
 
-function Decision({ application, onUpdated }: { application: Submission; onUpdated: () => void }) {
+function Decision({ application, meetings, onUpdated }: { application: Submission; meetings: Meeting[]; onUpdated: () => void }) {
     const [pending, setPending] = useState<Stage>();
     const [message, setMessage] = useState("");
     const [reject, setReject] = useState(false);
     const [reason, setReason] = useState("");
     const { id, status } = application;
+    const eligible = ["SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(status);
+    const process = useRows<ProcessStep>(eligible ? "applications/" + id + "/rounds" : "");
+    const remaining = remainingRounds(process.rows, meetings);
+    const canDecide = status === "INTERVIEWED" || (status === "SHORTLISTED" && process.rows.length > 0 && !process.rows.some(step => step.kind === "INTERVIEW"));
 
     async function move(next: Stage) {
         if (pending) return;
@@ -72,10 +77,14 @@ function Decision({ application, onUpdated }: { application: Submission; onUpdat
         {message && <p role="alert">{message}</p>}
         {status === "SUBMITTED" && <Button loading={!!pending} onClick={() => move("REVIEWING")}>Bắt đầu xem xét</Button>}
         {status === "REVIEWING" && <Button loading={!!pending} onClick={() => move("SHORTLISTED")}><Check size={18} /> Duyệt CV</Button>}
-        {status === "INTERVIEWED" && <Button loading={!!pending} onClick={() => move("ACCEPTED")}>Chấp nhận</Button>}
-        {["REVIEWING","INTERVIEWED"].includes(status) &&
+        {process.error && <p role="alert">Chưa tải được quy trình. <button type="button" onClick={process.reload}>Thử lại</button></p>}
+        {remaining && remaining.length > 0 && <div className={w.note}>
+            Chưa xếp lịch · {remaining.join(", ")}
+        </div>}
+        {canDecide && <Button loading={!!pending} onClick={() => move("ACCEPTED")}>Chấp nhận</Button>}
+        {(status === "REVIEWING" || canDecide) &&
             <Button disabled={!!pending} variant="outline" onClick={() => setReject(true)}>Từ chối</Button>}
-        {!pending && ["SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(status) &&
+        {!pending && eligible && !process.loading && !process.error && remaining?.length !== 0 &&
             <Link className={status === "INTERVIEWED" ? s.secondary : "btn btn-primary"}
                 to={ROUTES.RECRUITER.INTERVIEWS + "?schedule=" + id}>
                 <CalendarPlus size={18} />{status === "SHORTLISTED" ? "Xếp lịch phỏng vấn" : "Thêm vòng phỏng vấn"}
@@ -203,7 +212,7 @@ export default function Applications({ onChange }: { onChange?: () => void }) {
                     <PrivateNote item={{ ...selected, internal_note: notes[selected.id] ?? selected.internal_note }}
                         onSaved={text => setNotes(previous => ({...previous, [selected.id]: text}))} />
                 </>}
-                <Decision application={selected} onUpdated={() => {
+                <Decision application={selected} meetings={rounds} onUpdated={() => {
                     if (filter) select();
                     onChange?.();
                     reload();

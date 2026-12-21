@@ -1,3 +1,4 @@
+import { remainingRounds, type ProcessStep } from "./rounds";
 import { useEffect, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
 import { CalendarDays, Plus, UserRound } from "lucide-react";
@@ -39,6 +40,12 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
     const existing = rows.filter(m => m.application_id === applicationId && m.status !== "CANCELLED" && m !== selected).reverse();
     const [rounds, setRounds] = useState([0]);
     const planning = !interviewer && ((!selected && schedule && !loading && !apps.loading) || changing);
+    const process = useRows<ProcessStep>(planning && !selected && applicationId ? "applications/" + applicationId + "/rounds" : "");
+    const remaining = remainingRounds(process.rows, existing);
+    const [choices, setChoices] = useState<Record<number,string>>({});
+    const chosen = rounds.map(key => choices[key] ?? remaining?.[0]);
+    const next = remaining?.find(name => !chosen.includes(name));
+    const ready = !!applicationId && !process.loading && !process.error && !error && remaining?.length !== 0;
     const panelists = useRows<string>(planning && !apps.error && (selected || available.length)
         ? "interviews/interviewers" : "");
     const canAssign = !panelists.loading && !panelists.error && panelists.rows.length > 0;
@@ -56,6 +63,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
         setParams({});
         setChanging(false);
         setRounds([0]);
+        setChoices({});
         setApplication(undefined);
         setChoice(undefined);
         setFail("");
@@ -75,7 +83,7 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
             if (action === "cancel") await api.delete(detail);
             else if (action === "grade") await api.post(detail + "/evaluation", { score: Number(values.score), comments: values.comments });
             else {
-                if (!canAssign || !fields?.getAll("interviewerEmail").every(email => panelists.rows.includes(String(email)))) {
+                if (!ready || !canAssign || !fields?.getAll("interviewerEmail").every(email => panelists.rows.includes(String(email)))) {
                     setFail("Hãy chọn người phỏng vấn trong danh sách.");
                     return;
                 }
@@ -123,7 +131,13 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                 <p>Hãy duyệt CV trong danh sách đơn ứng tuyển trước khi xếp lịch.</p> :
                 <form className={w.form} onSubmit={e => save("save",e)}>
                     {selected ? <strong>{selected.candidate_name} · {selected.title}</strong> :
-                        <label>Hồ sơ đã duyệt<select name="applicationId" required value={applicationId} onChange={e => setApplication(e.target.value)}>
+                        <label>Hồ sơ đã duyệt<select name="applicationId" required value={applicationId} onChange={e => {
+                            setApplication(e.target.value);
+                            setRounds([0]);
+                            setChoices({});
+                            setChoice(undefined);
+                            setFail("");
+                        }}>
                             <option value="">Chọn hồ sơ</option>
                             {available.map(a => <option key={a.id} value={a.id}>{a.name} · {a.title}</option>)}
                         </select></label>}
@@ -131,10 +145,23 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                         <strong>Các vòng đã có</strong>
                         {existing.map(m => <p key={m.id}>{m.round} · {dateTime(m.starts_at)} · {meetingLabels[m.status]}</p>)}
                     </div>}
-                    {rounds.map((key, index) => <fieldset key={key} className={w.round} disabled={busy}>
-                        <legend>{selected ? "Thông tin buổi hẹn" : "Vòng " + (existing.length + index + 1)}</legend>
-                        <label>Tên vòng phỏng vấn<input key={applicationId} name="round" defaultValue={selected?.round ||
-                            (existing.length + index === 0 ? "Phỏng vấn kỹ thuật" : "Vòng " + (existing.length + index + 1))} maxLength={150} required /></label>
+                    {error && <p role="alert">{error}</p>}
+                    {process.loading && <p role="status">Đang tải quy trình phỏng vấn…</p>}
+                    {process.error && <p role="alert">Chưa tải được quy trình. <button type="button" onClick={process.reload}>Thử lại</button></p>}
+                    {remaining?.length === 0 && <p role="status">Không còn vòng nào cần xếp lịch cho hồ sơ này.</p>}
+                    {ready && !selected && !remaining && <p className={w.note}>Tin này chưa có quy trình. Bạn có thể nhập tên vòng phỏng vấn.</p>}
+                    {ready && rounds.map((key, index) => <fieldset key={applicationId + key} className={w.round} disabled={busy}>
+                        <legend>{selected ? "Thông tin buổi hẹn" : "Buổi phỏng vấn " + (index + 1)}</legend>
+                        {remaining ? <label>Vòng phỏng vấn
+                            <select required name="round" value={chosen[index]} onChange={e => {
+                                setChoices({ ...choices, [key]: e.target.value });
+                                setFail("");
+                            }}>
+                                {remaining.map(name => <option key={name} value={name}
+                                    disabled={chosen[index] !== name && chosen.includes(name)}>{name}</option>)}
+                            </select>
+                        </label> : <label>Tên vòng phỏng vấn<input readOnly={!!selected} name="round" defaultValue={selected?.round ||
+                            (existing.length + index === 0 ? "Phỏng vấn kỹ thuật" : "Vòng " + (existing.length + index + 1))} maxLength={150} required /></label>}
                         <div className={w.panelists}>
                             <label>Người phỏng vấn
                                 <select name="interviewerEmail" required value={index ? undefined : currentEmail} defaultValue={index ? currentEmail : undefined}
@@ -159,13 +186,17 @@ export default function Meetings({ interviewer = false }: { interviewer?: boolea
                         {index > 0 && <button className={w.removeRound} type="button"
                             onClick={() => setRounds(rounds.filter(id => id !== key))}>Bỏ vòng này</button>}
                     </fieldset>)}
-                    {!selected && rounds.length < 10 && <Button type="button" variant="outline" disabled={busy || !currentEmail || !applicationId}
-                        onClick={() => setRounds([...rounds, rounds[rounds.length - 1] + 1])}>
+                    {ready && !selected && rounds.length < 10 && (!remaining || next) && <Button type="button" variant="outline" disabled={busy || !currentEmail || !applicationId}
+                        onClick={() => {
+                            const key = rounds[rounds.length - 1] + 1;
+                            if (next) setChoices({ ...choices, [0]: chosen[0]!, [key]: next });
+                            setRounds([...rounds, key]);
+                        }}>
                         <Plus size={16} />Thêm vòng phỏng vấn
                     </Button>}
-                    <Button type="submit" loading={busy} disabled={!currentEmail || !applicationId}>
+                    {ready && <Button type="submit" loading={busy} disabled={!currentEmail}>
                         {rounds.length === 1 ? "Lưu lịch" : "Lưu " + rounds.length + " vòng"}
-                    </Button>
+                    </Button>}
                 </form>
             : selected && <>
                 <div className={a.identity}>

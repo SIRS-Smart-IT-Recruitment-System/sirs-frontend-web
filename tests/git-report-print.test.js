@@ -61,7 +61,7 @@ test("legacy or unreadable summaries keep the total without current scoring crit
     }
 });
 
-test("current Git reports explain the scoring and recommend only observed improvements", () => {
+test("current Git reports show scores without formulas and recommend only observed improvements", () => {
     const html = renderToStaticMarkup(createElement(VerificationReport, {
         report: {
             overallScore: 50, contributionScore: 25, bestPracticeScore: 10, consistencyScore: 10,
@@ -69,7 +69,8 @@ test("current Git reports explain the scoring and recommend only observed improv
             evaluatedRepositories: [{ id: "1", fullName: "example/project", hasTests: false, hasReadme: true }],
         },
     }));
-    assert.match(html, /35 × số commit/);
+    assert.match(html, /25 \/ 35/);
+    assert.doesNotMatch(html, /Cách tính điểm Git|35 × số commit|Căn cứ đánh giá|Mỗi sao 2 điểm/);
     assert.match(html, /thêm kiểm thử cho luồng chính/);
     assert.doesNotMatch(html, /viết README|thiết lập GitHub Actions/);
 });

@@ -33,7 +33,7 @@ export function jobStats(rows: Submission[], jobs: { id: string; title: string }
     for (const row of rows) {
         const job = stats.get(row.job_id) ?? empty(row.job_id, row.title);
         job.count++;
-        if (evaluated.has(row.id) || row.interviewed || ["ACCEPTED", "INTERVIEWED"].includes(row.status)) job.interviewed++;
+        if (evaluated.has(row.id) || row.interviewed || row.status === "INTERVIEWED") job.interviewed++;
         if (row.status === "ACCEPTED") job.accepted++;
         if (row.status === "REJECTED") job.rejected++;
         if (row.status === "WITHDRAWN") job.withdrawn++;

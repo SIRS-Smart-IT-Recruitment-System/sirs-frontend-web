@@ -1,3 +1,4 @@
+import { nextRoundIndex, roundTimeline, type ProcessStep } from "../../workflow/rounds";
 import { useState, useSyncExternalStore } from "react";
 import { generatePath, Link, useSearchParams } from "react-router-dom";
 import {
@@ -11,7 +12,7 @@ import api, { apiErrorMessage } from "../../../services/api";
 import { Empty, Surface } from "../../company/recruitment/recruitment-ui/RecruitmentUI";
 import SkillMatch from "../../workflow/SkillMatch";
 import w from "../../workflow/Workflow.module.css";
-import { stages, useRows, type Stage, type Submission } from "../../workflow/workflow";
+import { stages, useRows, type Meeting, type Stage, type Submission } from "../../workflow/workflow";
 import illustration from "./inbox.svg";
 import s from "./CandidateApplications.module.css";
 
@@ -23,15 +24,15 @@ function dateTime(value: string) {
     return `${timeFormat.format(date)} · ${dateFormat.format(date)}`;
 }
 
-const statusInfo: Record<Stage, { icon: LucideIcon; tone: string; step: number; hint: string }> = {
-    SUBMITTED: { icon: Clock3, tone: "waiting", step: 1, hint: "Đang chờ nhà tuyển dụng xem hồ sơ." },
-    REVIEWING: { icon: FileSearch, tone: "review", step: 1, hint: "Nhà tuyển dụng đang xem xét hồ sơ của bạn." },
-    SHORTLISTED: { icon: FileCheck2, tone: "success", step: 2, hint: "CV đã được duyệt. Bạn đang chờ lịch phỏng vấn." },
-    INTERVIEW_SCHEDULED: { icon: CalendarDays, tone: "review", step: 2, hint: "Đã có lịch phỏng vấn cho vị trí này." },
-    INTERVIEWED: { icon: Video, tone: "waiting", step: 3, hint: "Bạn đã phỏng vấn và đang chờ kết quả." },
-    ACCEPTED: { icon: CircleCheck, tone: "success", step: 3, hint: "Nhà tuyển dụng đã chấp nhận hồ sơ của bạn." },
-    REJECTED: { icon: CircleX, tone: "rejected", step: 3, hint: "Nhà tuyển dụng đã từ chối hồ sơ của bạn." },
-    WITHDRAWN: { icon: CircleMinus, tone: "withdrawn", step: 1, hint: "Bạn đã rút hồ sơ và không thể nộp lại cho vị trí này." },
+const statusInfo: Record<Stage, { icon: LucideIcon; tone: string; hint: string }> = {
+    SUBMITTED: { icon: Clock3, tone: "waiting", hint: "Đang chờ nhà tuyển dụng xem hồ sơ." },
+    REVIEWING: { icon: FileSearch, tone: "review", hint: "Nhà tuyển dụng đang xem xét hồ sơ của bạn." },
+    SHORTLISTED: { icon: FileCheck2, tone: "success", hint: "CV đã được duyệt." },
+    INTERVIEW_SCHEDULED: { icon: CalendarDays, tone: "review", hint: "Đã có lịch phỏng vấn cho vị trí này." },
+    INTERVIEWED: { icon: Video, tone: "waiting", hint: "Đang chờ kết quả tuyển dụng." },
+    ACCEPTED: { icon: CircleCheck, tone: "success", hint: "Nhà tuyển dụng đã chấp nhận hồ sơ của bạn." },
+    REJECTED: { icon: CircleX, tone: "rejected", hint: "Nhà tuyển dụng đã từ chối hồ sơ của bạn." },
+    WITHDRAWN: { icon: CircleMinus, tone: "withdrawn", hint: "Bạn đã rút hồ sơ và không thể nộp lại cho vị trí này." },
 };
 
 const compactLayout = () => window.matchMedia("(max-width: 900px)");
@@ -53,33 +54,63 @@ function CompanyMark({ company }: { company: string }) {
 }
 
 function Progress({ item }: { item: Submission }) {
-    const { step: normalStep, hint } = statusInfo[item.status];
-    const early = item.status === "REJECTED" && item.interviewed === false;
-    const step = early ? 2 : normalStep;
-    const steps = item.status === "WITHDRAWN"
-        ? ["Đã nộp hồ sơ", "Đã rút hồ sơ"]
-        : early ? ["Đã nộp hồ sơ", "Xét duyệt CV", "Kết quả"] : ["Đã nộp hồ sơ", "Xét duyệt CV", "Phỏng vấn", "Kết quả"];
-    const ended = ["ACCEPTED", "REJECTED", "WITHDRAWN"].includes(item.status);
-    return (
+    const process = useRows<ProcessStep>("applications/" + item.id + "/rounds");
+    const interviews = useRows<Meeting>("interviews");
+    const { status } = item;
+    const ended = ["ACCEPTED", "REJECTED", "WITHDRAWN"].includes(status);
+    const reviewed = !["SUBMITTED", "REVIEWING"].includes(status);
+    const approved = item.shortlisted || item.interviewed || (reviewed && !["REJECTED", "WITHDRAWN"].includes(status));
+    const timeline = roundTimeline(process.rows, interviews.rows.filter(m => m.application_id === item.id));
+    const next = nextRoundIndex(timeline);
+    const offer = process.rows.find(step => step.kind === "OFFER");
+    const cv = process.rows.find(step => step.kind === "CV");
+    const steps: { label: string; hint?: string; time?: string; current?: boolean; done?: boolean }[] = [
+        { label: "Đã nộp hồ sơ", time: item.submitted_at, done: true },
+        { label: cv?.name ?? "Xét duyệt CV", current: !reviewed, done: approved,
+            hint: approved ? statusInfo.SHORTLISTED.hint : !reviewed ? statusInfo[status].hint : undefined },
+    ];
+    for (const [index, { name, meeting }] of timeline.entries()) {
+        const done = meeting?.status === "COMPLETED";
+        const cancelled = meeting?.status === "CANCELLED";
+        const hint = done ? "Đã hoàn thành" : cancelled ? "Đã hủy lịch" : meeting ?
+            (meeting.status === "RESCHEDULED" ? "Đã đổi lịch" : "Đã xếp lịch") :
+            ended ? "Không diễn ra" : interviews.error ? "Chưa rõ lịch" : "Chưa xếp lịch";
+        steps.push({ label: name, hint, done, time: cancelled ? undefined : meeting?.starts_at,
+            current: !ended && approved && index === next });
+    }
+    const manual = !process.rows.length && !timeline.length && !process.error && !interviews.error;
+    if (manual && !ended && status !== "INTERVIEWED") {
+        steps.push({ label: "Phỏng vấn", hint: status === "INTERVIEW_SCHEDULED" ? statusInfo[status].hint : "Chưa xếp lịch", current: approved });
+    }
+    const awaitingResult = approved && next < 0 && (!manual || status === "INTERVIEWED") && !process.error && !interviews.error;
+    steps.push({
+        label: status === "WITHDRAWN" ? "Đã rút hồ sơ" : offer && status !== "REJECTED" ? "Kết quả · " + offer.name : "Kết quả",
+        current: ended || awaitingResult, done: status === "ACCEPTED",
+        hint: ended ? statusInfo[status].hint : awaitingResult ? statusInfo.INTERVIEWED.hint : undefined,
+    });
+    if (process.loading || interviews.loading) return <p role="status">Đang tải tiến trình…</p>;
+    return <>
+        {(process.error || interviews.error) && <p role="alert" className={w.note}>
+            Chưa tải đủ thông tin các vòng. <button type="button" onClick={() => {
+                if (process.error) process.reload();
+                if (interviews.error) interviews.reload();
+            }}>Thử lại</button>
+        </p>}
         <ol className={s.progress} aria-label="Tiến trình ứng tuyển">
-            {steps.map((label, index) => {
-                const current = index === step;
-                const done = index < step || (current && item.status === "ACCEPTED");
-                return (
-                    <li key={label} aria-current={current ? "step" : undefined} data-done={done}>
-                        <span className={s.point} aria-hidden>
-                            {done ? <Check size={14} strokeWidth={3} /> : current && ended ? <CircleMinus size={20} /> : null}
-                        </span>
-                        <div>
-                            <strong>{label}</strong>
-                            {index === 0 && <time dateTime={item.submitted_at}>{dateTime(item.submitted_at)}</time>}
-                            {current && <p>{hint}</p>}
-                        </div>
-                    </li>
-                );
-            })}
+            {steps.map(({ label, current, done, hint, time }, index) => (
+                <li key={index} aria-current={current ? "step" : undefined} data-done={!!done}>
+                    <span className={s.point} aria-hidden>
+                        {done ? <Check size={14} strokeWidth={3} /> : current && ended ? <CircleMinus size={20} /> : null}
+                    </span>
+                    <div>
+                        <strong>{label}</strong>
+                        {hint && <p>{hint}</p>}
+                        {time && <time dateTime={time}>{dateTime(time)}</time>}
+                    </div>
+                </li>
+            ))}
         </ol>
-    );
+    </>;
 }
 
 function Details({ item, onWithdraw }: { item: Submission; onWithdraw: () => void }) {

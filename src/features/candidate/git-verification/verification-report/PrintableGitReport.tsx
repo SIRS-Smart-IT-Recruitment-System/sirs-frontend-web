@@ -11,10 +11,10 @@ interface PrintableGitReportProps {
 }
 
 const criteria = [
-    ["contributionScore", "Đóng góp", "Tỷ lệ commit của ứng viên trong kho mã", 35],
-    ["bestPracticeScore", "Thực hành kỹ thuật", "README, kiểm thử, CI/CD và quy ước commit", 30],
-    ["consistencyScore", "Tính nhất quán", "Thời gian từ lần đẩy mã gần nhất", 20],
-    ["complexityScore", "Quy mô và đa dạng", "Số sao, lượt fork và số ngôn ngữ", 15],
+    ["contributionScore", "Đóng góp", 35],
+    ["bestPracticeScore", "Thực hành kỹ thuật", 30],
+    ["consistencyScore", "Tính nhất quán", 20],
+    ["complexityScore", "Quy mô và đa dạng", 15],
 ] as const;
 
 const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
@@ -103,15 +103,13 @@ export default function PrintableGitReport({
                         <thead>
                             <tr>
                                 <th scope="col">Tiêu chí</th>
-                                <th scope="col">Căn cứ đánh giá</th>
                                 <th scope="col">Điểm</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {criteria.map(([key, label, basis, max]) => (
+                            {criteria.map(([key, label, max]) => (
                                 <tr key={key}>
                                     <th scope="row">{label}</th>
-                                    <td>{basis}</td>
                                     <td>{score(report[key])} / {max}</td>
                                 </tr>
                             ))}

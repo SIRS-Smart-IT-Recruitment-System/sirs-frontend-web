@@ -286,7 +286,7 @@ function PipelineBuilder({ rounds, onChange, invalid }: {
     return (
         <FieldGroup id="wizard-pipeline" label={requiredLabel("Quy trình phỏng vấn")} invalid={invalid}>
             <p className="wizard-hint">
-                {rounds.length > 0 ? "Chọn các vòng sẽ hiển thị cho ứng viên." : "Thêm một vòng phỏng vấn để tiếp tục."}
+                {rounds.length > 0 ? "Ứng viên sẽ theo dõi các vòng đã chọn. CV Screening và Offer là mốc xét duyệt, các vòng còn lại dùng để xếp lịch." : "Thêm một vòng phỏng vấn để tiếp tục."}
             </p>
             {rounds.length > 0 && (
                 <ol className="wizard-pipeline">

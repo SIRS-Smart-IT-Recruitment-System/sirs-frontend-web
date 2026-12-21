@@ -12,6 +12,7 @@ after(() => vite.close());
 const { default: api } = await vite.ssrLoadModule("/src/services/api.ts");
 const { submitApplication } = await vite.ssrLoadModule("/src/services/applicationService.ts");
 const { matchSkills, skillSummary, submittedBetween, jobStats, validatePlans } = await vite.ssrLoadModule("/src/features/workflow/insights.ts");
+const { nextRoundIndex, remainingRounds, roundTimeline } = await vite.ssrLoadModule("/src/features/workflow/rounds.ts");
 const file = new File(["%PDF-1.5 fixture"], "cv.pdf", { type: "application/pdf" });
 const failed = (status, message) => new AxiosError("request failed", undefined, undefined, undefined,
     { status, data: { message } });
@@ -121,4 +122,34 @@ test("a candidate with two completed rounds and another scheduled counts once", 
     const row = { id: "a", job_id: "1", title: "QA", status: "INTERVIEW_SCHEDULED" };
     const meetings = ["COMPLETED","COMPLETED","SCHEDULED"].map(status => ({ application_id: "a", status }));
     assert.equal(jobStats([row],[],meetings)[0].interviewed,1);
+});
+
+test("only enabled appointment rounds are available, cancellation frees a slot", () => {
+    const steps = [{kind:"CV",name:"CV Screening"}, {kind:"INTERVIEW",name:"Test"},
+        {kind:"INTERVIEW",name:"Technical"}, {kind:"OFFER",name:"Offer"}];
+    assert.equal(remainingRounds([], []), null);
+    assert.deepEqual(remainingRounds([steps[0],steps[3]], []), []);
+    assert.deepEqual(remainingRounds(steps, [{round:" test ",status:"COMPLETED"},
+        {round:"Technical",status:"CANCELLED"}]), ["Technical"]);
+    assert.deepEqual(remainingRounds(steps, [{round:"Test",status:"DRAFT"},
+        {round:"Technical",status:"RESCHEDULED"}]), []);
+});
+
+test("candidate timeline follows the posting, keeping old meetings and preferring rebooked slots", () => {
+    const steps = ["Test","Technical","Fit"].map(name => ({kind:"INTERVIEW",name}));
+    const rows = roundTimeline(steps, [
+        {round:"Old name",status:"COMPLETED",starts_at:"2026-02-01"},
+        {round:"Technical",status:"CANCELLED",starts_at:"2026-02-20"},
+        {round:"technical",status:"SCHEDULED",starts_at:"2026-02-10"},
+        {round:"Fit",status:"DRAFT",starts_at:"2026-02-22"},
+    ]);
+    assert.equal(nextRoundIndex(rows), 1);
+    assert.deepEqual(rows.map(r => r.name), ["Test","Technical","Fit","Old name"]);
+    assert.deepEqual(rows.map(r => r.meeting?.status), [undefined,"SCHEDULED",undefined,"COMPLETED"]);
+});
+
+test("a direct offer after CV screening does not count as an interview", () => {
+    const [stats] = jobStats([{id:"a", job_id:"1", title:"QA", status:"ACCEPTED", interviewed:false}], []);
+    assert.equal(stats.accepted, 1);
+    assert.equal(stats.interviewed, 0);
 });
