@@ -283,8 +283,7 @@ function RepositorySelection({
                                 : `Đã chọn ${selectedRepoIds.length} repository tiêu biểu`}
                         </div>
                         <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
-                            Nên chọn dự án có commit cá nhân thực tế và cấu trúc
-                            kiểm thử
+                            SIRS có thể gửi số liệu tổng hợp cho OpenAI để nhận xét. Mã nguồn và tên tài khoản được giữ riêng.
                         </div>
                     </div>
                 </div>

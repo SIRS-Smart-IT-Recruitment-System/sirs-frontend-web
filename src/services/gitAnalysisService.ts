@@ -35,6 +35,7 @@ export interface GithubRepository {
 }
 
 export interface ReportSummary {
+    feedbackSource?: "openai" | "rules";
     scoringVersion?: number;
     evaluatedReposCount?: number;
     strengths?: string[];

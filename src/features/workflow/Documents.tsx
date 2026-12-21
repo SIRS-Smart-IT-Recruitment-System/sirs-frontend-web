@@ -1,4 +1,6 @@
 import ReportMetrics from "../candidate/git-verification/verification-report/report-metrics/ReportMetrics";
+import GitFeedback from "../candidate/git-verification/verification-report/GitFeedback";
+import { parseSummary } from "../candidate/git-verification/verification-report/reportSummary";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink, Eye, FileText, GitBranch, X } from "lucide-react";
 import { isAxiosError } from "axios";
@@ -78,9 +80,8 @@ function GitReport({ path, preview }: { path: string; preview?: React.ReactNode 
 }
 
 function ReportDetails({ report }: { report: Report }) {
-    let current = false;
-    try { current = JSON.parse(report.summaryJson || "{}")?.scoringVersion === 2; }
-    catch { /* Old reports did not store a version. */ }
+    const summary = parseSummary(report.summaryJson);
+    const current = summary.scoringVersion === 2;
     const repos = report.evaluatedRepositories ?? [];
     return <>
         {current ? <ReportMetrics report={report} compact /> : <dl className={s.metrics}>
@@ -92,6 +93,7 @@ function ReportDetails({ report }: { report: Report }) {
                 </dd>
             </div>)}
         </dl>}
+        {current && <GitFeedback summary={summary} />}
         {!!repos.length && <details className={s.repos}>
             <summary>Kho mã đã đánh giá ({repos.length})</summary>
             {repos.map(repo => <div key={repo.fullName}>

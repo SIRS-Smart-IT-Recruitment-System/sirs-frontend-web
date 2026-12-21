@@ -1,6 +1,8 @@
 import { ArrowLeft, Printer, Unlink } from "lucide-react";
 import Button from "../../../../components/common/button/Button";
-import type { GitVerificationReport, ReportSummary } from "../../../../services/gitAnalysisService";
+import type { GitVerificationReport } from "../../../../services/gitAnalysisService";
+import { parseSummary } from "./reportSummary";
+import GitFeedback from "./GitFeedback";
 import PrintableGitReport from "./PrintableGitReport";
 import ReportRepositories from "./report-repositories/ReportRepositories";
 import ReportScorecard from "./report-scorecard/ReportScorecard";
@@ -13,14 +15,6 @@ interface VerificationReportProps {
     isSyncing: boolean;
     onBack: () => void;
     onDisconnect: () => void;
-}
-
-function parseSummary(json: string): ReportSummary {
-    try {
-        return JSON.parse(json) ?? {};
-    } catch {
-        return {};
-    }
 }
 
 function focusReport(element: HTMLElement | null) {
@@ -103,10 +97,10 @@ function VerificationReport({
                     repository được chấm.
                 </p>
             ) : (
-                <ReportRepositories
-                    report={report}
-                    evaluatedRepoCount={evaluatedRepoCount}
-                />
+                <>
+                    <GitFeedback summary={summary} />
+                    <ReportRepositories report={report} evaluatedRepoCount={evaluatedRepoCount} />
+                </>
             )}
         </section>
     );

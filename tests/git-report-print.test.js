@@ -75,3 +75,35 @@ test("candidate Git reports keep the score and repositories without criteria or 
     assert.doesNotMatch(screen, /Cách tính điểm Git|Điểm theo tiêu chí|Gợi ý cho lần cập nhật tiếp theo/);
     assert.doesNotMatch(screen, /35 × số commit|Căn cứ đánh giá|Mỗi sao 2 điểm|thêm kiểm thử cho luồng chính/);
 });
+
+test("saved AI feedback is attributed and shown on screen and in the PDF without recalculating the score", () => {
+    const summaryJson = JSON.stringify({
+        scoringVersion: 2, feedbackSource: "openai",
+        strengths: ["Có README ở 2/2 kho mã."], weaknesses: ["Chưa thấy thư mục kiểm thử ở 1/2 kho mã."],
+    });
+    const html = renderToStaticMarkup(createElement(VerificationReport, {
+        report: { overallScore: 50, analyzedAt: "2026-11-29T14:20:08", summaryJson, evaluatedRepositories: [] },
+    }));
+    const screen = html.replace(/<article\b[^>]*>[\s\S]*?<\/article>/, "");
+    assert.match(screen, /AI nhận xét dựa trên dữ liệu Git tổng hợp/);
+    assert.match(screen, />50<\/[^>]+>/);
+    const sheet = renderSheet({ summaryJson });
+    assert.match(sheet, /Nhận xét của AI về kho mã/);
+    for (const output of [screen, sheet]) {
+        assert.match(output, /Có README ở 2\/2 kho mã/);
+        assert.match(output, /Chưa thấy thư mục kiểm thử ở 1\/2 kho mã/);
+        assert.doesNotMatch(output, /Gợi ý cho lần cập nhật tiếp theo|Cách tính điểm Git/);
+    }
+});
+
+test("fallback and older Git reports are never presented as AI feedback", () => {
+    for (const feedbackSource of ["rules", undefined]) {
+        const summaryJson = JSON.stringify({ scoringVersion: 2, feedbackSource,
+            strengths: ["Có README", null, {}], weaknesses: "bad data" });
+        const html = renderToStaticMarkup(createElement(VerificationReport, {
+            report: { overallScore: 50, analyzedAt: "2026-11-29T14:20:08", summaryJson, evaluatedRepositories: [] },
+        }));
+        assert.doesNotMatch(html, /AI nhận xét|Nhận xét của AI|bad data/);
+        if (feedbackSource === "rules") assert.match(html, /Nhận xét theo quy tắc của SIRS/);
+    }
+});

@@ -1,0 +1,30 @@
+.feedback {
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--color-border-light);
+    border-radius: 14px;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-size: .9rem;
+    line-height: 1.55;
+}
+.groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 16px 32px;
+}
+.groups h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: inherit;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+.groups svg { color: var(--color-primary); }
+.groups ul { margin: 0; padding-inline-start: 1.2rem; list-style: disc; }
+.groups li + li { margin-top: 6px; }
+.feedback small {
+    display: block;
+    margin-top: 12px;
+    color: var(--color-text-secondary);
+}

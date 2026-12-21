@@ -118,7 +118,8 @@ export default function PrintableGitReport({
                     <Repositories repos={report.evaluatedRepositories} />
                     {(groups.length > 0 || summary.recommendation) && (
                         <section className={styles.insights}>
-                            <h2>Nhận xét và đề xuất</h2>
+                            <h2>{summary.feedbackSource === "openai" ? "Nhận xét của AI về kho mã"
+                                : summary.feedbackSource === "rules" ? "Nhận xét theo quy tắc của SIRS" : "Nhận xét và đề xuất"}</h2>
                             <div>
                                 {groups.map(({ title, items }) => (
                                     <div key={title}>
